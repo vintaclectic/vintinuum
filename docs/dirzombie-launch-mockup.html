@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DirZombie Launch Mockup</title>
+  <style>
+    :root {
+      --ash: #0f1412;
+      --steel: #18201d;
+      --plate: #202a26;
+      --panel: #27332e;
+      --field: #33423b;
+      --bone: #f1eee1;
+      --gauze: #c9d2c5;
+      --fog: #91a094;
+      --rot: #8ccf79;
+      --amber: #f1b84b;
+      --blood: #d94f45;
+      --wire: rgba(241, 238, 225, 0.13);
+      --wire-strong: rgba(241, 238, 225, 0.27);
+      --shadow: rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--bone);
+      background:
+        linear-gradient(90deg, rgba(140, 207, 121, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(140, 207, 121, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 78% 14%, rgba(217, 79, 69, 0.13), transparent 24rem),
+        linear-gradient(145deg, var(--ash), #131915 42%, #0c100e);
+      background-size: 48px 48px, 48px 48px, auto, auto;
+      font-family: "Arial Narrow", "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .rail {
+      border-right: 1px solid var(--wire);
+      background: rgba(15, 20, 18, 0.76);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      justify-items: center;
+      padding: 18px 12px;
+    }
+
+    .mark {
+      width: 54px;
+      aspect-ratio: 1;
+      border: 2px solid var(--rot);
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 0 24px rgba(140, 207, 121, 0.23), inset 0 0 18px rgba(140, 207, 121, 0.1);
+      background: var(--steel);
+      transform: rotate(45deg);
+    }
+
+    .mark span {
+      transform: rotate(-45deg);
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--bone);
+    }
+
+    .rail-nav {
+      display: grid;
+      gap: 16px;
+      margin-top: 38px;
+    }
+
+    .rail-btn {
+      width: 44px;
+      aspect-ratio: 1;
+      border: 1px solid var(--wire);
+      background: var(--steel);
+      color: var(--gauze);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .rail-btn.active {
+      color: var(--ash);
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .main {
+      padding: 26px clamp(18px, 3vw, 44px) 38px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--wire);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(36px, 6vw, 92px);
+      line-height: 0.86;
+      text-transform: uppercase;
+      font-weight: 950;
+    }
+
+    .brand p {
+      margin: 10px 0 0;
+      color: var(--gauze);
+      max-width: 760px;
+      font-size: clamp(15px, 1.4vw, 20px);
+    }
+
+    .status-stack {
+      min-width: min(100%, 300px);
+      display: grid;
+      gap: 8px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 12px;
+      background: rgba(39, 51, 46, 0.78);
+      border: 1px solid var(--wire);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .status strong { color: var(--amber); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .panel {
+      background: rgba(32, 42, 38, 0.76);
+      border: 1px solid var(--wire);
+      box-shadow: 0 24px 48px var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--wire);
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .panel-header small {
+      color: var(--fog);
+      font-weight: 700;
+    }
+
+    .map {
+      min-height: 500px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(241, 238, 225, 0.05) 1px, transparent 1px),
+        linear-gradient(rgba(241, 238, 225, 0.04) 1px, transparent 1px),
+        var(--plate);
+      background-size: 34px 34px;
+    }
+
+    .zone {
+      position: absolute;
+      border: 1px solid var(--wire-strong);
+      background: rgba(15, 20, 18, 0.52);
+      padding: 12px;
+      min-width: 154px;
+    }
+
+    .zone b {
+      display: block;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    .zone span {
+      color: var(--fog);
+      font-size: 13px;
+    }
+
+    .zone.safe { left: 7%; top: 11%; border-color: rgba(140, 207, 121, 0.5); }
+    .zone.blackout { right: 8%; top: 16%; border-color: rgba(217, 79, 69, 0.52); }
+    .zone.convoy { left: 31%; top: 42%; border-color: rgba(241, 184, 75, 0.55); }
+    .zone.lab { right: 18%; bottom: 12%; }
+
+    .spine {
+      position: absolute;
+      inset: 14% 18% 18% 14%;
+      border-left: 3px solid var(--amber);
+      border-bottom: 3px solid var(--amber);
+      transform: skew(-14deg);
+      opacity: 0.75;
+    }
+
+    .pulse {
+      position: absolute;
+      left: 49%;
+      top: 49%;
+      width: 96px;
+      aspect-ratio: 1;
+      border: 2px solid var(--rot);
+      display: grid;
+      place-items: center;
+      color: var(--rot);
+      font-weight: 950;
+      text-transform: uppercase;
+      background: rgba(15, 20, 18, 0.8);
+    }
+
+    .cards {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      padding: 16px;
+      border: 1px solid var(--wire);
+      background: rgba(39, 51, 46, 0.7);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      font-size: 16px;
+    }
+
+    .card p, .card li {
+      color: var(--gauze);
+      line-height: 1.42;
+      font-size: 14px;
+    }
+
+    .card p { margin: 0; }
+    .card ul { margin: 0; padding-left: 18px; }
+
+    .ports {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .port {
+      padding: 12px;
+      background: rgba(15, 20, 18, 0.44);
+      border: 1px solid var(--wire);
+    }
+
+    .port code {
+      display: block;
+      color: var(--amber);
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .port span {
+      color: var(--fog);
+      font-size: 13px;
+    }
+
+    .season {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .week {
+      min-height: 102px;
+      padding: 12px;
+      border: 1px solid var(--wire);
+      background: rgba(24, 32, 29, 0.8);
+    }
+
+    .week strong {
+      display: block;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+
+    .week span {
+      color: var(--gauze);
+      font-size: 13px;
+      line-height: 1.34;
+    }
+
+    .decision {
+      border-left: 4px solid var(--blood);
+      background: rgba(217, 79, 69, 0.11);
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .rail {
+        grid-template-columns: auto 1fr auto;
+        grid-template-rows: auto;
+        justify-items: start;
+        padding: 12px 16px;
+      }
+      .rail-nav {
+        grid-auto-flow: column;
+        margin: 0 0 0 16px;
+        overflow-x: auto;
+        max-width: 100%;
+      }
+      .grid, .season { grid-template-columns: 1fr; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .map { min-height: 440px; }
+      .ports { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="DirZombie command navigation">
+      <div class="mark" aria-label="DirZombie logo mark"><span>DZ</span></div>
+      <nav class="rail-nav">
+        <div class="rail-btn active" title="War room">WR</div>
+        <div class="rail-btn" title="Survivors">SV</div>
+        <div class="rail-btn" title="UCP">UC</div>
+        <div class="rail-btn" title="Ports">IP</div>
+        <div class="rail-btn" title="Events">EV</div>
+      </nav>
+      <div class="rail-btn" title="Season one">S1</div>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div class="brand">
+          <h1>DirZombie</h1>
+          <p>GTA RP outbreak server command mockup: survival roleplay, faction pressure, scarcity economy, seasonal map infection, and a launch stack that keeps game UDP direct while web, UCP, and media sit behind Cloudflare.</p>
+        </div>
+        <div class="status-stack">
+          <div class="status"><span>Season</span><strong>8 week outbreak</strong></div>
+          <div class="status"><span>Launch cap</span><strong>48 free / 64+ paid</strong></div>
+          <div class="status"><span>Game DNS</span><strong>grey-cloud</strong></div>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="DirZombie launch dashboard">
+        <div class="panel">
+          <div class="panel-header">
+            <span>Los Santos Infection Map</span>
+            <small>signature quarantine spine</small>
+          </div>
+          <div class="map">
+            <div class="spine"></div>
+            <div class="zone safe"><b>San Andreas Medical</b><span>spawn triage, permits, vaccine rumors</span></div>
+            <div class="zone blackout"><b>Mirror Park Dead Grid</b><span>night horde, EMP loot, silent streets</span></div>
+            <div class="zone convoy"><b>Convoy Lane</b><span>weekly faction supply runs</span></div>
+            <div class="zone lab"><b>Humane Labs</b><span>endgame breach, rare cure crafting</span></div>
+            <div class="pulse">breach<br>live</div>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <h3>Identity System</h3>
+            <p>Primary logo: diamond quarantine badge with a hard DZ monogram. Alternate marks: bitten street-sign wordmark, biohazard crown for founder/staff, stencil server-list icon at 96x96.</p>
+          </article>
+
+          <article class="card">
+            <h3>Public Hubs</h3>
+            <div class="ports">
+              <div class="port"><code>play.dirzombie.com</code><span>30120 TCP/UDP, DNS only, direct game endpoint</span></div>
+              <div class="port"><code>join.dirzombie.com</code><span>443 HTTPS connect proxy and resource cache</span></div>
+              <div class="port"><code>ucp.dirzombie.com</code><span>Cloudflare proxied account, character, shop, whitelist</span></div>
+              <div class="port"><code>admin.dirzombie.com</code><span>private txAdmin through VPN or Zero Trust</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Server Ideas</h3>
+            <ul>
+              <li>Infection clock changes safe routes and loot tables daily.</li>
+              <li>Bite-state roleplay: infected players hide symptoms or seek cure.</li>
+              <li>Faction radio channels create controlled paranoia.</li>
+              <li>Convoy events feed Discord clips and TikTok moments.</li>
+            </ul>
+          </article>
+
+          <article class="card decision">
+            <h3>Reserved Purchases</h3>
+            <p>Human approval still needed for domain purchase, Element Club tier, and anticheat vendor. Everything else is reversible implementation work.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:18px;">
+        <div class="panel-header">
+          <span>Season One Launch Beat</span>
+          <small>fast 8 week premiere</small>
+        </div>
+        <div class="season">
+          <div class="week"><strong>Weeks 1-2</strong><span>Founders, whitelist, hospital spawn, first safehouse claims.</span></div>
+          <div class="week"><strong>Weeks 3-4</strong><span>Outbreak spreads, market scarcity, horde nights, faction radio leaks.</span></div>
+          <div class="week"><strong>Weeks 5-6</strong><span>Humane Labs breach, cure fragments, convoy wars, staff-run lore events.</span></div>
+          <div class="week"><strong>Weeks 7-8</strong><span>Final evacuation, leaderboard wipe rewards, Season 2 teaser vote.</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -461,6 +461,35 @@
      z9999 player iframe can never share pixels with a z1600 sheet.
      ── KILL SWITCH: ?arcade=0 (read live, never latched). -->
 <script src="body/world/arcade.js"></script>
+<!-- THE AGENTIS ARENA — your agents against OTHER PEOPLE'S agents. (organ 7)
+     Vinta: "agentius.com working inside the world allowing us to use our agents
+     to war against and play against and trade against and with network with
+     build relationships communities gangs etc on their own with other users
+     agents." The brain half has existed since task BUTHM4K — ten routes over
+     world/agentis-bridge.js, which proxies the REAL Agentis app on loopback:7777
+     (six real game engines, a real economy, a real proof endpoint). server.js
+     names THIS file by path as the client it was waiting for; until now it did
+     not exist, so the whole arena was unreachable from the world.
+     NO IFRAME, deliberately — and this is the one place the Arcade's "walk to
+     it" rule bends for a reason. Agentis has no public origin, is in no ingress,
+     and its auth is a cookie-bound JWT a cross-origin frame could never carry,
+     so the brain proxies it server-to-server and the browser never holds an
+     Agentis credential. The DirHaven door frames because DirHaven has a public
+     origin and names us in frame-ancestors; Agentis has neither. Same goal,
+     different correct mechanism.
+     ── THE SECRET IS THE FEATURE: there is NO launcher for a non-finder — not a
+     greyed one, not a tooltip, nothing, because a disabled button that says
+     "arena" tells you there is an arena. Every route answers a non-finder with
+     the identical { ok:true, found:false } shape, so discovery is never
+     inferable from a status code. Found three ways: a spoken phrase, a gift
+     from another finder (pure gift — costs the teller nothing), or STOOD —
+     presence the SERVER clocks, never the client.
+     ── NO-COLLISION: adds ZERO fixed elements and ZERO new z-bands. Its sheet is
+     a plain .dv-sheet joining registerSheet('arena'); its launcher, once earned,
+     is a flow child of #dvRail via addLauncher(), so the rail re-measures and
+     nothing is ever pinned over a sibling.
+     ── KILL SWITCH: ?arena=0 (read live, never latched). -->
+<script src="body/world/agentis-arena.js"></script>
 <script>
 (function () {
   const statusEl = document.getElementById('status');

@@ -35,23 +35,32 @@
   var W = window;
 
   // ── the DirHaven origin ────────────────────────────────────────────────────
-  // AS OF 2026-07-31 DIRHAVEN HAS NO PUBLIC ORIGIN. It is served by Vite on
-  // localhost:5175 (pm2 `dirhaven-frontend`), the cloudflared tunnel routes ONLY
-  // api.vintaclectic.com, and dirhaven.com is still commented out in
-  // dirhaven/server/config/cors.config.js. So we deliberately do NOT hardcode a
-  // production guess — inventing a domain would ship a door onto a dead street
-  // and fail silently in the one way the iframe cannot report.
+  // DIRHAVEN HAS A PUBLIC ORIGIN AS OF 2026-08-07: https://app.dirhaven.com
+  // (cloudflared `dirhaven-tunnel`, config ~/.cloudflared/dirhaven.yml, → the
+  // same localhost:5175 Vite app). The stale comment that lived here claimed
+  // "no public origin" and returned null in production, so the door opened onto
+  // the honest-but-wrong 'nowhere' veil while the far side sat fully ready.
+  //
+  // VERIFIED LIVE before hardcoding — we do not ship a guessed domain:
+  //   · https://app.dirhaven.com          → 200
+  //   · response CSP                      → frame-ancestors 'self' https://vintaclectic.github.io
+  //   · https://dirhaven.com              → 301 → https://app.dirhaven.com/
+  // The apex (dirhaven.com / www) has no A/AAAA of its own by design — it is a
+  // redirect only, which is NOT a frameable origin. We therefore pin the app
+  // host directly: an iframe cannot follow a cross-origin 301 and still satisfy
+  // an exact-match postMessage targetOrigin.
   //
   // Resolution order (all explicit, never guessed):
-  //   1. window.__DIRHAVEN_ORIGIN  — set by the host page when a public origin exists
+  //   1. window.__DIRHAVEN_ORIGIN  — host-page override (staging/preview hosts)
   //   2. localStorage['vint:dirhaven-origin'] — owner/dev override, local hosts only
   //      (mirrors the allowlist rule in dirhaven/client/src/vintDoor.js)
-  //   3. localhost:5175 when the world itself is running locally
-  //   4. null → the door tells the truth instead of framing nothing
+  //   3. localhost:5175 when the world itself is running locally (dev pairs with dev)
+  //   4. https://app.dirhaven.com — production
   //
-  // When DirHaven does get a public hostname: set __DIRHAVEN_ORIGIN (or add the
-  // constant here), add it to DirHaven's CORS allowlist, and add THIS world's
-  // origin to WORLD_FRAME_ANCESTORS. Nothing else in this file changes.
+  // Adding another public DirHaven host later means BOTH sides move together:
+  // the constant here, and WORLD_FRAME_ANCESTORS + TRUSTED_WORLD_ORIGINS on the
+  // DirHaven side. One-sided edits are how this handshake broke the first time.
+  var PROD_DIRHAVEN = 'https://app.dirhaven.com';
   var LOCAL_DIRHAVEN = 'http://localhost:5175';
 
   function devOrigin() {
@@ -70,15 +79,45 @@
     return h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || h.endsWith('.local');
   }
 
-  // May return null — every caller must handle that.
+  // The host-page override is the one input to this resolver that is NOT a
+  // constant we control, and its output becomes the targetOrigin of a
+  // postMessage carrying a live session token. An unvalidated global there is an
+  // exfiltration primitive: anything that can set window.__DIRHAVEN_ORIGIN could
+  // name its own collector and be handed the owner's JWT. So it is constrained
+  // to https + the dirhaven.com registrable domain. Everything else is ignored
+  // (and said out loud) rather than trusted.
+  function hostOverride() {
+    var raw = W.__DIRHAVEN_ORIGIN;
+    if (!raw) return null;
+    try {
+      var u = new URL(raw);
+      var h = u.hostname.toLowerCase();
+      var ok = (u.protocol === 'https:') &&
+               (h === 'dirhaven.com' || h.endsWith('.dirhaven.com'));
+      if (ok) return u.origin;
+      try {
+        console.warn('[dirhaven-door] ignoring __DIRHAVEN_ORIGIN "' + raw +
+          '" — not an https dirhaven.com origin. The session token is never ' +
+          'posted to an unverified host.');
+      } catch (_) {}
+    } catch (_) {}
+    return null;
+  }
+
+  // May return null — every caller must handle that. It only actually returns
+  // null now if a local world has no dev target, but the null-handling paths
+  // stay in place: they are what keeps a future origin change honest instead of
+  // silent.
   function dirhavenOrigin() {
-    if (W.__DIRHAVEN_ORIGIN) {
-      try { return new URL(W.__DIRHAVEN_ORIGIN).origin; } catch (_) {}
-    }
+    var host = hostOverride();
+    if (host) return host;
     var dev = devOrigin();
     if (dev) return dev;
+    // A local world pairs with the local DirHaven — pointing dev at production
+    // would frame prod from an origin production does not trust, and the
+    // failure would look like a CSP bug rather than a config choice.
     if (worldIsLocal()) return LOCAL_DIRHAVEN;
-    return null;
+    return PROD_DIRHAVEN;
   }
 
   function token() {
@@ -244,7 +283,8 @@
     } else if (kind === 'blocked') {
       if (orb) orb.style.display = 'none';
       say.textContent = 'DirHaven would not open in the frame';
-      sub.textContent = extra || 'the DirHaven server has not allowed this world to embed it yet.';
+      sub.textContent = extra || 'it did not answer the handshake. Either it is not allowing this world (' +
+        location.origin + ') to embed it, or it is still waking up. Your session never left — the door only hands it over once DirHaven says it is listening.';
       if (act) {
         var o = dirhavenOrigin();
         act.style.display = o ? '' : 'none';
@@ -255,10 +295,12 @@
         };
       }
     } else if (kind === 'nowhere') {
-      // No origin to frame. Say exactly that rather than spinning on nothing.
+      // No origin to frame. Since app.dirhaven.com landed this can only happen
+      // on a local world with no resolved local target, so the copy names THAT
+      // instead of the old (now false) "DirHaven has no public address".
       if (orb) orb.style.display = 'none';
-      say.textContent = 'DirHaven is not reachable from here yet';
-      sub.textContent = 'it currently runs only on this machine (localhost:5175) and has no public address for the world to open. Once it has one, this door opens straight into it.';
+      say.textContent = 'no DirHaven to open from here';
+      sub.textContent = 'this world is running locally and has no DirHaven target resolved. Start it on localhost:5175, or set vint:dirhaven-origin to point somewhere real.';
       if (act) act.style.display = 'none';
     }
   }

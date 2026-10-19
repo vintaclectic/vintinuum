@@ -391,6 +391,20 @@
           '<button class="wh-btn" id="whHarvest">⛏ harvest</button>' +
           '<button class="wh-btn" id="whBuild">▥ build</button>' +
           '<button class="wh-btn" id="whRefine">✦→◇ refine</button>' +
+          // ── THE LOOM, GIVEN A HANDLE ────────────────────────────────────────
+          // The server has accepted `world:weave` since the loom shipped, and
+          // NOTHING on any surface could send it: the faucet was plumbed and no
+          // tap was ever fitted, so strand stayed unreachable in practice even
+          // though the economy behind it was already correct. This button is that
+          // tap, and it sits in the same row as harvest/refine because it is the
+          // same kind of act — running your own economy.
+          //
+          // NO-COLLISION: .wh-acts is flex-wrap with `flex:1 1 46%`, so a fifth
+          // button forms a clean second row rather than crowding the first, and
+          // the panel's max-height + internal scroll (see the height budget
+          // above) absorb the extra row on every viewport. Verified at 320px,
+          // where two per row is exactly what 46% yields.
+          '<button class="wh-btn gold" id="whWeave">✦→❊ weave</button>' +
         '</div>' +
         '<div class="wh-build" id="whBuildRow">' +
           '<button class="wh-piece" data-kind="wall">wall</button>' +
@@ -406,6 +420,13 @@
     el.querySelector('#whClaim').onclick = function () { try { world().claimHere(); } catch (_) {} };
     el.querySelector('#whHarvest').onclick = function () { try { world().harvest(); } catch (_) {} };
     el.querySelector('#whRefine').onclick = function () { try { world().refine(); } catch (_) {} };
+    // No count = "weave everything I can" — the gesture players actually make.
+    // The server clamps to what they hold before a single item moves, so the
+    // friendliest default is also the safe one. A legacy client that predates
+    // World.weave simply no-ops rather than throwing into the console.
+    el.querySelector('#whWeave').onclick = function () {
+      try { var w = world(); if (w && w.weave) w.weave(); else _toast('this world has no loom yet.'); } catch (_) {}
+    };
     el.querySelector('#whBuild').onclick = function () {
       el.querySelector('#whBuildRow').classList.toggle('show'); publishBottom();
     };
@@ -944,9 +965,14 @@
   // reading a BUG: an unexplained smaller number is indistinguishable from
   // broken, and a survival mechanic nobody can attribute teaches nothing.
   function _cut(d) {
-    return (d && d.full != null && d.yieldPct != null)
-      ? '  ·  of ' + d.full + ' — the clearing is ' + (d.state || 'dim') + ' (' + d.yieldPct + '%)'
-      : '';
+    if (!d || d.full == null) return '';
+    // The refinery sends `full` + `yieldPct`; the LOOM sends `full` + `state`
+    // and no percentage. Requiring both fields meant every dim-clearing weave
+    // under-delivered SILENTLY — the exact "unexplained smaller number reads as
+    // a bug" failure the payload was designed to prevent. So the percentage is
+    // now optional and the sentence still names the shortfall without it.
+    return '  ·  of ' + d.full + ' — the clearing is ' + (d.state || 'dim') +
+           (d.yieldPct != null ? ' (' + d.yieldPct + '%)' : '');
   }
   // THE WARMTH ECHO — world-client fires this whenever the SERVER moved spark
   // (world:state or world:tend:ok), carrying the same `living` picture it just
@@ -970,14 +996,196 @@
   W.addEventListener('vint:world-refine', function (e) {
     var d = e.detail || {}; _toast('refined ' + d.spent + ' echo → ' + d.gained + ' lumen' + _cut(d));
   });
+  // ── THE WEAVE — the moment building becomes possible again ─────────────────
+  // Said in words, not left as a number that quietly moved. When a dim clearing
+  // took a cut the server sends `full`, so the shortfall is NAMED rather than
+  // silently under-delivered: an unexplained smaller number is indistinguishable
+  // from a bug, while a named one reads as stakes.
+  W.addEventListener('vint:world-weave', function (e) {
+    var d = e.detail || {};
+    var made = num(d.made, 0);
+    _toast(made > 0
+      ? ('wove ' + num(d.spent, 0) + ' echo → ' + made + ' strand' + _cut(d) + ' — build on.')
+      : 'the loom gave nothing back this time.');
+  });
+  W.addEventListener('vint:world-kindle', function (e) {
+    var d = e.detail || {};
+    _toast('kindled an ember — the beacon is within reach.' + _cut(d));
+  });
+  /* ── THE REFUSALS — every "no" arrives with the way through attached ────────
+     (AETHERHOLD, world-forger, 2026-08-25. Task BUTHM4K, bug 3 of 3.)
+
+     THE BUG THIS KILLS: this map held SIX codes. The world can send more than
+     forty. Everything else fell through to `_toast('— ' + c)`, so a player who
+     ran out of strand — the single most common refusal in the entire game, on
+     the critical path of the ONLY loop the world has — was told, literally:
+
+         — need_strand
+
+     That is not a message. It is a variable name leaking through the UI, and it
+     is what "building does not work" feels like from the inside even once the
+     economy underneath is correct: the world says no in a language the player
+     does not speak, and offers no next move.
+
+     THE RULE EVERY LINE BELOW OBEYS — a refusal is a SIGNPOST, NOT A WALL.
+     Every message must answer both halves, in the player's own words:
+        (a) what happened, in plain language, never a code and never a scold; and
+        (b) THE NEXT ACTION — the specific verb that clears it.
+     The server already ships the arithmetic (need/have/short/per/gap/tier), so
+     where it does, the message spends it: "you need 2 strand and hold 1" beats
+     "not enough strand" every time, and "4 echo makes a strand" turns a dead end
+     into a plan. Never derive a number the server didn't send — a HUD that
+     guesses a rate will eventually lie about one.                              */
+  var ERR = {
+    // ── the hearth ────────────────────────────────────────────────────────────
+    no_seed_stone:  'you need a seed stone to claim a hearth.',
+    already_claimed:'you already have a hearth — this is your ground.',
+    too_close:      'too close to another hearth — walk further out and try again.',
+    not_your_plot:  'that is outside your hearth plot — build closer to your hearth.',
+    // ── building ──────────────────────────────────────────────────────────────
+    bad_kind:       'this world does not know that piece yet.',
+    'place-denied': 'you are a guest in this clearing — you can look and leave a light, but only its keeper can build here.',
+    // ── the nodes + the refinery ──────────────────────────────────────────────
+    cooldown:       'the node is still recharging…',
+    no_echo:        'no echo to refine yet — strike a node first.',
+    // ── the loom ──────────────────────────────────────────────────────────────
+    server:         'the world stumbled on that one — nothing was spent. try again.',
+    // ── trade (the ledger) ────────────────────────────────────────────────────
+    trade_no_partner: 'nobody there to trade with — stand closer to them.',
+    trade_self:       'you cannot trade with yourself.',
+    trade_busy_self:  'you are already in a trade — finish or cancel it first.',
+    trade_busy_other: 'they are already trading with someone else.',
+    trade_far:        'too far apart to trade — walk to them.',
+    trade_gone:       'that trade has closed.',
+    trade_stale:      'that offer changed — check it again before you agree.',
+    trade_empty:      'nothing on the table yet — offer something first.',
+    trade_not_yours:  'that is not your trade.',
+    trade_full:       'no more room on the table — remove something first.',
+    trade_untradeable:'that one cannot change hands.',
+    // ── the vessels ───────────────────────────────────────────────────────────
+    not_your_vessel:  'that vessel is not yours.',
+    no_such_target:   'nothing there to act on.',
+    overweight:       'too heavy for that hull — strip weight or build a bigger one.',
+    fleet_full:       'your fleet is full — retire a vessel to lay down another.',
+    at_sea:           'not while she is under way — bring her in first.',
+    beached:          'she is not in the water yet.',
+    vessels_off:      'no shipyard in this world yet.',
+    // ── the world at large ────────────────────────────────────────────────────
+    unauthenticated:  'sign in to do that.',
+    unavailable:      'that is not part of this world yet.',
+    // ── covenants + violence ──────────────────────────────────────────────────
+    violence_off:        'this ground does not permit that.',
+    you_are_on_safe_ground:   'you are standing on safe ground — nothing can be settled here.',
+    they_are_on_safe_ground:  'they are standing on safe ground — they cannot be touched here.',
+    not_in_covenant:  'you belong to no covenant yet.',
+    not_your_covenant:'that is another covenant’s business, not yours.',
+    no_quorum:        'not enough of your covenant has spoken yet.',
+    no_such_covenant: 'no such covenant.',
+    covenant_unavailable: 'covenants are not open in this world.',
+    covenants_off:    'covenants are not open in this world.',
+    already_proposed: 'that motion is already on the order paper.',
+    no_such_proposal: 'that motion is no longer before the covenant.',
+    no_such_policy:   'no such policy.',
+    closed:           'that motion has closed.',
+    expired:          'that one has expired.',
+    cannot_abort:     'too late to withdraw that.',
+    // ── the court + the reckoning ─────────────────────────────────────────────
+    no_warrant:       'no warrant stands against them.',
+    not_outlawed:     'they are not outlawed.',
+    amnesty:          'they are under amnesty — the slate is clean.',
+    grace:            'they are still under grace — nothing can be settled yet.',
+    unharmed:         'they are unharmed — there is nothing to answer for.',
+    blind:            'you cannot see well enough to do that here.',
+    no_slots:         'no room left — free a slot first.',
+    not_together:     'you both need to be standing together for that.',
+    self:             'you cannot do that to yourself.',
+    too_far:          'too far away — walk closer.',
+    rate:             'easy — that was too quick. try again in a moment.',
+    off:              'that is switched off in this world.',
+    // ── the vessels (continued) ───────────────────────────────────────────────
+    already_sailing:  'she is already under way.',
+    not_sailing:      'she is not under way.',
+    not_carrying:     'nothing aboard to unload.',
+    not_fitted:       'she is not fitted for that yet.',
+    hold_full:        'her hold is full.',
+    no_such_hull:     'no such hull.',
+    no_such_part:     'no such part.',
+    // ── the lanterns (traces) ─────────────────────────────────────────────────
+    'trace-unavailable': 'lanterns are not lit in this world yet.',
+    'own-world':      'you cannot leave a lantern in your own clearing — that is for visitors.',
+    'no-visitor':     'sign in to leave a lantern here.',
+    'no-world':       'there is no clearing here to mark.',
+    'not-yours':      'that one is not yours.',
+    'bad-id':         'the world lost track of that one — try again.',
+  };
+
   W.addEventListener('vint:world-err', function (e) {
     var det = e.detail || {};
     var c = det.code || 'error';
-    var msg = {
-      no_seed_stone: 'you need a seed stone to claim.', already_claimed: 'you already have a hearth.',
-      too_close: 'too close to another hearth — move further out.', not_your_plot: 'build inside your own hearth plot.',
-      cooldown: 'the node is still recharging…', no_echo: 'no echo to refine yet — harvest first.',
-    }[c];
+    var msg = ERR[c];
+
+    // ── THE LANTERN PREFIX ───────────────────────────────────────────────────
+    // world-server sends trace refusals as `'trace-' + out.code`, so the wire
+    // carries `trace-own-world`, `trace-rate`, `trace-no-visitor` and friends.
+    // Matched by exact key first (so `trace-unavailable` can keep its own
+    // sentence), then by the stem — otherwise every lantern refusal would fall
+    // through to the generic line despite being fully mapped.
+    if (!msg && c.indexOf('trace-') === 0) {
+      var inner = c.slice(6);
+      msg = ERR[inner];
+      // `rate` and `off` read differently for a lantern than for the world at
+      // large, so the lantern gets its own words where the generic one is wrong.
+      if (inner === 'rate') msg = 'you just left one — give it a moment before the next.';
+      if (inner === 'off') msg = 'lanterns are not lit in this world right now.';
+    }
+
+    // ── THE STRAND WALL — the most important refusal in the game ─────────────
+    // Every one of the fifteen buildable kinds costs strand, so this is the
+    // sentence a player meets more than any other. It must never be a dead end:
+    // strand is WOVEN from echo at the loom, so the refusal names the shortfall
+    // AND the verb that fixes it in one breath. `need_<item>` is generated
+    // server-side (`'need_' + it`) for any cost item, so this is written to
+    // handle the whole family rather than two hardcoded cases.
+    if (!msg && c.indexOf('need_') === 0) {
+      var item = c.slice(5);
+      var need = num(det.need, 0), have = num(det.have, 0);
+      var count = (need > 0) ? (' — you need ' + need + ' and hold ' + have) : '';
+      if (item === 'strand') {
+        msg = 'not enough strand' + count + '. weave more at the loom: echo becomes strand.';
+      } else if (item === 'ember') {
+        msg = 'not enough ember' + count + '. embers are kindled at the loom (strand + echo), ' +
+              'or found rarely while harvesting.';
+      } else if (item === 'echo') {
+        msg = 'not enough echo' + count + '. strike a knowledge node to gather more.';
+      } else {
+        msg = 'not enough ' + item + count + '.';
+      }
+    }
+
+    // ── THE LOOM'S OWN REFUSAL — names the exact distance to the next strand ──
+    // The server sends `per` (echo per strand) and `short` (how far off you are),
+    // so the message can turn "no" into a countable number of swings.
+    if (!msg && c === 'not_enough_echo') {
+      var per = num(det.per, 0), short = num(det.short, 0);
+      msg = 'not enough echo to weave' +
+            (per > 0 ? ' — ' + per + ' echo makes one strand' : '') +
+            (short > 0 ? ', and you are ' + short + ' short' : '') +
+            '. strike a node to gather more.';
+    }
+
+    // ── THE ASCENT GATE — a locked piece is a DESTINATION, not a denial ───────
+    // The server sends the tier that opens the piece and the exact standing gap.
+    // Spent in full: a player told "23 more standing to wallwright" is being
+    // handed a goal, where "— standing" is being handed a shrug.
+    if (!msg && c === 'standing') {
+      var kind = det.kind ? String(det.kind) : 'that piece';
+      var tier = det.tier ? String(det.tier) : null;
+      var gap = num(det.gap, 0);
+      msg = kind + ' opens at ' + (tier ? '“' + tier + '”' : 'a higher standing') +
+            (gap > 0 ? ' — ' + gap + ' more standing to go' : '') +
+            '. keep building and tending; standing is earned, never bought.';
+    }
+
     // THE REACH ERROR — dimming, never denial. The server rejects a placement
     // beyond the current radius and sends the radius + spark with it, so the
     // message can say exactly why and exactly how to widen it again. This is
@@ -987,7 +1195,15 @@
       msg = 'the clearing has drawn in close — you can build within ' + rad +
             ' of your hearth right now. tend your court to widen it.';
     }
-    _toast(msg || ('— ' + c));
+
+    // ── THE LAST RESORT — still a sentence, never a raw code ─────────────────
+    // An unmapped code is a gap in THIS table, not the player's problem. They get
+    // a readable sentence; the code goes to the console where it belongs, for us.
+    if (!msg) {
+      try { if (W.console && console.warn) console.warn('[world] unmapped error code:', c, det); } catch (_) {}
+      msg = 'the world would not allow that (' + String(c).replace(/_/g, ' ') + ').';
+    }
+    _toast(msg);
   });
 
   // THE VISITOR GATE — the world you asked for is resting, so you were brought

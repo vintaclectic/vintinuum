@@ -792,49 +792,336 @@
       try { window.dispatchEvent(new CustomEvent('vint:world-harvest', { detail: m })); } catch (_) {}
     } else if (m.t === 'world:refine:ok') {
       try { window.dispatchEvent(new CustomEvent('vint:world-refine', { detail: m })); } catch (_) {}
+    } else if (m.t === 'world:weave:ok') {
+      // THE MOMENT BUILDING BECOMES POSSIBLE AGAIN. Announced like harvest and
+      // refine so the HUD can say it in words rather than the player inferring it
+      // from a number that quietly moved.
+      try { window.dispatchEvent(new CustomEvent('vint:world-weave', { detail: m })); } catch (_) {}
+    } else if (m.t === 'world:kindle:ok') {
+      try { window.dispatchEvent(new CustomEvent('vint:world-kindle', { detail: m })); } catch (_) {}
     } else if (m.t === 'world:err') {
       try { window.dispatchEvent(new CustomEvent('vint:world-err', { detail: m })); } catch (_) {}
     }
   }
 
   const _structMeshes = new Map(); // id → mesh
+
+  /* ── THE FORGE — every kind the server will sell you, given a body ──────────
+     (AETHERHOLD, world-forger, 2026-08-25. Task BUTHM4K, bug 2 of 3.)
+
+     THE BUG THIS KILLS: this function used to handle five kinds — hearth, wall,
+     floor, light, shelf — and end with a bare `else { return; }`. The server's
+     PLACE_COST table sells FIFTEEN, the palette in dirverse-hud.js offers all
+     fifteen, and the ascent ladder spends WEEKS of standing unlocking them. So a
+     player could climb to `wallwright`, spend real strand on an arch, watch the
+     server accept it, broadcast it, and persist it — and see ABSOLUTELY NOTHING
+     APPEAR. Ten of the fifteen pieces were paid for and invisible. That is the
+     worst class of bug in a building game: the world took the money and the
+     player is left doubting their own eyes rather than blaming the code.
+
+     THE DISCIPLINE HERE — three rules, all load-bearing:
+
+     1. NOTHING TOUCHES ANYTHING (the no-collision law, in three dimensions).
+        Placement is free-position at the player's feet, not grid-snapped, so
+        every piece is built to live inside a ~1×1 footprint and to be GROUNDED
+        honestly: floor-like pieces sit ON zero, standing pieces rise FROM zero,
+        and nothing is authored with a negative y that would bury it in the
+        ground plane. A piece may never reach into its neighbour's cell.
+
+     2. ONE VOCABULARY. Every piece is cut from the same four materials (stone,
+        timber, glass, warmlight) so fifteen kinds read as ONE world's
+        architecture rather than fifteen tutorials glued together. Buffet's one
+        unmistakable line: you should know a DIRVERSE clearing at a glance.
+
+     3. COST IS LEGIBLE IN THE SILHOUETTE. What costs more looks like more. A
+        1-strand fence is a few thin rails; a 4-strand roof is a real mass
+        overhead; the ember-priced beacon is the only piece that throws light
+        into the sky, because it is the only piece a stranger sees from the star
+        map. The economy should be readable from across the clearing without
+        opening a single panel.                                                */
+  function _structMat(THREE, which) {
+    const M = THREE.MeshStandardMaterial;
+    switch (which) {
+      case 'stone':  return new M({ color: 0x5b6a7a, roughness: 0.85, metalness: 0.05,
+                                    emissive: 0x0a1a2a, emissiveIntensity: 0.25 });
+      case 'pale':   return new M({ color: 0x6fb8e0, roughness: 0.5,
+                                    emissive: 0x1a3a5a, emissiveIntensity: 0.4,
+                                    transparent: true, opacity: 0.85 });
+      case 'timber': return new M({ color: 0x8a7a5a, roughness: 0.9,
+                                    emissive: 0x2a1a0a, emissiveIntensity: 0.3 });
+      case 'glass':  return new M({ color: 0xbfe6ff, roughness: 0.1, metalness: 0.1,
+                                    emissive: 0x2a5a7a, emissiveIntensity: 0.5,
+                                    transparent: true, opacity: 0.34 });
+      case 'leaf':   return new M({ color: 0x7ac89a, roughness: 0.8,
+                                    emissive: 0x123a26, emissiveIntensity: 0.35 });
+      case 'cloth':  return new M({ color: 0xa67cff, roughness: 0.75,
+                                    emissive: 0x2a1a4a, emissiveIntensity: 0.45,
+                                    side: THREE.DoubleSide });
+      case 'warm':   return new M({ color: 0xfff0c0, emissive: 0xffd479, emissiveIntensity: 2 });
+      default:       return new M({ color: 0x5b6a7a, roughness: 0.8 });
+    }
+  }
+
+  // Build the body for one kind. Returns a Mesh/Group already positioned in LOCAL
+  // space (y measured up from the ground plane), or null for a kind we don't know.
+  // Kept separate from _renderStruct so a test — or a future build-preview ghost —
+  // can ask for a piece's shape without touching the scene.
+  function _structBody(THREE, kind) {
+    const mat = (w) => _structMat(THREE, w);
+    const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(m));
+    const cyl = (rt, rb, h, seg, m) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(m));
+
+    switch (kind) {
+      /* ── the claim itself ─────────────────────────────────────────────────── */
+      case 'hearth': {
+        const g = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 0.05, 28),
+          new THREE.MeshStandardMaterial({ color: 0x2a3a4a, emissive: 0x1a4a6a,
+            emissiveIntensity: 0.5, transparent: true, opacity: 0.5 }));
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1),
+          new THREE.MeshStandardMaterial({ color: 0xffd479, emissive: 0xff9a3d, emissiveIntensity: 1.2 }));
+        core.position.y = 0.4;
+        g.add(disc, core);
+        return g;
+      }
+
+      /* ── tier 0 · ember-bearer — the opening four ─────────────────────────── */
+      case 'wall': {
+        const m = box(1, 1.2, 0.12, 'pale'); m.position.y = 0.6; return m;
+      }
+      case 'floor': {
+        const m = box(1, 0.08, 1, 'stone'); m.position.y = 0.04; return m;
+      }
+      case 'light': {
+        const g = new THREE.Group();
+        const post = cyl(0.05, 0.05, 1.0, 8, 'stone'); post.position.y = 0.5;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), mat('warm'));
+        bulb.position.y = 1.05;
+        const pl = new THREE.PointLight(0xffd479, 0.8, 4); pl.position.y = 1.05;
+        g.add(post, bulb, pl);
+        return g;
+      }
+      case 'shelf': {
+        // Two boards on a back panel — reads as storage, not another wall.
+        const g = new THREE.Group();
+        const back = box(1, 0.6, 0.06, 'timber'); back.position.set(0, 0.6, -0.1);
+        const lo = box(0.94, 0.05, 0.22, 'timber'); lo.position.set(0, 0.42, 0.01);
+        const hi = box(0.94, 0.05, 0.22, 'timber'); hi.position.set(0, 0.74, 0.01);
+        g.add(back, lo, hi);
+        return g;
+      }
+
+      /* ── tier 1 · hearthkeeper ────────────────────────────────────────────── */
+      case 'pillar': {
+        // Base, shaft, capital — the first piece that says "someone with skill".
+        const g = new THREE.Group();
+        const base = cyl(0.22, 0.26, 0.12, 12, 'stone'); base.position.y = 0.06;
+        const shaft = cyl(0.15, 0.17, 1.55, 12, 'stone'); shaft.position.y = 0.895;
+        const cap = cyl(0.26, 0.22, 0.12, 12, 'stone'); cap.position.y = 1.73;
+        g.add(base, shaft, cap);
+        return g;
+      }
+      case 'fence': {
+        // Cheapest piece in the world (1 strand) and it looks it: two rails,
+        // two posts, waist-high. Marks a boundary without enclosing anything.
+        const g = new THREE.Group();
+        const pl = box(0.08, 0.7, 0.08, 'timber'); pl.position.set(-0.45, 0.35, 0);
+        const pr = box(0.08, 0.7, 0.08, 'timber'); pr.position.set(0.45, 0.35, 0);
+        const r1 = box(0.98, 0.06, 0.05, 'timber'); r1.position.y = 0.6;
+        const r2 = box(0.98, 0.06, 0.05, 'timber'); r2.position.y = 0.34;
+        g.add(pl, pr, r1, r2);
+        return g;
+      }
+
+      /* ── tier 2 · wallwright ──────────────────────────────────────────────── */
+      case 'arch': {
+        // Two jambs and a real curved span (a torus half). 3 strand — the most
+        // expensive of its tier — and the silhouette earns it.
+        const g = new THREE.Group();
+        const jl = box(0.14, 1.15, 0.22, 'stone'); jl.position.set(-0.43, 0.575, 0);
+        const jr = box(0.14, 1.15, 0.22, 'stone'); jr.position.set(0.43, 0.575, 0);
+        const span = new THREE.Mesh(
+          new THREE.TorusGeometry(0.43, 0.09, 8, 20, Math.PI), mat('stone'));
+        span.position.y = 1.15;
+        g.add(jl, jr, span);
+        return g;
+      }
+      case 'door': {
+        // A frame with a leaf standing slightly ajar, so it reads as a DOOR and
+        // not a wall with a stripe. The leaf is hinged at the left jamb.
+        const g = new THREE.Group();
+        const jl = box(0.1, 1.5, 0.16, 'timber'); jl.position.set(-0.45, 0.75, 0);
+        const jr = box(0.1, 1.5, 0.16, 'timber'); jr.position.set(0.45, 0.75, 0);
+        const head = box(1.0, 0.12, 0.16, 'timber'); head.position.y = 1.44;
+        const leaf = box(0.78, 1.34, 0.07, 'timber'); leaf.position.set(0.06, 0.67, 0.06);
+        leaf.rotation.y = -0.34;                 // ajar: an invitation, not a seal
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), mat('warm'));
+        knob.position.set(0.38, 0.72, 0.16);
+        g.add(jl, jr, head, leaf, knob);
+        return g;
+      }
+      case 'window': {
+        // Wall-height so it TILES with `wall` at the same y — a row of walls with
+        // a window in it must line up or the clearing looks broken.
+        const g = new THREE.Group();
+        const sill = box(1, 0.1, 0.16, 'stone'); sill.position.y = 0.45;
+        const head = box(1, 0.1, 0.16, 'stone'); head.position.y = 1.15;
+        const jl = box(0.1, 0.6, 0.16, 'stone'); jl.position.set(-0.45, 0.8, 0);
+        const jr = box(0.1, 0.6, 0.16, 'stone'); jr.position.set(0.45, 0.8, 0);
+        const low = box(1, 0.4, 0.12, 'pale'); low.position.y = 0.2;
+        const pane = box(0.8, 0.6, 0.04, 'glass'); pane.position.y = 0.8;
+        const mull = box(0.04, 0.6, 0.06, 'stone'); mull.position.y = 0.8;
+        g.add(sill, head, jl, jr, low, pane, mull);
+        return g;
+      }
+
+      /* ── tier 3 · lampwright ──────────────────────────────────────────────── */
+      case 'lantern': {
+        // The `light` piece grown up: a hooked post carrying a glass cage. Warmer
+        // and further-reaching than a bare bulb, which is what tier 3 buys.
+        const g = new THREE.Group();
+        const post = cyl(0.045, 0.06, 1.5, 8, 'stone'); post.position.y = 0.75;
+        const arm = box(0.34, 0.05, 0.05, 'stone'); arm.position.set(0.17, 1.48, 0);
+        const cage = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 0.26), mat('glass'));
+        cage.position.set(0.32, 1.3, 0);
+        const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), mat('warm'));
+        flame.position.set(0.32, 1.3, 0);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.12, 4), mat('stone'));
+        cap.position.set(0.32, 1.51, 0); cap.rotation.y = Math.PI / 4;
+        const pl = new THREE.PointLight(0xffd479, 1.15, 6.5); pl.position.set(0.32, 1.3, 0);
+        g.add(post, arm, cage, flame, cap, pl);
+        return g;
+      }
+      case 'planter': {
+        // The only living thing a player can place. Deliberately soft-edged —
+        // a clearing with planters reads as TENDED, which is the whole feeling
+        // the vigil is trying to pay for.
+        const g = new THREE.Group();
+        const box_ = cyl(0.36, 0.3, 0.34, 8, 'timber'); box_.position.y = 0.17;
+        const soil = cyl(0.32, 0.32, 0.04, 8, 'stone'); soil.position.y = 0.35;
+        g.add(box_, soil);
+        const leafGeo = new THREE.IcosahedronGeometry(0.13, 0);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          const lf = new THREE.Mesh(leafGeo, mat('leaf'));
+          lf.position.set(Math.cos(a) * 0.15, 0.46 + (i % 2) * 0.11, Math.sin(a) * 0.15);
+          lf.scale.set(1, 1.5, 1);
+          g.add(lf);
+        }
+        return g;
+      }
+      case 'stair': {
+        // Five real treads climbing within the footprint. 3 strand, and it is the
+        // piece that makes a second storey mean anything.
+        const g = new THREE.Group();
+        const N = 5, rise = 0.2, run = 0.2;
+        for (let i = 0; i < N; i++) {
+          const t = box(0.9, rise, run, 'stone');
+          t.position.set(0, rise / 2 + i * rise, 0.4 - i * run);
+          g.add(t);
+        }
+        return g;
+      }
+
+      /* ── tier 4 · warden ──────────────────────────────────────────────────── */
+      case 'roof': {
+        // 4 strand — the priciest non-ember piece, and the only one that puts
+        // real mass overhead. Sits at wall-top height (1.2) so a room made of
+        // walls is genuinely CLOSED by it rather than floating above the gap.
+        const g = new THREE.Group();
+        const ridge = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.5, 4), mat('timber'));
+        ridge.position.y = 1.45; ridge.rotation.y = Math.PI / 4;
+        const plate = box(1.12, 0.1, 1.12, 'timber'); plate.position.y = 1.18;
+        g.add(plate, ridge);
+        return g;
+      }
+      case 'banner': {
+        // Cloth on a pole. The one piece whose whole job is to say WHOSE this is,
+        // so it is the tallest cheap thing in the world and reads from far off.
+        const g = new THREE.Group();
+        const pole = cyl(0.035, 0.045, 2.0, 8, 'stone'); pole.position.y = 1.0;
+        const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.78), mat('cloth'));
+        cloth.position.set(0.27, 1.5, 0);
+        const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), mat('warm'));
+        finial.position.y = 2.04;
+        g.add(pole, cloth, finial);
+        return g;
+      }
+
+      /* ── tier 5 · lightwarden — the ember piece ───────────────────────────── */
+      case 'beacon': {
+        // The ONLY piece that costs an ember, the only one gated at the top of a
+        // several-week ladder, and the only one a stranger can see from the star
+        // map. So it is the only piece that throws light UPWARD into the sky: a
+        // stepped plinth, a caged flame, and a shaft of light standing over it.
+        // If you can see one across a world, someone paid weeks for it.
+        const g = new THREE.Group();
+        const p1 = cyl(0.5, 0.58, 0.16, 16, 'stone'); p1.position.y = 0.08;
+        const p2 = cyl(0.38, 0.46, 0.16, 16, 'stone'); p2.position.y = 0.24;
+        const col = cyl(0.16, 0.2, 1.1, 12, 'stone'); col.position.y = 0.87;
+        const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), mat('glass'));
+        cage.position.y = 1.6;
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19, 1),
+          new THREE.MeshStandardMaterial({ color: 0xfff4e0, emissive: 0xff9a3d, emissiveIntensity: 2.4 }));
+        core.position.y = 1.6;
+        // the shaft: a tall, soft, non-writing cone so it never z-fights with
+        // anything it passes through and never occludes a being behind it.
+        const shaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.1, 0.34, 7.0, 12, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xffc46a, transparent: true, opacity: 0.13,
+            side: THREE.DoubleSide, depthWrite: false })
+        );
+        shaft.position.y = 5.2;
+        const pl = new THREE.PointLight(0xffb45a, 1.6, 11); pl.position.y = 1.6;
+        g.add(p1, p2, col, cage, core, shaft, pl);
+        g.userData.beaconCore = core;      // animated by the pulse below
+        return g;
+      }
+
+      default: return null;
+    }
+  }
+
   function _renderStruct(s) {
     if (!s || _structMeshes.has(s.id) || !World._scene) return;
     const THREE = World._THREE || (window.THREE);
     if (!THREE) return;
-    let mesh;
-    if (s.kind === 'hearth') {
-      // a glowing claimed plot: a soft disc + warm core
+    const body = _structBody(THREE, s.kind);
+    // UNKNOWN KIND — never silently nothing again. A server newer than this
+    // client can invent a sixteenth piece, and the player must still SEE that
+    // their strand bought something real standing in the ground. A plain marker
+    // post is the honest answer: "this is here, this client doesn't know its
+    // shape yet" — infinitely better than an invisible purchase.
+    const mesh = body || (function () {
       const g = new THREE.Group();
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 0.05, 28),
-        new THREE.MeshStandardMaterial({ color: 0x2a3a4a, emissive: 0x1a4a6a, emissiveIntensity: 0.5, transparent: true, opacity: 0.5 }));
-      const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1),
-        new THREE.MeshStandardMaterial({ color: 0xffd479, emissive: 0xff9a3d, emissiveIntensity: 1.2 }));
-      core.position.y = 0.4; g.add(disc, core); mesh = g;
-    } else if (s.kind === 'wall') {
-      mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 0.12),
-        new THREE.MeshStandardMaterial({ color: 0x6fb8e0, emissive: 0x1a3a5a, emissiveIntensity: 0.4, transparent: true, opacity: 0.85 }));
-      mesh.position.y = 0.6;
-    } else if (s.kind === 'floor') {
-      mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, 1),
-        new THREE.MeshStandardMaterial({ color: 0x3a4a5a, emissive: 0x0a2a4a, emissiveIntensity: 0.3 }));
-      mesh.position.y = 0.04;
-    } else if (s.kind === 'light') {
-      const g = new THREE.Group();
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8), new THREE.MeshStandardMaterial({ color: 0x445566 }));
-      post.position.y = 0.5;
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: 0xffd479, emissiveIntensity: 2 }));
-      bulb.position.y = 1.05; g.add(post, bulb);
-      const pl = new THREE.PointLight(0xffd479, 0.8, 4); pl.position.y = 1.05; g.add(pl); mesh = g;
-    } else if (s.kind === 'shelf') {
-      mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.6, 0.25),
-        new THREE.MeshStandardMaterial({ color: 0x8a7a5a, emissive: 0x2a1a0a, emissiveIntensity: 0.3 }));
-      mesh.position.y = 0.6;
-    } else { return; }
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 0.2), _structMat(THREE, 'stone'));
+      post.position.y = 0.45;
+      const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), _structMat(THREE, 'warm'));
+      tip.position.y = 1.0;
+      g.add(post, tip);
+      return g;
+    })();
     mesh.position.x = s.x; mesh.position.z = s.z; if (s.y) mesh.position.y += s.y;
     mesh.rotation.y = s.rot || 0;
     World._scene.add(mesh);
     _structMeshes.set(s.id, mesh);
+    // THE BEACON PULSE — the one animated piece, and only ever ONE registration
+    // per beacon (the mesh map guards re-entry above, so this cannot stack).
+    if (mesh.userData && mesh.userData.beaconCore) _beacons.push(mesh.userData.beaconCore);
+  }
+
+  // Beacons breathe. Registered on placement, ticked from the render loop below,
+  // and the array is the only per-frame cost the structure layer has — everything
+  // else in the forge is static geometry that the GPU can forget about.
+  const _beacons = [];
+  function _tickBeacons(t) {
+    if (!_beacons.length) return;
+    const s = 1 + Math.sin(t * 0.0022) * 0.08;
+    for (let i = 0; i < _beacons.length; i++) {
+      const c = _beacons[i];
+      c.scale.set(s, s, s);
+      if (c.material) c.material.emissiveIntensity = 2.1 + Math.sin(t * 0.0022) * 0.5;
+    }
   }
 
   // ── THE LANTERNS ────────────────────────────────────────────────────────────
@@ -1110,6 +1397,17 @@
   World.placeHere = function (kind) { const me = World._me || {}; World.send({ t: 'world:place', kind, x: me.x || 0, z: me.z || 0, rot: me.yaw || 0 }); };
   World.harvest = function () { World.send({ t: 'world:harvest' }); };
   World.refine = function (amount) { World.send({ t: 'world:refine', amount: amount || null }); };
+  // ── THE LOOM — the verbs that make building possible at all ────────────────
+  // The server has had `world:weave` and `world:kindle` since the loom shipped,
+  // but NOTHING on the client could send them: the faucet existed and no tap was
+  // ever plumbed to it. So strand was still unreachable in practice even though
+  // the economy behind it was correct. These two lines are that tap.
+  //
+  // No count = "weave everything I can", which is the gesture players actually
+  // make; the server clamps to what they hold before a single item moves, so
+  // passing nothing is both the friendliest default and the safe one.
+  World.weave = function (count) { World.send({ t: 'world:weave', count: count || null }); };
+  World.kindle = function () { World.send({ t: 'world:kindle' }); };
   // THE VIGIL — tend your court. Pass an agentId to set one watch, or nothing to
   // set them all. The server refreshes every watch and kindles the clearing; the
   // reply drives the light. This is the survival loop's headline verb.
@@ -1237,6 +1535,9 @@
     const dt = Math.min(clock.getDelta(), 0.05);
     _stepMovement(dt);
     const camPos = camera.position;
+    // THE BEACONS BREATHE. Costs nothing in a world with none (early return), so
+    // this is free for every player who hasn't yet climbed to lightwarden.
+    try { _tickBeacons(performance.now()); } catch (_) {}
 
     // lerp others toward their targets (with jump height + smooth facing)
     const lerp = (g, t) => {
