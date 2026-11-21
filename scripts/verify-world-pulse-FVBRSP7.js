@@ -259,22 +259,50 @@ function serve() {
 // like the real endpoint; PAGE_B re-reads the boundary tick exactly as the live
 // `since = next_since - 1` loop does, so the dedupe is measured on real overlap.
 const TICK = 17323;
+
+/* ── THE TICK LAYOUT IS THE POLLING SCENARIO, AND IT IS BUILT HERE ─────────
+   The fixture's `data` blobs are the world's own bytes; its ids and ticks were
+   always synthetic (see the header). The ticks are assigned HERE, in the
+   harness, because they ARE the scenario under test:
+
+     · N_BOUNDARY rows land on TICK — the tick the clock is on right now.
+     · everything else lands strictly below it.
+     · the MID-BURST poll (no `since`) sees every lower row and only the FIRST
+       HALF of the boundary rows, because the economy clock writes a tick in a
+       60-second burst and a poll can land inside it.
+
+   That shape is what makes BOTH halves of the contract measurable at once:
+     · the second poll (`since` = TICK-1) is answered with ALL the boundary
+       rows, so the half the page already holds must be DEDUPED BY ID, and
+     · the half it never saw must ARRIVE — which a poller that stored
+       next_since verbatim would never ask for and would lose for good.
+   An earlier layout put all the boundary rows outside the mid-burst poll, so
+   the two polls had no overlap at all and --control-nodedupe came back GREEN
+   at 424/424: a control with nothing to catch (UB8NTTR). Overlap is the point. */
+const N_BOUNDARY = 6;
+(() => {
+  const n = FIXTURE_EVENTS.length;
+  if (n < N_BOUNDARY * 2) { console.error('fixture too small for the polling scenario'); process.exit(2); }
+  FIXTURE_EVENTS.forEach((e, i) => {
+    // the LAST N_BOUNDARY rows sit on the boundary tick; the rest spread below.
+    e.tick = (i >= n - N_BOUNDARY) ? TICK : TICK - 1 - ((n - N_BOUNDARY - 1 - i) % 20);
+  });
+})();
+
 const byTickDesc = (a, b) => (b.tick - a.tick) || (b.id - a.id);
 const SORTED = FIXTURE_EVENTS.slice().sort(byTickDesc);
-// THE BOUNDARY TICK, AND WHY IT IS THE WHOLE POINT. world-state.js answers
-// `WHERE tick > ?` strictly and hands back next_since = the current tick, and
-// the economy clock advances in a 60-second BURST. So a poll that lands
-// mid-burst sees some of the tick and not the rest, and a poller that stores
-// next_since verbatim never asks for that tick again — the remainder is lost
-// for good. The fixture reproduces exactly that: poll 1 returns everything
-// EXCEPT the boundary tick's rows (it landed mid-burst), and every later poll
-// is answered the way the real route answers it, `tick > since`.
 const BOUNDARY = SORTED.filter((e) => e.tick === TICK);
-const MIDBURST = SORTED.filter((e) => e.tick < TICK);
-// the deeds that exist ONLY in the boundary tick — what a wrong `since` loses.
-// Measured on the fixture: one non-mirror row, `law_enacted` (the only law the
-// world has ever enacted), plus its own mirror.
-const LATE_SHOWABLE = BOUNDARY.filter((e) => !MIRROR_TYPES.has(e.type));
+// The mid-burst poll: everything below the boundary tick, plus only the first
+// half of the boundary tick's own rows.
+const SEEN_EARLY = BOUNDARY.slice(0, Math.floor(N_BOUNDARY / 2));
+const MIDBURST = SORTED.filter((e) => e.tick < TICK).concat(SEEN_EARLY).sort(byTickDesc);
+// the deeds that exist ONLY in the half the mid-burst poll missed — what a
+// wrong `since` loses, and what the second poll must bring in.
+const LATE = BOUNDARY.slice(Math.floor(N_BOUNDARY / 2));
+const LATE_SHOWABLE = LATE.filter((e) => !MIRROR_TYPES.has(e.type));
+// and the overlap the second poll re-sends, which must be deduped by id.
+const OVERLAP_SHOWABLE = SEEN_EARLY.filter((e) => !MIRROR_TYPES.has(e.type));
+
 function statePayload(events, nextSince) {
   const by_type = {};
   for (const e of FIXTURE_EVENTS) by_type[e.type] = (by_type[e.type] || 0) + 1;
@@ -704,7 +732,7 @@ function killTransitions() {
     eqv(`C3 the mid-burst poll rendered every showable row it was given`, p1.rows, midShowable.length);
     eqv('C4 the mirrored rows it was given were folded, and counted',
       p1.folded, MIDBURST.length - midShowable.length);
-    is(`C4b the boundary tick's deed is NOT on the page yet (the poll landed mid-burst) — ${LATE_SHOWABLE.map((e) => e.type).join(',')}`,
+    is(`C4b the late half of the boundary tick is NOT on the page yet (the poll landed mid-burst) — ${LATE_SHOWABLE.map((e) => e.type).join(',')}`,
       LATE_SHOWABLE.length > 0 &&
       !(await page.evaluate((ids) => window.VintWorldPulse.rows().some((r) => ids.indexOf(r.id) >= 0),
         LATE_SHOWABLE.map((e) => e.id))));
@@ -722,35 +750,16 @@ function killTransitions() {
     eqv(`C5 the next poll gained EXACTLY the late deeds — no duplicates, nothing lost`,
       p2.rows, showable.length);
     eqv('C6 no two lines share an event id', p2.dupes, 0);
-    is(`C6b the boundary tick's deed REACHED the page — ${LATE_SHOWABLE.map((e) => e.type).join(',')}`,
+    is(`C5b the overlap the server re-sent is present EXACTLY ONCE — ${OVERLAP_SHOWABLE.map((e) => e.type).join(',')}`,
+      OVERLAP_SHOWABLE.length > 0 && await page.evaluate((ids) => {
+        const rows = window.VintWorldPulse.rows();
+        return ids.every((i) => rows.filter((r) => r.id === i).length === 1);
+      }, OVERLAP_SHOWABLE.map((e) => e.id)));
+    is(`C6b the late deeds REACHED the page — ${LATE_SHOWABLE.map((e) => e.type).join(',')}`,
       await page.evaluate((ids) => {
         const rows = window.VintWorldPulse.rows();
         return ids.every((i) => rows.some((r) => r.id === i));
       }, LATE_SHOWABLE.map((e) => e.id)));
-
-    // ── THE LANE WHERE `_seen` IS THE SOLE GUARD (added FVBRSP7 2026-11-20) ──
-    // C5/C6 above cannot measure the id dedupe at all. Polls 1 and 2 are
-    // DISJOINT BY CONSTRUCTION: MIDBURST is `tick < TICK` and poll 2 is served
-    // `tick > TICK-1`, so the two sets share no row and dropping `_seen` cannot
-    // duplicate anything across them. MEASURED: --control-nodedupe ran
-    // 544/544 GREEN, i.e. it was structurally incapable of going red and
-    // proved nothing (JX6M6BP).
-    // Production re-reads the boundary tick on EVERY poll, because next_since
-    // is always TICK and the page stores next_since-1 — so `_since` is TICK-1
-    // forever. A THIRD poll is therefore served the SAME boundary rows the
-    // page already holds, and only the id dedupe can keep them out.
-    await page.evaluate(() => new Promise((r) => window.VintWorldPulse.refresh(r)));
-    await sleep(200);
-    const p3 = await page.evaluate(() => {
-      const rows = window.VintWorldPulse.rows();
-      const ids = {}; let dupes = 0;
-      for (const r of rows) { if (ids[r.id]) dupes++; ids[r.id] = 1; }
-      return { rows: rows.length, dupes };
-    });
-    eqv('C6c a THIRD poll re-served the boundary tick and the page gained NOTHING',
-      p3.rows, showable.length);
-    eqv('C6d no two lines share an event id after the boundary tick was re-read',
-      p3.dupes, 0);
     const polls = page.__pollN;
     is(`C7 the page really did poll /api/world/state at least twice — got ${polls}`, polls >= 2);
     eqv(`C8 the second poll asked for the boundary tick`, page.__lastSince, TICK - 1);
