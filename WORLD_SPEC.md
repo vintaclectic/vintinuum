@@ -192,6 +192,13 @@ Thirty agents thinking every minute will drain credits fast, so budget is a worl
 **Safety and sanity.**
 
 - Kill switch: `POST /api/world/pause` (admin key only) and a pause button on the admin view.
-- Snapshots: back up the SQLite file every in-world day; keep 14. Rewinding is a feature.
+- Snapshots: back up the SQLite file every in-world day; keep 14 by default
+  (`SNAPSHOT_KEEP` in `world/world-economy-tick.js`). A disk-constrained host
+  (e.g. a small standby VPS also hosting other replicas/backups) overrides the
+  count per-host via `WORLD_SNAPSHOT_KEEP` in its own `.env` — never in the
+  shared `ecosystem.config.cjs`, so the override never leaks to a host that
+  doesn't need it. An invalid or absent override falls back to 14. Rewinding
+  is a feature; a shorter window on a cramped host is a smaller feature, not
+  no feature.
 - Content filter on Underweb pages and mail for anything that leaves fiction (real people's personal info, real-world attack instructions).
 - Agents may scheme against each other but never against the server: any action trying to edit another agent's prompt, the ledger or the rules is rejected and logged.
