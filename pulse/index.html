@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="../branding/vintinuum/favicon/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="app.css?v=20261123b">
+<link rel="stylesheet" href="app.css?v=20261130a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -119,6 +119,13 @@
     <div class="sheet-in">
       <div class="sheet-head"><span class="lead">◉</span><button class="icon-btn" id="closeSettings" data-draggable="false" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
       <div class="perms" id="perms"></div>
+      <form class="card small ref" id="refForm" autocomplete="off">
+        <b>Introduce her to someone</b>
+        <input id="refName" maxlength="60" placeholder="their first name" aria-label="Friend's name">
+        <input id="refEmail" type="email" maxlength="200" placeholder="email (optional)" aria-label="Friend's email">
+        <button type="submit" class="send" id="refGo" data-draggable="false" aria-label="Write the letter"><svg><use href="#i-send"/></svg></button>
+        <div id="refOut" hidden></div>
+      </form>
       <div class="card small pairrow"><span id="who"></span><button class="pill act" id="repairBtn" data-draggable="false">pair</button></div>
       <div class="row gap">
         <button class="pill" id="installBtn" data-draggable="false" hidden>install</button>
@@ -130,6 +137,7 @@
 </div>
 
 <script src="../body/api_base.js?v=v20260429-council"></script>
-<script src="app.js?v=20261123c"></script>
+<script src="app.js?v=20261130a"></script>
+<script src="body.js?v=20261130a"></script>
 </body>
 </html>

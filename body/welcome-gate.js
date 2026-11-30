@@ -358,7 +358,7 @@
     if (pwa) pwa.onclick = function (e) {
       e.preventDefault();
       if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function () { deferredPrompt = null; }); }
-      else { window.open('phone.html', '_blank'); } // iOS / no-prompt fallback
+      else { window.open('pulse/', '_blank'); } // iOS / no-prompt fallback
     };
     sheet.querySelectorAll('[data-soon]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); flash('Coming soon — we will light this up the moment it is live.'); }; });
 

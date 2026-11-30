@@ -6,7 +6,7 @@
  * brain rejects sends you back to pairing with the brain's own reason on screen. */
 (() => {
 'use strict';
-const VERSION = 'pulse 1.2 · 2026-11-23';
+const VERSION = 'pulse 1.3 · 2026-11-30';
 const API = (window.__VINTINUUM_API_BASE || 'https://api.vintaclectic.com').replace(/\/$/, '');
 const $ = s => document.querySelector(s);
 const LS = {
@@ -415,6 +415,26 @@ async function paintPerms() {
     }
     box.appendChild(el);
   }
+  // the body link + keep-awake (pulse/body.js): on/off toggles, never asked for on their own
+  for (const [k, label] of (window.VintBody ? VintBody.rows : [])) {
+    const st = VintBody.state(k);
+    const el = document.createElement('div'); el.className = 'perm';
+    el.innerHTML = '<b></b><span class="st"></span>';
+    el.querySelector('b').textContent = label;
+    const sEl = el.querySelector('.st'); sEl.textContent = st; sEl.classList.add(st === 'on' ? 'granted' : st === 'off' ? 'prompt' : st);
+    if (st === 'on' || st === 'off') {
+      const b = document.createElement('button'); b.className = 'pill' + (st === 'off' ? ' act' : ''); b.dataset.draggable = 'false';
+      b.textContent = st === 'on' ? 'turn off' : 'turn on'; b.style.gridColumn = '1/-1';
+      b.onclick = async () => {
+        const r = await VintBody.toggle(k);
+        if (r === 'denied') { const h = document.createElement('div'); h.className = 'how'; h.textContent = isIOS ? 'Motion was refused. Settings → Safari → Motion & Orientation Access → on, then try again.' : 'Motion sensors are blocked for this site — lock icon → Permissions → Motion sensors → Allow.'; el.appendChild(h); return; }
+        toast(k === 'body' ? (r === 'on' ? 'she can feel the phone now' : 'body link off') : (r === 'on' ? 'screen stays on while Pulse is open' : 'screen sleeps normally'));
+        paintPerms();
+      };
+      el.appendChild(b);
+    }
+    box.appendChild(el);
+  }
 }
 function showHow(k, el, lead) {
   let h = el.querySelector('.how'); if (!h) { h = document.createElement('div'); h.className = 'how'; el.appendChild(h); }
@@ -478,6 +498,31 @@ async function openSettings() {
   paintPerms();
 }
 
+// ── introduce her to someone (was phone.html's referral card) ──────────────
+async function sendInvite(e) {
+  e.preventDefault();
+  const name = $('#refName').value.trim(), email = $('#refEmail').value.trim();
+  const out = $('#refOut'); out.hidden = false; out.className = 'status small';
+  if (!name) { out.textContent = 'who are you introducing?'; out.classList.add('err'); $('#refName').focus(); return; }
+  $('#refGo').disabled = true; out.textContent = 'writing her letter…';
+  try {
+    const r = await api('/api/referrals/invite', { method: 'POST', json: { friend_name: name, invitee_email: email || undefined } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { out.textContent = d.error === 'too-many-pending-referrals' ? 'too many open invitations — wait for some to be redeemed' : (d.error || ('failed (' + r.status + ')')); out.classList.add('err'); return; }
+    out.textContent = ''; out.classList.add('ok');
+    if (d.letter_preview) { const q = document.createElement('p'); q.className = 'ref-letter'; q.textContent = d.letter_preview; out.appendChild(q); }
+    if (d.share_url) {
+      const row = document.createElement('div'); row.className = 'ref-link';
+      const u = document.createElement('span'); u.textContent = d.share_url;
+      const c = document.createElement('button'); c.className = 'pill act'; c.type = 'button'; c.dataset.draggable = 'false'; c.textContent = 'copy';
+      c.onclick = async () => { try { await navigator.clipboard.writeText(d.share_url); c.textContent = 'copied'; } catch (_) { c.textContent = 'copy failed'; } setTimeout(() => { c.textContent = 'copy'; }, 2000); };
+      row.append(u, c); out.appendChild(row);
+      if (navigator.share) { const sh = document.createElement('button'); sh.className = 'pill'; sh.type = 'button'; sh.dataset.draggable = 'false'; sh.textContent = 'share'; sh.onclick = () => navigator.share({ url: d.share_url, title: 'Vintinuum' }).catch(() => {}); row.appendChild(sh); }
+    }
+  } catch (err) { out.textContent = 'offline — try again'; out.classList.add('err'); }
+  finally { $('#refGo').disabled = false; }
+}
+
 // ── boot ───────────────────────────────────────────────────────────────────
 let timers = [];
 function boot() {
@@ -505,12 +550,14 @@ function wire() {
   $('#unpairBtn').onclick = () => { sheet('#settings', false); signedOut(''); };
   $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $('#installBtn').hidden = true; };
   $('#pairForm').onsubmit = e => { e.preventDefault(); redeem($('#pairCode').value); };
+  $('#refForm').onsubmit = sendInvite;
   if ('BarcodeDetector' in window && 'ImageCapture' in window && navigator.mediaDevices) { $('#scanBtn').hidden = false; $('#scanBtn').onclick = () => scan ? stopScan() : startScan(); }
   window.addEventListener('online', () => { loadBody(); flushOutbox(); openStream(); });
   window.addEventListener('offline', () => setConn('', 'offline'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token()) { loadBody(); flushOutbox(); } });
 }
 
+window.VintPulse = { api, toast };   // for pulse/body.js
 wire(); paintSpeak(); initSW();
 const urlCode = codeFrom(location.href);
 if (urlCode) { $('#pairCode').value = urlCode; showPair(''); redeem(urlCode); }
