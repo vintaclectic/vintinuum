@@ -931,3 +931,18 @@ Every agent definition previously hardcoded `model: claude-opus-5` in frontmatte
 
 ## The brain lives on brain-srv, NOT this PC — learned 2026-11-24, task CMR4R5U
 Since 2026-11-17 the live brain (vintinuum-api, Mercatus, the DB, owner-only mints) runs on Hetzner brain-srv **2.29.194.240** (`ssh vinta@2.29.194.240`). `~/.vintinuum/brain-remote` on the PC is the switch: the PC ecosystem refuses to start vintinuum-api and every keepalive layer stands down. A vintinuum-api answering localhost:8767 on the PC is a DUPLICATE — on 2026-11-23 card 3Y6EBWQ restarted one and CMR4R5U minted Gmail consent against it (tokens landed in the dead PC DB). **Never** start/restart vintinuum-api on the PC or delete brain-remote; checks, consent mints and restarts happen ON brain-srv. ctb-app / dirhaven-app are other boxes, not the brain.
+
+## A shadow/paper ledger is NOT exposure — never feed a forward-test book into a real-money cap — learned 2026-12-02, task UXWTNUW
+
+*Building the one-cash-pot allocator, I took the crypto lane's exposure from `shadow-crypto-open.json`. MEASURED on brain-srv: that paper book held $317.60 across 16 positions (it is sized against the $1000 `MERCATUS_CRYPTO_CAPITAL` purse) while the real account was $52.60 — so the allocator reported crypto at 86.02% of a $369.20 "portfolio" against a 20% cap, headroom $0, and the lane was capped out forever on a number that is not money. The real read (`robinhood_get_crypto_positions`, already allow-listed) returns `results: []` — real exposure is $0 and the lane in fact had its FULL 20% of headroom. The reported figure was the exact opposite of the truth.*
+
+**The lesson:** Mercatus keeps two parallel books — the shadow/paper ledger (a forward test of signals, sized against an arbitrary paper purse) and the broker's real positions. They are not interchangeable. Any arithmetic about REAL money — a cap, a share, a position limit, a portfolio value, a risk budget — must read the broker, never the shadow ledger.
+
+**The rule:**
+1. Before using a notional/quantity/P&L number in a real-money decision, name its source out loud. If it came from `mercatus-shadow.js`, `shadow-*.json`, or anything sized by `MERCATUS_*_CAPITAL`, it is PAPER — use it only as labelled context (`shadowBookNotional`, `note: 'context only, excluded from the lane cap'`), never as the input.
+2. **UNKNOWN is not ZERO.** An exposure you could not read must give the lane NO headroom wherever its cap binds (below 100%) — treating an unread lane as an empty one fails OPEN and lets the ceiling be breached. A held asset you cannot price also refuses the read, because an understated notional understates the share.
+3. Verify the broker tool's real signature and response shape before coding against it. `robinhood_get_crypto_positions` needs `{ rhs_account_number }` (not `account_number`) and answers `{ data: { results: [...] } }` — both only discoverable by probing it live on brain-srv.
+
+**Example violation:** `cryptoNotional: cryptoNotionalFromShadow().notional` — a $1000-purse paper book driving a 20% cap on a $52 account.
+
+**Example compliance:** `cryptoNotional` from `robinhood_get_crypto_positions` on the same 30-minute TTL as the account read, published on the `alloc_state` row, with the paper book recorded beside it as `shadowBook` and excluded from the cap — and `null` (not `0`) when it cannot be read.
