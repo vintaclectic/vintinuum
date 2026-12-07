@@ -946,3 +946,18 @@ Since 2026-11-17 the live brain (vintinuum-api, Mercatus, the DB, owner-only min
 **Example violation:** `cryptoNotional: cryptoNotionalFromShadow().notional` — a $1000-purse paper book driving a 20% cap on a $52 account.
 
 **Example compliance:** `cryptoNotional` from `robinhood_get_crypto_positions` on the same 30-minute TTL as the account read, published on the `alloc_state` row, with the paper book recorded beside it as `shadowBook` and excluded from the cap — and `null` (not `0`) when it cannot be read.
+
+## The ONLY road to the live brain is GitHub `main` — never the `brainsrv` remote — learned 2026-12-07, task CBG5R37
+
+*I shipped a vintinuum-api change with `git push brainsrv HEAD:main`, because `brainsrv` (ssh://vinta@2.29.194.240/home/vinta/vintinuum-api) is a remote in that repo's config and brain-srv has `receive.denyCurrentBranch=updateInstead`, so the push "worked" — files on brain-srv updated and the verifiers ran green there. It was still wrong. `deploy/server/auto-deploy.sh` (cron, every 2 min on brain-srv) deploys ONLY `origin/main` from GitHub, and it REFUSES outright when the server checkout is not an ancestor of it: "server HEAD … is not an ancestor of main … (commits exist only here — push them to GitHub first)". A brainsrv push therefore (a) never restarts the brain, so the running process keeps the OLD code, and (b) wedges the pipeline for every later commit until someone pushes to GitHub. brain-srv's own deploy key is READ-ONLY — `git push origin` from there dies with "Could not read from remote repository", so the fix can only come from the PC.*
+
+**The rule, for any change to `~/vintinuum-api`:**
+1. Push to **GitHub**: `git push origin HEAD:main` from the PC. (`origin` = `github.com/vintaclectic/vintinuum-api`. If `git rev-parse origin/main` says "Needed a single revision", the tracking ref is missing — `git fetch origin 'refs/heads/main:refs/remotes/origin/main'` first.) Never push to `brainsrv` as the deploy — it bypasses every gate the deploy script exists to apply (npm install, `node --check` on each changed file, the safe-moment wait, the health gate, automatic rollback).
+2. Then let the `*/2` cron deploy it, or force it with `bash ~/vintinuum-api/deploy/server/auto-deploy.sh --now` on brain-srv.
+3. **A push is not live.** The brain loads `.js` at boot, so any `*.js` change needs `pm2 restart vintinuum-api --update-env`. Prove it: `curl -s -o /dev/null -w '%{http_code}' localhost:8767/api/body-state` → `200`, and the restart count/uptime moved in `pm2 describe vintinuum-api`.
+4. **Restart timing is not arbitrary during market hours.** The script waits for `~/logs/trading/orders.jsonl` to change (a Mercatus check just finished), sleeps 3s, then restarts — so a live tick is never cut in half. Mon–Fri 09:25–16:05 ET, do the same; `--now` skips that wait and is for outside the session.
+5. `pm2` is NOT on the non-interactive ssh PATH on brain-srv. Use `bash -lc` plus `export PATH="$HOME/.nvm/versions/node/v22.22.0/bin:$PATH"`, or pm2 "isn't installed" and you will wrongly conclude the brain is unsupervised.
+
+**Example violation:** `git push brainsrv HEAD:main`, verifiers green on brain-srv, card closed as live — while the running brain still executes the previous commit and auto-deploy silently refuses from then on.
+
+**Example compliance:** `git push origin HEAD:main` → auto-deploy picks it up (or `--now`) → `pm2 describe` shows the restart → `/api/body-state` returns 200 → that 200 and the matching sha are the proof.
