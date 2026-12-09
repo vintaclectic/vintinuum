@@ -337,7 +337,7 @@
 
     // build the light-figure (particle cloud on the rig) asynchronously
     if (global.RiggedPresence && World._mods) {
-      global.RiggedPresence.create({ THREE, mods: World._mods, opts: { cloud: cfg } })
+      global.RiggedPresence.create({ THREE, mods: World._mods, opts: { cloud: cfg, robotHead: true } })
         .then(rig => { g.add(rig.root); g.userData.rig = rig; g.userData.agentId = a.id; _styleRig(g); })
         .catch(e => console.warn('[world] presence build failed:', e && e.message));
     }
@@ -361,17 +361,13 @@
     return g;
   }
 
-  // Build a walking body. bustUrl optional (the user's real face on the rig).
-  // headAdjust optional (the user's saved head-mold edits).
+  // Build a walking body using its original integrated robot head.
   function _makeUserPresence(name, bustUrl, headAdjust) {
     const g = new THREE.Group();
     const label = _makeLabel(name); g.add(label); g.userData.label = label;
     const placeholder = _fallbackBody(g);
     g.userData.placeholder = placeholder;
-    // remember whether this being has a generated face — the Being Forge keeps the
-    // sculptable placeholder head visible for a FACELESS being (that sculpted head
-    // IS its face until they generate one), and hides it once a real face lands.
-    g.userData.hasFace = !!bustUrl;
+    g.userData.hasFace = false;
     _attachRig(g, bustUrl, 0, headAdjust);
     return g;
   }
@@ -383,43 +379,19 @@
       if (tries < 40) return void setTimeout(() => _attachRig(g, bustUrl, tries + 1, headAdjust), 150);
       return console.warn('[world] rig deps never ready');
     }
-    global.RiggedPresence.create({ THREE, mods: World._mods, bustUrl: bustUrl || null, headAdjust: headAdjust || null })
+    global.RiggedPresence.create({ THREE, mods: World._mods, opts: { robotHead: true } })
       .then(rig => {
         const ph = g.userData.placeholder;
-        // A FACELESS SELF being keeps its sculpted placeholder head as its face
-        // (the Being Forge sculpts + tints it). Perch it on the rig's head bone so
-        // it walks WITH the body, and hide the rig's own head so it reads as one
-        // continuous figure. A being WITH a real face drops the placeholder as before.
-        const faceless = g.userData.isSelf && !bustUrl;
-        if (ph && ph.parent && !faceless) { ph.parent.remove(ph); g.userData.placeholder = null; }
+        // 474UKDQ: keep xbot's original skinned head and body together. Saved
+        // generated faces and sculpted placeholders no longer replace the head.
+        if (ph && ph.parent) ph.parent.remove(ph);
+        g.userData.placeholder = null;
         g.add(rig.root); g.userData.rig = rig;
         _styleRig(g);
-        if (faceless && ph) {
-          // A FACELESS being: keep only the SCULPTED HEAD as its face, perched on
-          // the rig's head bone so it walks with the body; drop the placeholder
-          // torso (the robot body IS the torso). One continuous, forge-able figure.
-          try {
-            const sculptHead = ph.userData && ph.userData.__forgeHead;
-            let headBone = null;
-            rig.root.traverse(o => { if (o.isBone && /Head$/.test(o.name)) headBone = o; });
-            if (sculptHead && headBone) {
-              ph.remove(sculptHead);                 // detach head from the placeholder body
-              headBone.add(sculptHead);
-              const ws = headBone.getWorldScale(new THREE.Vector3());
-              const inv = 1 / (ws.y || 1);
-              sculptHead.position.set(0, 0.06 * inv, 0);
-              sculptHead.scale.multiplyScalar(inv * 0.9);
-              rig._forgeHead = sculptHead;
-              g.userData.sculptHead = sculptHead;
-            }
-            if (ph.parent) ph.parent.remove(ph);      // remove the leftover placeholder torso
-            g.userData.placeholder = null;
-          } catch (_) {}
-        }
-        if (g.userData.isSelf) World._selfRig = rig; // editor hooks live preview here
-        // re-apply any saved being look (morph + tint) now that the rig exists
+        if (g.userData.isSelf) World._selfRig = rig;
+        // Re-apply saved colors after the rig exists; retired head morphs stay inert.
         if (g.userData.isSelf) { try { _reapplySavedBeing(); } catch (_) {} }
-        console.log('[world] rig attached' + (bustUrl ? ' (with face)' : faceless ? ' (sculpt-head being)' : ''));
+        console.log('[world] robot rig attached');
       })
       .catch(e => console.warn('[world] rig build failed:', e && (e.message || e)));
   }
@@ -2398,70 +2370,8 @@
   // cycle camera: 3rd → 1st → selfie → 3rd
   World.cycleCamera = function () { World._camMode = ((World._camMode || 0) + 1) % 3; return World._camMode; };
 
-  // ── THE BEING FORGE ──────────────────────────────────────────────────────────
-  // Open the creator. This ALWAYS opens something — the old code bailed silently
-  // for anyone without an avatar (i.e. everyone). Now:
-  //   • a being WITH a generated face → seat/adjust it (offsetY/X, size, turn)
-  //     AND sculpt its head proportions + recolor the figure.
-  //   • a fresh being with NO face → still a full creation flow: sculpt the head
-  //     (wide/long/round), curate the colors of YOURSELF and each council agent,
-  //     live on the 3D presence. "Provide your own face to your being."
-  // Returns a live-preview harness so the panel can drive the rig without a rebuild.
-  World.editHead = function () {
-    if (!window.HeadEditor) { console.warn('[world] HeadEditor not loaded'); return false; }
-    // THE MIRROR (2026-07-30): the forge felt dead because the default camera sits
-    // BEHIND you — you sculpted the back of your own head. While the forge is open
-    // the clearing turns to face you (selfie cam); closing restores your view.
-    const prevCam = World._camMode || 0;
-    World._camMode = 2;
-    window.HeadEditor.open({
-      onClose: () => { World._camMode = prevCam; },
-      avatarId: World._myAvatarId || null,      // may be null — the forge still opens
-      hasFace: !!World._myAvatarId,
-      adjust: World._myHeadAdjust || null,
-      morph: World._myMorph || null,
-      tint: World._myTint || null,
-      base: _base(),
-      // live-preview harness — the panel drives THESE, we route to the right target
-      preview: {
-        // seat/adjust the generated face (existing molded-head editor path)
-        setHeadAdjust: (adj) => { try { if (World._selfRig && World._selfRig.setHeadAdjust) World._selfRig.setHeadAdjust(adj); } catch (_) {} },
-        // sculpt head proportions — rig if faced, else the sculpted placeholder head
-        setMorph: (morph) => { World._myMorph = morph; _forgeApplyMorph(morph); _syncStylePack(); },
-        // recolor: 'self' tints your figure; an agent id tints that council member
-        setTint: (who, tint) => { _forgeApplyTint(who, tint); if (who === 'self') { World._myTint = tint; _syncStylePack(); } },
-        // dress a body in an augment style pack: who='self' or an agent id
-        setStyle: (who, id) => {
-          const WS = global.WorldStyles; if (!WS) return;
-          if (who === 'self') WS.setSelf(id); else WS.setAgent(who, id);
-        },
-      },
-      // the council roster the panel offers color-curation for
-      agents: [...agents.entries()].map(([id, A]) => ({ id, name: A.name })),
-    });
-    return true;
-  };
-
-  // apply a head morph to the self presence (rig bust if present, else the sculpted
-  // head — whether it's still on the placeholder body or perched on the head bone)
-  function _forgeApplyMorph(morph) {
-    if (!morph) return;
-    try {
-      if (World._selfRig && World._selfRig.setMorph && World._selfRig.bust) { World._selfRig.setMorph(morph); return; }
-      const sb = World._selfBody;
-      let head = sb && sb.userData && sb.userData.sculptHead;              // perched on the bone
-      if (!head) { const ph = sb && sb.userData && sb.userData.placeholder; head = ph && ph.userData && ph.userData.__forgeHead; }
-      if (head) {
-        const b = head.userData.__forgeBaseScale || { x: 1, y: 1, z: 1 };
-        const boneComp = (head.parent && head.parent.isBone) ? (1 / (head.parent.getWorldScale(new THREE.Vector3()).y || 1)) * 0.9 : 1;
-        const wide  = Math.max(0.5, Math.min(1.8, +morph.headWide  || 1));
-        const long  = Math.max(0.5, Math.min(1.8, +morph.headLong  || 1));
-        const round = Math.max(0.5, Math.min(1.8, +morph.headRound || 1));
-        head.scale.set(b.x * wide * boneComp, b.y * long * boneComp, b.z * round * boneComp);
-      }
-    } catch (_) {}
-  }
-
+  // 474UKDQ: head editing is retired. The integrated robot head follows the
+  // original skeleton; legacy morph data is retained in storage but not applied.
   // apply a color tint. who='self' → your figure; else an agent id → that presence.
   function _forgeApplyTint(who, tint) {
     try {
@@ -2489,33 +2399,6 @@
         });
       }
     } catch (_) {}
-  }
-
-  // ── STYLE PACK SYNC — broadcast style changes so others see your look ──────
-  let _styleSyncThrottle = 0;
-  function _syncStylePack() {
-    // throttle: max once per 500ms
-    const now = Date.now();
-    if (now - _styleSyncThrottle < 500) return;
-    _styleSyncThrottle = now;
-
-    try {
-      if (!window.WorldStyles || !window.WorldStyles.normalize) return;
-
-      // build pack from current appearance
-      const pack = {
-        morph: World._myMorph || null,
-        tint: World._myTint || null
-      };
-
-      // normalize and send if valid
-      const normalized = window.WorldStyles.normalize(pack);
-      if (normalized && World.send) {
-        World.send({ t: 'style', pack: normalized });
-      }
-    } catch (e) {
-      console.warn('[world] style sync failed:', e.message);
-    }
   }
 
   // apply incoming style pack to another user's presence
@@ -2550,17 +2433,13 @@
     }
   }
 
-  // expose so the head editor's persistence can read/write self morph+tint
-  World.myBeing = function () { return { avatarId: World._myAvatarId || null, morph: World._myMorph || null, tint: World._myTint || null }; };
-
   // restore a saved being look (sculpt morph + self/agent tints) from localStorage,
   // so the being you forged persists across reloads without a server round-trip.
   function _reapplySavedBeing() {
     try {
-      const morph = JSON.parse(localStorage.getItem('vint:being:morph') || 'null');
       const tint  = JSON.parse(localStorage.getItem('vint:being:tint') || 'null');
       const aTints = JSON.parse(localStorage.getItem('vint:being:agentTints') || '{}') || {};
-      if (morph) { World._myMorph = morph; _forgeApplyMorph(morph); }
+      // Legacy head morphs are deliberately not applied to the robot head.
       if (tint)  { World._myTint = tint;  _forgeApplyTint('self', tint); }
       for (const aid in aTints) _forgeApplyTint(aid, aTints[aid]);
     } catch (_) {}
