@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>VINTINUUM — Work Queue</title>
+<meta name="description" content="One task, one result — visible the same way across web, desktop and the browser extension.">
+<meta name="theme-color" content="#04060c">
+<link rel="icon" type="image/svg+xml" href="branding/vintinuum/favicon/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600&display=swap');
+
+:root {
+  --void: #04060c;
+  --panel: rgba(10, 14, 22, 0.55);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: rgba(218, 228, 255, 0.93);
+  --dim: rgba(150, 175, 215, 0.6);
+  --blue: #4fc3f7;
+  --gold: #ffd54f;
+  --green: #66bb6a;
+  --red: #ef5350;
+  --amber: #ffb74d;
+  --purple: #ce93d8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  padding: clamp(14px, 4vw, 36px);
+  line-height: 1.5;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.sub { color: var(--dim); font-size: 0.82rem; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: clamp(14px, 3vw, 22px);
+}
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+input[type=text] {
+  flex: 1 1 220px;
+  min-width: 0;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 10px 12px;
+}
+button {
+  background: rgba(79,195,247,0.14);
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  font-family: inherit;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { background: rgba(79,195,247,0.22); }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; font-size: 0.85rem; word-break: break-word; }
+.kv dt { color: var(--dim); }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+.badge.queued, .badge.running { color: var(--amber); }
+.badge.done { color: var(--green); }
+.badge.blocked, .badge.retryable_failure { color: var(--red); }
+.badge.awaiting_decision { color: var(--purple); }
+.muted { color: var(--dim); font-size: 0.8rem; }
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.78rem;
+  max-height: 320px;
+  overflow: auto;
+}
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { color: var(--blue); }
+.err { color: var(--red); font-size: 0.85rem; }
+.empty { color: var(--dim); font-size: 0.85rem; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Work Queue</h1>
+    <div class="sub">One task, one result — the same view whether you got here from the web, the desktop app, or the browser extension.</div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <input type="text" id="taskIdInput" placeholder="Paste a task ID…">
+      <button id="loadBtn">Load</button>
+    </div>
+    <div class="muted" id="apiBaseLabel" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="panel" id="taskPanel" style="display:none;">
+    <div class="row" style="justify-content:space-between; align-items:baseline;">
+      <div class="kv">
+        <dt>id</dt><dd id="t_id"></dd>
+        <dt>status</dt><dd id="t_status"></dd>
+        <dt>kind</dt><dd id="t_kind"></dd>
+        <dt>title</dt><dd id="t_title"></dd>
+        <dt>source</dt><dd id="t_source"></dd>
+        <dt>attempts</dt><dd id="t_attempts"></dd>
+        <dt>updated</dt><dd id="t_updated"></dd>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <div class="muted">input</div>
+      <pre id="t_input"></pre>
+    </div>
+    <div style="margin-top:10px;" id="resultBlock" hidden>
+      <div class="muted">result</div>
+      <pre id="t_result"></pre>
+    </div>
+  </div>
+
+  <div class="panel" id="errPanel" style="display:none;">
+    <div class="err" id="errText"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sub" style="margin-bottom:10px;">Recent tasks</div>
+    <div id="recentList"><div class="empty">loading…</div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Same-origin when served by a brain (desktop sidecar at 127.0.0.1:8791, or
+  // api.vintaclectic.com itself); cross-origin to the brain when served as a
+  // static page from vintinuum.com (GitHub Pages has no backend of its own).
+  var API_BASE = (/^(vintinuum\.com|www\.vintinuum\.com)$/i.test(location.hostname))
+    ? 'https://api.vintaclectic.com'
+    : '';
+  document.getElementById('apiBaseLabel').textContent = 'brain: ' + (API_BASE || location.origin);
+
+  var statusEl = document.getElementById('t_status');
+  var pollTimer = null;
+
+  function qsTaskId() {
+    var m = /(?:^|[?&])task=([^&]+)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function fmtTime(ms) {
+    if (!ms) return '—';
+    return new Date(ms).toLocaleString();
+  }
+
+  function renderTask(task) {
+    document.getElementById('errPanel').style.display = 'none';
+    var panel = document.getElementById('taskPanel');
+    panel.style.display = 'block';
+    document.getElementById('t_id').textContent = task.id;
+    statusEl.innerHTML = '<span class="badge ' + task.status + '">' + task.status + '</span>';
+    document.getElementById('t_kind').textContent = task.kind;
+    document.getElementById('t_title').textContent = task.title || '—';
+    document.getElementById('t_source').textContent = task.source;
+    document.getElementById('t_attempts').textContent = task.attempts;
+    document.getElementById('t_updated').textContent = fmtTime(task.updated_at);
+    document.getElementById('t_input').textContent = JSON.stringify(task.input, null, 2);
+    var resultBlock = document.getElementById('resultBlock');
+    if (task.result) {
+      resultBlock.hidden = false;
+      document.getElementById('t_result').textContent = JSON.stringify(task.result, null, 2);
+    } else {
+      resultBlock.hidden = true;
+    }
+    // Live-poll while still in flight so a reload isn't required to see completion.
+    clearTimeout(pollTimer);
+    if (task.status === 'queued' || task.status === 'running') {
+      pollTimer = setTimeout(function () { loadTask(task.id, true); }, 4000);
+    }
+  }
+
+  function renderError(msg) {
+    document.getElementById('taskPanel').style.display = 'none';
+    var ep = document.getElementById('errPanel');
+    ep.style.display = 'block';
+    document.getElementById('errText').textContent = msg;
+  }
+
+  function loadTask(id, quiet) {
+    if (!id) return;
+    fetch(API_BASE + '/api/work/tasks/' + encodeURIComponent(id))
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (res.ok && res.body.ok) {
+          renderTask(res.body.task);
+          var u = new URL(location.href);
+          u.searchParams.set('task', id);
+          history.replaceState(null, '', u);
+        } else if (!quiet) {
+          renderError(res.body.error || 'task not found');
+        }
+      })
+      .catch(function (e) { if (!quiet) renderError('fetch failed: ' + e.message); });
+  }
+
+  function loadRecent() {
+    fetch(API_BASE + '/api/work/tasks?limit=20')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var el = document.getElementById('recentList');
+        if (!j.ok || !j.tasks || !j.tasks.length) {
+          el.innerHTML = '<div class="empty">No tasks yet — capture a page from the extension, or run the CLI diagnostic.</div>';
+          return;
+        }
+        el.innerHTML = '';
+        j.tasks.forEach(function (t) {
+          var row = document.createElement('div');
+          row.className = 'list-item';
+          row.innerHTML = '<span>' + (t.title || t.kind) + ' <span class="muted">(' + t.source + ')</span></span>' +
+            '<span class="badge ' + t.status + '">' + t.status + '</span>';
+          row.addEventListener('click', function () {
+            document.getElementById('taskIdInput').value = t.id;
+            loadTask(t.id);
+          });
+          el.appendChild(row);
+        });
+      })
+      .catch(function () {
+        document.getElementById('recentList').innerHTML = '<div class="empty">could not reach the brain.</div>';
+      });
+  }
+
+  document.getElementById('loadBtn').addEventListener('click', function () {
+    loadTask(document.getElementById('taskIdInput').value.trim());
+  });
+  document.getElementById('taskIdInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') loadTask(this.value.trim());
+  });
+
+  var fromQs = qsTaskId();
+  if (fromQs) {
+    document.getElementById('taskIdInput').value = fromQs;
+    loadTask(fromQs);
+  }
+  loadRecent();
+})();
+</script>
+</body>
+</html>
