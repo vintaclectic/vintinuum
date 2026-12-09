@@ -1,0 +1,8 @@
+{
+  "version": "0.3.0",
+  "channel": "stable",
+  "component": "vintinuum-desktop-runtime",
+  "stage": "3T2PGT4",
+  "api_contract": "work-queue/1",
+  "notes": "Stage 3 release gate: securely-provisioned pinned Node runtime, ONE local workspace service, port-conflict detection, clean process-tree stop, versioned releases with update + rollback, no development checkout."
+}
