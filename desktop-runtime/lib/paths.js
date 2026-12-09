@@ -36,7 +36,16 @@ function dataRoot() {
   if (process.env.VINTINUUM_DATA_ROOT) return path.resolve(process.env.VINTINUUM_DATA_ROOT);
   if (process.platform === 'win32') {
     const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
-    return path.join(local, 'Vintinuum');
+    // The bundle IDENTIFIER, not the product name. MEASURED 2026-12-09 by
+    // actually running the built NSIS installer: Tauri's currentUser install
+    // mode puts the program in %LOCALAPPDATA%\<productName>, i.e. exactly
+    // %LOCALAPPDATA%\Vintinuum. Using that as the data root too would mean
+    // (a) the NSIS uninstaller's RMDir /r $INSTDIR wipes the user's work queue
+    // and (b) `vintctl uninstall --purge` deletes the installed program. The
+    // identifier dir is a sibling, never the install dir, and it is also what
+    // Tauri's own app_local_data_dir() returns — so the Rust shell and this
+    // module resolve the SAME path instead of quietly disagreeing (they did).
+    return path.join(local, 'com.vintaclectic.vintinuum');
   }
   const xdg = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
   return path.join(xdg, 'vintinuum');
