@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Agency - Web Design</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        header { background: #2c3e50; color: white; padding: 2rem; }
+        nav { margin-top: 1rem; }
+        nav a { color: #fff; text-decoration: none; margin-right: 2rem; display: inline-block; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .hero { background: #ecf0f1; padding: 3rem; border-radius: 8px; margin-bottom: 2rem; }
+        .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 2rem 0; }
+        .service-card { background: white; border: 1px solid #bdc3c7; padding: 2rem; border-radius: 8px; }
+        .service-card h3 { color: #2c3e50; margin-bottom: 1rem; }
+        footer { background: #2c3e50; color: white; padding: 2rem; margin-top: 3rem; text-align: center; }
+        img { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Demo Agency</h1>
+        <nav>
+            <a href="#services">Services</a>
+            <a href="#portfolio">Portfolio</a>
+            <a href="https://example-broken-link.test/contact">Contact</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h2>Welcome to Demo Agency</h2>
+            <p>We create beautiful, responsive websites for small businesses. Founded in 2020.</p>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect fill='%23ccc' width='200' height='150'/%3E%3Ctext x='50%' y='50%' font-size='14' fill='%23999' text-anchor='middle' dy='.3em'%3EHero Image%3C/text%3E%3C/svg%3E" alt="">
+            <!-- Note: missing alt text above is intentional issue -->
+        </section>
+
+        <section id="services">
+            <h2>Our Services</h2>
+            <div class="services">
+                <div class="service-card">
+                    <h3>Web Design</h3>
+                    <p>Beautiful, modern designs that work on all devices.</p>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23e74c3c' width='100' height='100'/%3E%3C/svg%3E" alt="">
+                </div>
+                <div class="service-card">
+                    <h3>Development</h3>
+                    <p>Fast, clean code and best practices for every project.</p>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%233498db' width='100' height='100'/%3E%3C/svg%3E" alt="">
+                </div>
+                <div class="service-card">
+                    <h3>Support</h3>
+                    <p>Ongoing maintenance and updates for your website.</p>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%232ecc71' width='100' height='100'/%3E%3C/svg%3E" alt="">
+                </div>
+            </div>
+        </section>
+
+        <section id="portfolio">
+            <h2>Recent Work</h2>
+            <p>Check out some of our latest projects:</p>
+            <ul>
+                <li><a href="https://example.test/project-1">Project 1 - Local Bakery</a></li>
+                <li><a href="https://example.test/project-2">Project 2 - Consulting Firm</a></li>
+                <li><a href="https://does-not-exist-anywhere.test/project-3">Project 3 - E-commerce</a></li>
+            </ul>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Demo Agency. All rights reserved.</p>
+        <p><a href="https://privacy.example.test" style="color: white;">Privacy Policy</a></p>
+    </footer>
+</body>
+</html>
