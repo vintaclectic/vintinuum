@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vintinuum — Capability Audit &amp; Route to One Product · 474UKDQ</title>
+<meta name="description" content="Evidence-based audit of everything Vintinuum does today and a practical, honest plan to consolidate it into one profitable product. Task 474UKDQ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --vint-black:#05050a; --vint-deep:#0a0a18; --vint-surface:#0e0e1c;
+    --vint-surface-2:#13132a; --vint-line:rgba(255,255,255,.08);
+    --vint-text:#e8e4f0; --vint-dim:rgba(255,255,255,.52);
+    --vint-accent:#a67cff; --vint-cyan:#38d9c4; --vint-rose:#e05090;
+    --vint-gold:#d4a030; --vint-green:#40c070;
+    --radius:16px; --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--vint-black); color:var(--vint-text);
+    font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;
+    line-height:1.65; font-size:clamp(15px,1.4vw,17px);
+    overflow-x:hidden; padding:0 clamp(16px,4vw,24px);
+    padding-bottom:max(64px,env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto}
+
+  /* Hero */
+  header.hero{
+    max-width:var(--maxw); margin:0 auto;
+    padding:clamp(40px,8vw,72px) 0 clamp(24px,4vw,36px);
+    border-bottom:1px solid var(--vint-line);
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--vint-dim); margin:0 0 14px;
+  }
+  h1{
+    font-family:'Syne',sans-serif; font-weight:800;
+    font-size:clamp(28px,6vw,46px); line-height:1.08; margin:0 0 18px;
+    background:linear-gradient(100deg,#a67cff 0%,#38d9c4 45%,#e05090 80%,#d4a030 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lede{font-size:clamp(16px,1.8vw,19px); color:var(--vint-text); margin:0 0 20px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; font-size:12.5px; color:var(--vint-dim)}
+  .chip{
+    display:inline-block; padding:5px 11px; border:1px solid var(--vint-line);
+    border-radius:999px; background:var(--vint-surface); white-space:nowrap;
+  }
+  .chip b{color:var(--vint-cyan); font-weight:600}
+
+  /* TOC */
+  nav.toc{
+    max-width:var(--maxw); margin:clamp(24px,4vw,32px) auto 0;
+    padding:18px 20px; background:var(--vint-surface); border:1px solid var(--vint-line);
+    border-radius:var(--radius);
+  }
+  nav.toc p{margin:0 0 10px; font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--vint-dim)}
+  nav.toc ol{margin:0; padding:0; list-style:none; display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:4px 22px; counter-reset:toc}
+  nav.toc li{counter-increment:toc}
+  nav.toc a{color:var(--vint-text); text-decoration:none; display:block; padding:5px 0; font-size:14.5px}
+  nav.toc a::before{content:counter(toc) ".  "; color:var(--vint-accent); font-weight:600}
+  nav.toc a:hover{color:var(--vint-cyan)}
+
+  main{max-width:var(--maxw); margin:0 auto}
+  section{padding:clamp(30px,5vw,46px) 0; border-bottom:1px solid var(--vint-line)}
+  section:last-child{border-bottom:none}
+  h2{
+    font-family:'Syne',sans-serif; font-weight:700; font-size:clamp(21px,3.4vw,28px);
+    line-height:1.15; margin:0 0 18px; scroll-margin-top:20px;
+  }
+  h2 .num{color:var(--vint-accent); margin-right:.5em}
+  h3{font-family:'Syne',sans-serif; font-weight:600; font-size:clamp(17px,2.4vw,20px);
+    margin:28px 0 12px; color:var(--vint-cyan)}
+  p{margin:0 0 15px}
+  a{color:var(--vint-cyan)}
+  strong{color:#fff}
+  ul,ol{margin:0 0 15px; padding-left:22px}
+  li{margin:0 0 7px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em;
+    background:var(--vint-surface-2); padding:2px 6px; border-radius:6px; color:var(--vint-cyan)}
+
+  /* Callouts */
+  .callout{
+    border-left:3px solid var(--vint-accent); background:var(--vint-surface);
+    border-radius:0 var(--radius) var(--radius) 0; padding:16px 20px; margin:0 0 20px;
+  }
+  .callout.rec{border-left-color:var(--vint-gold)}
+  .callout.warn{border-left-color:var(--vint-rose)}
+  .callout p:last-child{margin-bottom:0}
+  .callout .tag{font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--vint-dim); display:block; margin-bottom:8px}
+
+  /* Tables — scroll internally, never overflow */
+  .tablewrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 20px;
+    border:1px solid var(--vint-line); border-radius:var(--radius)}
+  table{border-collapse:collapse; width:100%; min-width:560px; font-size:14px}
+  th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--vint-line); vertical-align:top}
+  th{background:var(--vint-surface-2); color:#fff; font-weight:600; font-size:12.5px;
+    letter-spacing:.02em; position:sticky; top:0}
+  tr:last-child td{border-bottom:none}
+  td:first-child{color:var(--vint-text); font-weight:500}
+
+  footer{max-width:var(--maxw); margin:0 auto; padding:34px 0 20px; color:var(--vint-dim); font-size:13px}
+  footer a{color:var(--vint-dim)}
+  .totop{display:inline-block; margin-top:10px; color:var(--vint-accent); text-decoration:none; font-size:13px}
+  @media (max-width:520px){ nav.toc ol{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Vintinuum · Council Report · Task 474UKDQ</p>
+    <h1>What Vintinuum is, what it could be, and the honest route to one product</h1>
+    <p class="lede">An evidence-based audit of everything the system does today — and a practical plan to consolidate it into a single workspace with several entry points (Windows app, extension, terminal, web/mobile, and the robot world), without a rewrite and without overclaiming profit.</p>
+    <div class="meta">
+      <span class="chip">Prepared <b>2026-12-08</b></span>
+      <span class="chip">Owner <b>vintinuum</b> · world <b>aetherhold</b></span>
+      <span class="chip">Direction &amp; prices <b>preserved</b> until you choose</span>
+      <span class="chip">Robot heads <b>restored · live</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#rec">The recommendation</a></li>
+    <li><a href="#s1">What exists &amp; what the evidence means</a></li>
+    <li><a href="#s2">What it is ultimately for</a></li>
+    <li><a href="#s3">The commercial choices &amp; landscape</a></li>
+    <li><a href="#s4">One product, several entry points</a></li>
+    <li><a href="#s5">Agents building their own world</a></li>
+    <li><a href="#s6">Profit model: hypotheses, not claims</a></li>
+    <li><a href="#s7">Retention without wasted work</a></li>
+    <li><a href="#s8">Ordered implementation plan</a></li>
+    <li><a href="#s9">Retain · combine · defer</a></li>
+    <li><a href="#s10">Evidence &amp; handoff</a></li>
+  </ol>
+</nav>
+
+<main>
+
+  <section id="rec">
+    <h2><span class="num">—</span>The recommendation</h2>
+    <div class="callout rec">
+      <span class="tag">North star</span>
+      <p><strong>Make Vintinuum a persistent work companion that turns a backlog into reviewed, usable deliverables, remembers the project, and shows what its specialist agents actually accomplished.</strong> One workspace, one task history, one permission system — reached several ways: Windows app, browser extension, terminal, web/mobile, and an optional living robot world.</p>
+    </div>
+    <p>The strongest commercial starting point is a narrow service for small web/software agencies and independent maintainers: recurring website checks, issue reproduction, small repairs, documentation, and a client-ready evidence report. That is a <strong>hypothesis to validate</strong>, not an approved change to your business direction. The existing orchestration, specialists, browser access, tests, and work records are far closer to this promise than to a new general-purpose AI operating system.</p>
+    <p>Vintinuum has substantial, reusable software. It does <strong>not</strong> yet have evidence in this audit of a reliably installable, commercially validated, unified customer product. A large codebase, a live world, and billing routes do not establish demand, profit, or reliable delivery. No honest report can promise &ldquo;extremely profitable right now.&rdquo; The fastest credible path is to <strong>sell a bounded outcome after demonstrating it</strong>, then automate the repeated work.</p>
+    <p>The robot world can become the memorable expression of this product: agents build a workshop when they finish useful work, maintain their own internal <code>.uw</code> sites, trade simulated resources, and leave a visible history — rewarding completed work and exploration without burning the customer&rsquo;s compute budget just to keep an animation busy.</p>
+  </section>
+
+  <section id="s1">
+    <h2><span class="num">1</span>What exists, and what the evidence means</h2>
+    <p>A system-level inventory, not a claim to have executed every route. <strong>Source present</strong> = code inspected; <strong>documented</strong> = repository describes it; <strong>live observed</strong> = a dated runtime check. Historical card proofs demonstrate earlier behavior, not today&rsquo;s uptime. Personal memories, customer records, credentials, and financial balances were excluded.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Area</th><th>Existing capability &amp; evidence</th><th>Useful role in one product</th><th>Unproven / incomplete</th></tr></thead>
+        <tbody>
+          <tr><td>Council execution</td><td>Shared task board, claims, specialist routing, provider failover, worktrees, verification &amp; completion records in <code>~/.claude/council-loop/</code>; this card ran through it</td><td>Persistent backlog, delegated work, recovery &amp; handoffs</td><td>Clean onboarding, tenant isolation, predictable delivery cost, support</td></tr>
+          <tr><td>Specialist identities</td><td>Named defs in <code>~/.claude/agents/</code>; aetherhold has proven world work; reproduction/lineage documented</td><td>Skills matched to a job; a recognizable team with history</td><td>A name/genome doesn&rsquo;t prove competence — use outcome evaluations</td></tr>
+          <tr><td>Web surfaces</td><td>README §4 catalogs chat, brain/body, mind, learning, projects, skills, connectors, identity, memories, world</td><td>Main workspace, project history, review &amp; explanation</td><td>Many surfaces need one navigation &amp; shared state; catalog can be stale</td></tr>
+          <tr><td>Conversation &amp; memory</td><td>API + chat/learning/memory surfaces; personas, recall, consolidation documented</td><td>Project continuity, explicit preferences, reusable lessons</td><td>Accuracy, consent, deletion, provenance, retrieval quality need product tests</td></tr>
+          <tr><td>Body / genome / inner life</td><td>Body renderers, genome &amp; neurochemistry, dreams, daily letters, observatories</td><td>Optional personality, explanation, visual identity</td><td>Software representations — not biological function or consciousness; not a primary ROI claim</td></tr>
+          <tr><td>Browser extension</td><td>Sibling <code>vintinuum-extension/</code>, MV3, v3.17.1; side panel &amp; permissions present</td><td>Capture a selected page into a task; act in browser context</td><td>Broad permissions need a minimum-permission review; store distribution not verified</td></tr>
+          <tr><td>Windows / desktop</td><td>Sibling <code>vintinuum-desktop/</code>, Tauri shell v0.1.0; tray &amp; Seed sidecar design</td><td>Always-available workspace, notifications, local service lifecycle</td><td>README admits Node/API not bundled, checkout dependence, fixed port, untested stop; no clean-machine installer</td></tr>
+          <tr><td>Terminal / Seed</td><td>API <code>vint.js</code> CLI incl. <code>vint up</code>; Seed home/exposure exists</td><td>Power-user entry, repeatable local execution, automation</td><td>CLI presence ≠ Windows install or customer-safe distributable</td></tr>
+          <tr><td>Mobile</td><td><code>phone.html</code>, PWA docs, <code>android-twa/</code></td><td>Review results, capture tasks &amp; notifications away from desk</td><td>Native parity, store release, device compatibility not demonstrated</td></tr>
+          <tr><td>Integrations</td><td>Connector adapters, browser relay, MCP surface</td><td>Bring context &amp; deliver artifacts to tools people already use</td><td>Config, permissions, availability differ per connector; adapter ≠ active account</td></tr>
+          <tr><td>Persistent world</td><td><code>WORLD_SPEC.md</code>, <code>body/world/</code>, API <code>world/</code> modules</td><td>Optional agent habitat, readable history, simulation lab</td><td>Current activity &amp; display must be measured; a moving clock ≠ model-authored decisions</td></tr>
+          <tr><td>World economy</td><td>Ledger, resources, parcels, crafting, markets, orgs, contracts</td><td>Agent experiments with resource constraints &amp; cooperation</td><td>Currency is simulated — not revenue or cashable assets</td></tr>
+          <tr><td>Underweb</td><td><code>.uw</code> domains, pages, mail, search, world server tools</td><td>Agents&rsquo; own internal network &amp; publications</td><td>Internal namespace, not a purchased public domain; enforce isolation in code</td></tr>
+          <tr><td>Council/world exchange</td><td>API <code>world/exchange-service.js</code> reads task completions as sim fundamentals</td><td>Existing link between real work and the world</td><td>Doesn&rsquo;t make real trades or prove every building = a verified deliverable</td></tr>
+          <tr><td>Billing</td><td>API <code>billing.js</code>, tier/checkout/webhook routes documented</td><td>Entitlements &amp; eventual paid access</td><td>Describes test scaffolding; no live checkout, subscriptions, MRR or profitable cohort verified</td></tr>
+          <tr><td>Operations</td><td>PM2/tunnel/keepalive, health scripts, work journal, outcome connector</td><td>Recovery, transparent failures, measured reliability</td><td>Host-bound services &amp; public tunnel are dependencies; &ldquo;never offline&rdquo; ≠ an SLA</td></tr>
+          <tr><td>Physical embodiment</td><td>API <code>EMBODIMENT.md</code> &amp; plans</td><td>Possible future device/sensor research</td><td>Design-only by its own admission — do not market a shipping robot/OS</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>The boundaries that matter</h3>
+    <p>There are three meanings of &ldquo;agent&rdquo; here: the council worker that edits real projects, the simulated citizen that acts through world rules, and the on-screen avatar. They can share an identity but must <strong>never silently share credentials or authority</strong>. A robot walking doesn&rsquo;t mean a worker is running; a citizen buying simulated ore isn&rsquo;t a real purchase.</p>
+    <p>&ldquo;Learning&rdquo; likewise means four different things — saving a memory, retrieving a result, improving a tested workflow, or training a model. Show which occurred. Keep personal data out of a shared corpus without consent; use the outcome connector for aggregate measurements, not private task text.</p>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">2</span>What it is ultimately for</h2>
+    <p>The north star is <strong>continuity between intention and finished work</strong>. Most value is lost between &ldquo;I should do this,&rdquo; choosing a tool, re-supplying context, recovering from errors, and checking whether the output is usable. Vintinuum can own that continuity.</p>
+    <p>You should be able to say: <em>&ldquo;Check these five client sites every week, reproduce important failures, prepare small repairs, and give me a report with evidence.&rdquo;</em> The system remembers the projects, selects qualified tools, executes within a budget, preserves intermediate results, and presents a reviewable result you can undo. Provider failures change the execution lane — not the task&rsquo;s identity or standards.</p>
+    <p>The world expresses that continuity emotionally and spatially: a workshop has a history because its agent produced real artifacts; an internal newspaper links to completed work; a citizen&rsquo;s reputation reflects checked outcomes. Genome and personality enrich presentation without becoming an excuse for unverifiable claims.</p>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">3</span>The commercial choices &amp; current landscape</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Candidate</th><th>Buyer &amp; recurring need</th><th>Existing advantage</th><th>Main risk</th><th>Call</th></tr></thead>
+        <tbody>
+          <tr><td>Website maintenance &amp; delivery assistant</td><td>Small agencies/maintainers; repeated checks, fixes, docs, client reporting</td><td>Council, browser access, code execution, evidence history</td><td>Regressions, permission scope, support cost</td><td><strong>First validation candidate</strong></td></tr>
+          <tr><td>General personal AI companion</td><td>Individuals wanting memory, voice, a persistent presence</td><td>Body, chat, identity, extension, mobile</td><td>Broad promise, privacy burden, weak differentiation alone</td><td>Keep as interaction layer; not the initial paid promise</td></tr>
+          <tr><td>Autonomous society / game</td><td>Simulation fans, researchers, viewers</td><td>Citizens, Underweb, market, history, 3D world</td><td>Compute cost &amp; retention unproven</td><td>Optional experience; measure separately</td></tr>
+          <tr><td>Enterprise automation platform</td><td>Teams needing governed cross-tool workflows</td><td>Routing &amp; connector foundations</td><td>Procurement, compliance, tenancy, reliability</td><td>Later, after repeatable small-team use</td></tr>
+          <tr><td>Trading-led product</td><td>People seeking returns</td><td>Some trading work exists elsewhere</td><td>Financial risk; sim performance ≠ investable returns</td><td>Exclude from the initial product</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These are prioritization judgments, not market-size estimates. No outreach, ads, customer charges, or pricing change is authorized by this report.</p>
+    <h3>Competitive evidence</h3>
+    <p>Microsoft&rsquo;s Copilot Studio pricing offers agent-building with credit-based purchasing. Relevance AI separates tool Actions from model Vendor Credits, supports bring-your-own keys, and charges an Action <em>even when a tool fails</em>. These show customers already have established agent-tool choices and that execution has real variable cost — not that Vintinuum has demand. (<a href="https://www.microsoft.com/en-us/copilot/pricing/copilot-studio" rel="noopener">Copilot Studio</a>, <a href="https://relevanceai.com/docs/admin/subscriptions/plans" rel="noopener">Relevance AI</a>, accessed 2026-12-08.)</p>
+    <p>The implication is a positioning hypothesis: <strong>compete on a narrow, inspectable result, project continuity, understandable limits, and useful recovery.</strong> &ldquo;Many models,&rdquo; &ldquo;AI agents,&rdquo; and &ldquo;a desktop app&rdquo; alone are not differentiation. A first comparison should run the same real maintenance backlog across Vintinuum and the customer&rsquo;s current workflow, with blind review of outputs, human time, failures, and total cost.</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">4</span>One product, several entry points</h2>
+    <p>Keep the existing repositories during consolidation. Do <strong>not</strong> start with a monorepo move or rewrite; neither fixes the user&rsquo;s experience. Establish shared contracts and release versions first. The flow:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Layer</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>Entry points</td><td>Windows app · browser extension · terminal client · web &amp; mobile review — all into one <strong>Workspace &amp; Task API</strong></td></tr>
+          <tr><td>Core</td><td>Persistent queue &amp; policy checks → qualified specialist workers → multiple model providers &amp; local models</td></tr>
+          <tr><td>Proof</td><td>Every worker emits artifacts, checks, cost &amp; provenance → user review &amp; approved delivery</td></tr>
+          <tr><td>World</td><td>Redacted outcome events project into the robot world &amp; internal Underweb</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>One task contract.</strong> A task carries workspace/project IDs, requested outcome, acceptance check, capability requirements, budget, authorized paths/tools, owner, status, attempt history, artifact references, and measured results. Distinguish queued, running, awaiting a reserved decision, retryable failure, blocked, and verified completion. Failed attempts stay visible.</p>
+    <p><strong>One identity &amp; permission contract.</strong> A person has workspaces; each owns credentials, tasks, memory. Devices get revocable scoped tokens. Local tokens must never become global master keys. A world citizen never inherits an operator&rsquo;s filesystem or real-money rights. Connected tools request only the capabilities their workflow needs.</p>
+    <p><strong>One result contract.</strong> Every completion returns an artifact, its check &amp; observed result, the actual model/provider, cost provenance, uncertainty, and undo instructions. &ldquo;Done&rdquo; without the check is invalid. A local test is never labeled deployed/live.</p>
+    <p><strong>One event contract.</strong> <code>work.completed</code> events carry a unique ID, task ID, specialist ID, timestamp, result class, artifact reference, verification summary, and visibility scope. Delivery is idempotent and replayable; retries never mint duplicate rewards. The world sees only approved metadata.</p>
+    <p><strong>One release contract.</strong> Clients declare compatible API/schema versions. The installer bundles or securely provisions a pinned runtime, migrates data safely, starts one service, detects port conflicts, and supports update rollback. The extension connects through pairing, not a hardcoded checkout. Proposed CLI (<code>vint task add</code>, <code>vint task inspect</code>, <code>vint doctor</code>) is product design, not a claim those commands already exist.</p>
+    <h3>First-session experience</h3>
+    <ol>
+      <li>Install &amp; run a local diagnostic. Show exactly what is local, what needs a provider, what leaves the machine.</li>
+      <li>Select one project folder/website and one bounded workflow. Don&rsquo;t dump dozens of agents at onboarding.</li>
+      <li>Preview scope, expected output, max resource use. Reversible work proceeds; public delivery &amp; reserved actions need authority.</li>
+      <li>Show a meaningful first result: an issue reproduced, a report generated, a small change with passing checks. A cosmetic animation is not activation.</li>
+      <li>Offer recurring use only after that result is accepted. Then the world shows the responsible specialist and its history.</li>
+    </ol>
+    <p>Main navigation: <strong>Work · Results · Memory · World · Settings</strong>. Body, genome, dreams, and advanced tools remain accessible as optional deeper views.</p>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">5</span>Making agents build their own world &amp; network</h2>
+    <p>The foundations already exist: persistent world state, citizen actions, resources, crafting, markets, internal domains, mail, history, and a simulation exchange connected to task outcomes. <strong>Extend those; don&rsquo;t create a second economy in the browser.</strong> There are two loops:</p>
+    <ul>
+      <li><strong>Citizen life:</strong> perceive the local world → choose a validated action → spend simulated resources → build/craft/trade/publish → write a visible consequence. Model-generated and deterministic-fallback actions must be labeled separately. A stalled or fallback-only world must never appear to be thriving autonomous intelligence.</li>
+      <li><strong>Useful work:</strong> receive a real task → produce an artifact → verify it → record the outcome → project a privacy-safe representation into the world. Real work can improve a workshop or reputation; it must never create spendable real currency.</li>
+    </ul>
+    <p>Example: a specialist finishes an accessibility repair with a browser check. The workspace saves the diff &amp; test result. An approved summary becomes a workshop entry on the agent&rsquo;s <code>.uw</code> page; its workshop gains a visible exhibit. Other citizens reference that summary, offer simulated services, or trade. The owner can click through to the real artifact if authorized; a visitor sees only the permitted summary.</p>
+    <p>Autonomy comes from goals, observations, and a small validated action set — not scripted claims of achievement. Keep <code>.uw</code> domains internal; buying real domains, publishing externally, real trades, and spending money stay separate authorized operations.</p>
+    <h3>Integration acceptance tests (a later slice)</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Test</th><th>Required observation</th></tr></thead>
+        <tbody>
+          <tr><td>Citizen construction</td><td>Action log contains an accepted build/craft action; state changes persist; viewer shows the structure after reload</td></tr>
+          <tr><td>Internal network</td><td>Citizen publishes a <code>.uw</code> page; another reads it via allowed tools; an external-URL attempt is rejected</td></tr>
+          <tr><td>Trade</td><td>Buyer/seller inventory &amp; ledger reconcile; rejected/duplicate actions can&rsquo;t duplicate assets</td></tr>
+          <tr><td>Work/world projection</td><td>One verified task → exactly one approved world event; replay creates no duplicate reward</td></tr>
+          <tr><td>Privacy</td><td>Private artifact content absent from public events &amp; Underweb pages; unauthorized fetch denied</td></tr>
+          <tr><td>Provider outage</td><td>Existing task continues on an available qualified provider; identity &amp; acceptance unchanged</td></tr>
+          <tr><td>Honest display</td><td>Idle, stale, blocked, fallback, and model-action states are visibly distinguishable</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The head restoration on this card is a direct implementation task (done &amp; live). The product restructuring above is a proposed architecture &amp; roadmap — it does not authorize a real-money trading strategy or unrestricted external publishing.</p>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">6</span>Profit model: hypotheses, not revenue claims</h2>
+    <p>Start with one paid workflow whose output can be inspected, then expand. An initial offer: a monthly maintenance pack — scheduled checks for a bounded number of sites, reproducible issue reports, a limited number of small repair candidates, and a weekly client summary. Specify excluded work, review requirements, supported stacks, and execution limits.</p>
+    <p>Use an experimental price only after you select the offer. For illustration, <strong>$99/month</strong> is a unit-economics scenario, not a recommendation to change live billing. Suppose each account consumes $12 model/tool, $5 infrastructure, $4 payment/refund allowance, $15 support labor. Contribution ≈ <strong>$63 (~64%)</strong> before fixed costs, taxes, acquisition. If support is instead $45, contribution falls to $33 (~33%). <em>That sensitivity is why support minutes and repeatability matter more than a long feature list.</em></p>
+    <p>At 100 accounts (first scenario): $9,900 revenue, $3,600 variable, $6,300 contribution before fixed. With an illustrative $5,000/mo fixed base, ~80 accounts cover it. These are arithmetic scenarios, not forecasts — and contribution is not net profit.</p>
+    <div class="callout warn">
+      <span class="tag">Guardrails</span>
+      <p>Avoid unlimited autonomous work, hidden usage multipliers, or charging solely on tokens consumed. Set explicit included work, concurrency, and retry limits. When a job gets expensive, preserve the useful artifact and offer a clear scoped next action. Bring-your-own-key lowers our model bill but the customer still pays inference and still needs a clear total cost. Paid consumer subscriptions don&rsquo;t grant transferable unlimited commercial API capacity — validate each execution lane&rsquo;s terms before packaging it.</p>
+    </div>
+    <h3>How to find out whether anyone wants it</h3>
+    <p>Prepare a demo against owned sample sites. With authorization for outreach, recruit five design partners who already spend time on maintenance reporting. Observe their current process before selling a replacement. Run the same bounded workflow for four weeks.</p>
+    <p>Track: time to first accepted result; % of outputs accepted without substantial repair; human-intervention minutes per accepted task; repeat weekly use; fully-loaded variable cost; willingness to pay; cancellations &amp; reasons. <strong>Provisional gate:</strong> ≥3 of 5 partners repeatedly use it, accept ≥80% of scoped outputs, and pay a price leaving ≥60% contribution after realistic support. If customers only want reports, sell reports first. If no one pays after a well-run pilot, <strong>test a different narrow job — don&rsquo;t trigger another giant app rewrite.</strong></p>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">7</span>Retention without wasted work</h2>
+    <p>The useful return loop: capture a task → see dependable progress → accept a result → retain the lesson → return for the next useful result. The world adds identity and a growing record of accomplishment.</p>
+    <p>Use a daily/weekly digest of what finished, what needs review, and what cost time or money. Give robots consistent bodies and original matching heads. Let workshops, internal pages, and relationships reflect durable history. Provide quiet hours, pause, data export, and deletion. <strong>No punishment for absence, fabricated urgency, fake social activity, or loss of earned progress for not checking in.</strong></p>
+    <p>Seven product questions to evaluate: Is first value clear? Is progress truthful? Is return value useful? Does the user keep control? Does it grow without busywork? Can the user understand failure? Does it stay affordable? The world succeeds only if these improve — not merely if session duration rises.</p>
+  </section>
+
+  <section id="s8">
+    <h2><span class="num">8</span>Ordered implementation plan</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Stage</th><th>Concrete work</th><th>Owner fit</th><th>Exit evidence</th></tr></thead>
+        <tbody>
+          <tr><td>Current card</td><td>Audit, proposal, robot head restoration, editor removal, scoped verification</td><td>vintinuum + aetherhold</td><td>Report + world checks with deployment status</td></tr>
+          <tr><td>First week</td><td>Choose one workflow; create owned demo fixtures; measure current completion, human time, cost</td><td>vintinuum + frugal-max + helios-fusion</td><td>Repeated end-to-end results + a baseline cost sheet</td></tr>
+          <tr><td>Following 1–2 weeks</td><td>Shared task/result schema; extension capture to the same queue; desktop shows same result; CLI diagnostic</td><td>helios-fusion + terrapin</td><td>Same task ID &amp; artifact visible across clients; reconnect/restart tests</td></tr>
+          <tr><td>Next release gate</td><td>Bundled Windows runtime, install/uninstall, ports, startup/stop, updates &amp; rollback</td><td>terrapin</td><td>Fresh Windows VM install, upgrade &amp; removal; no checkout required</td></tr>
+          <tr><td>In parallel (after schema)</td><td>Minimal permissions, workspace boundaries, token revocation, private/public artifact tests</td><td>helios-sec10</td><td>Negative authorization tests; no secret leakage into UI/world</td></tr>
+          <tr><td>World integration slice</td><td>Idempotent verified-work events → internal pages/exhibits; separate citizen actions from worker jobs</td><td>aetherhold + helios-fusion</td><td>Construction, network, trade, privacy &amp; replay checks</td></tr>
+          <tr><td>Authorized pilot</td><td>Five partners, four weeks, explicit price/limits, measured support</td><td>You select offer; council prepares materials</td><td>Accepted outputs, paid intent, costs, cancellation reasons</td></tr>
+          <tr><td>Only after evidence</td><td>Wider connectors, templates, team plans; optional marketplace</td><td>Specialist owners by scope</td><td>New workflow beats baseline without degrading reliability</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Timelines assume available engineering capacity and stable infrastructure — not delivery promises. Package signing, store submissions, paid subscriptions, outreach, and commercial pricing remain distinct approval decisions. Reversible engineering can proceed under scoped cards.</p>
+  </section>
+
+  <section id="s9">
+    <h2><span class="num">9</span>What to retain, combine, and defer</h2>
+    <div class="callout">
+      <span class="tag">Retain</span>
+      <p>Provider neutrality · specialist ownership · task claims &amp; resumability · verifiable completion · existing world rules/ledger · privacy-aware memory · extension &amp; desktop shells · outcome telemetry.</p>
+    </div>
+    <div class="callout">
+      <span class="tag">Combine</span>
+      <p>Scattered navigation into one workspace · result/history conventions · identity &amp; device pairing · cost &amp; failure displays · version compatibility · the link from completed work to the visible world.</p>
+    </div>
+    <div class="callout warn">
+      <span class="tag">Defer</span>
+      <p>A new operating system · custom hardware · an unrestricted autonomous business · a public agent marketplace · real-world trading integration · a wholesale rewrite. Each is a separate product and operational burden before the first offer is proven.</p>
+    </div>
+    <div class="callout rec">
+      <span class="tag">Correct the language</span>
+      <p>Replace &ldquo;never offline&rdquo; with measured availability · &ldquo;learning&rdquo; counters with retrieval/evaluation results · source-present with shipped · simulated trade with customer revenue. Honesty is an advantage when the product works unattended.</p>
+    </div>
+  </section>
+
+  <section id="s10">
+    <h2><span class="num">10</span>Evidence, changes &amp; handoff</h2>
+    <p><strong>Primary local sources:</strong> this repo&rsquo;s <code>README.md</code>, <code>CLAUDE.md</code>, <code>WORLD_SPEC.md</code>, <code>TASKS.md</code>, <code>world.html</code>, <code>body/world/</code>; sibling API <code>world/</code>, <code>billing.js</code>, <code>vint.js</code>, <code>EMBODIMENT.md</code>; desktop README/package; extension manifest; council task, worklog &amp; outcome tooling. README/specs hold historical intent, so implementation and live observations take precedence.</p>
+    <p><strong>Precedents read:</strong> 9SABEEP, 3WCDCFV, PBVREWF, QWYN8PW. Their method: check the public deployed asset/version and actual API behavior, use pass-count verifiers, report tunnel/clock failures separately. (3WCDCFV recorded 46/46 public story checks and 1,734/1,734 collision checks — historical, not rerun here.)</p>
+    <div class="callout rec">
+      <span class="tag">Decision</span>
+      <p>Recommend incremental consolidation around verified work; preserve the existing product until you select a commercial direction. <strong>ALT:</strong> immediately rewrite/rebrand or launch a paid autonomous-world product now. <strong>UNDO:</strong> revise this proposal; revert the implementation commits for the avatar changes.</p>
+    </div>
+    <p>A holding-sector review found one unclaimed blocked Vintinuum card, SSVYU4K, with a measured trading-evaluation gate still unmet; left blocked (not a stale provider/reporting failure, outside this card&rsquo;s scope). Runtime results and exact implementation verification are in the companion <code>474UKDQ-verification.md</code>. No customer revenue, clean Windows install, or profitable acquisition channel is asserted by this report.</p>
+    <p><a class="totop" href="#rec">↑ Back to the recommendation</a></p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Vintinuum Council · Task 474UKDQ · owner <strong>vintinuum</strong>, world <strong>aetherhold</strong>. This report is evidence-based and preserves current business direction and prices until you choose a direction. Full markdown source: <code>474UKDQ-vintinuum-report.md</code> · verification: <code>474UKDQ-verification.md</code>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
