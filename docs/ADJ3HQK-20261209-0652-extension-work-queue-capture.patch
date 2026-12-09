@@ -1,0 +1,153 @@
+diff --git a/background.js b/background.js
+index bd8c0e3..6aeff95 100644
+--- a/background.js
++++ b/background.js
+@@ -197,6 +197,7 @@ chrome.runtime.onInstalled.addListener(() => {
+     chrome.contextMenus.create({ id: 'vint_explain',   title: '◉ Explain this to me',        contexts: ['selection'] });
+     chrome.contextMenus.create({ id: 'vint_translate',  title: '◉ Translate this',            contexts: ['selection'] });
+     chrome.contextMenus.create({ id: 'vint_tattoo',    title: '◈ Mark as Memory Tattoo',     contexts: ['selection'] });
++    chrome.contextMenus.create({ id: 'vint_capture_work', title: '📥 Send to Work Queue',      contexts: ['page', 'selection', 'link', 'image'] });
+     chrome.contextMenus.create({ id: 'vint_separator', type: 'separator', contexts: ['page'] });
+     chrome.contextMenus.create({ id: 'vint_ambient',   title: 'Toggle Ambient Mode',          contexts: ['action'] });
+     chrome.contextMenus.create({ id: 'vint_vinta_mode', title: '◉ Toggle Vinta Mode (gold)', contexts: ['action'] });
+@@ -312,6 +313,10 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
+   if (info.menuItemId === 'vint_grab_media') {
+     _grabPageMedia(tab);
+   }
++
++  if (info.menuItemId === 'vint_capture_work') {
++    _captureToWorkQueue(tab, info.selectionText);
++  }
+ });
+ 
+ // ── DirRM Player opener ───────────────────────────────────────────────────────
+@@ -577,6 +582,63 @@ async function _grabPageMedia(tab) {
+   }
+ }
+ 
++// ─── WORK QUEUE CAPTURE (ADJ3HQK — Vintinuum one-product, Stage 2) ─────────
++// Explicit user action (right-click menu or the popup button) captures the
++// active tab into the SAME shared task queue the web page (work.html) and the
++// desktop shell read — one task contract, one result contract, across every
++// client. See vintinuum-api/work-queue.js for the schema this POSTs into.
++async function _captureToWorkQueue(tab, selectionText) {
++  if (!tab || !tab.id) return { ok: false, error: 'no active tab' };
++  try {
++    const r = await new Promise(res => chrome.storage.local.get(['vint_api_base', 'vint_token', 'vint_jwt'], res));
++    const apiBase = (self.SEED_CONNECT ? await self.SEED_CONNECT.resolveApiBase() : (r.vint_api_base || 'https://api.vintaclectic.com'));
++    const token = r.vint_token || r.vint_jwt;
++    const headers = { 'Content-Type': 'application/json' };
++    if (token) headers['Authorization'] = 'Bearer ' + token;
++
++    const resp = await fetch(apiBase + '/api/work/tasks', {
++      method: 'POST',
++      headers,
++      body: JSON.stringify({
++        source: 'extension',
++        kind: 'capture_page',
++        title: tab.title || tab.url,
++        input: {
++          url: tab.url,
++          selectedText: (selectionText || '').slice(0, 4000) || null,
++          outcome: 'review the captured page',
++        },
++      }),
++    });
++    const body = await resp.json().catch(() => ({}));
++    if (!resp.ok || !body.ok) {
++      console.warn('[work-queue] capture failed:', resp.status, body && body.error);
++      return { ok: false, error: (body && body.error) || ('http ' + resp.status) };
++    }
++    const taskId = body.task.id;
++    const viewUrl = apiBase.replace(/^https?:\/\/api\./, 'https://') + '/work.html?task=' + taskId;
++    try {
++      chrome.notifications.create('vint_work_' + taskId, {
++        type: 'basic',
++        iconUrl: 'icons/icon128.png',
++        title: 'Captured to Work Queue',
++        message: 'Task ' + taskId.slice(0, 8) + '… queued. Click to view.',
++      }, () => { void chrome.runtime.lastError; });
++      (self._workNotifTabs = self._workNotifTabs || {})['vint_work_' + taskId] = viewUrl;
++    } catch (_) {}
++    return { ok: true, task_id: taskId, view_url: viewUrl };
++  } catch (e) {
++    console.warn('[work-queue] capture exception:', e.message);
++    return { ok: false, error: e.message };
++  }
++}
++
++// Clicking a capture notification opens the result page.
++chrome.notifications.onClicked.addListener((notifId) => {
++  const url = self._workNotifTabs && self._workNotifTabs[notifId];
++  if (url) chrome.tabs.create({ url });
++});
++
+ chrome.runtime.onStartup.addListener(() => {
+   ensureOffscreen().then(() => kickWake());
+   scheduleMidnightSummary();
+@@ -717,6 +779,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+     pushKickCookies().then(sendResponse).catch(e => sendResponse({ ok: false, reason: 'exception', error: e.message }));
+     return true; // async response
+   }
++  // Popup "CAPTURE THIS PAGE" button — same path as the context menu item.
++  if (msg && msg.type === 'CAPTURE_TO_WORK_QUEUE') {
++    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
++      const tab = tabs && tabs[0];
++      if (!tab) { sendResponse({ ok: false, error: 'no active tab' }); return; }
++      _captureToWorkQueue(tab, null).then(sendResponse).catch(e => sendResponse({ ok: false, error: e.message }));
++    });
++    return true; // async response
++  }
+   return false;
+ });
+ 
+diff --git a/popup.html b/popup.html
+index 22ec749..319b9b7 100644
+--- a/popup.html
++++ b/popup.html
+@@ -151,6 +151,14 @@
+   </div>
+ </div>
+ 
++<div class="section" style="padding:9px 16px;">
++  <div class="lbl">Work Queue</div>
++  <div class="row">
++    <button class="btn" id="captureWork" style="flex:1;">📥 CAPTURE THIS PAGE</button>
++  </div>
++  <div id="captureWorkStatus" class="hint" style="margin-top:5px;">Sends this page to the same work queue the web page and desktop app read.</div>
++</div>
++
+ <div class="section" style="padding:9px 16px;">
+   <div class="lbl">Kick Mod (!vinta)</div>
+   <div class="row">
+diff --git a/popup.js b/popup.js
+index 03e2263..547dec2 100644
+--- a/popup.js
++++ b/popup.js
+@@ -612,6 +612,26 @@
+     }
+   });
+ 
++  // ── Work Queue capture (ADJ3HQK) ─────────────────────────────────────────
++  // Same path as the right-click "Send to Work Queue" menu item — one shared
++  // task queue, read back identically by work.html on web and on desktop.
++  document.getElementById('captureWork').addEventListener('click', () => {
++    const statusEl = document.getElementById('captureWorkStatus');
++    statusEl.textContent = 'Capturing…';
++    chrome.runtime.sendMessage({ type: 'CAPTURE_TO_WORK_QUEUE' }, (res) => {
++      if (chrome.runtime.lastError) {
++        statusEl.textContent = 'Error: ' + chrome.runtime.lastError.message;
++        return;
++      }
++      if (res && res.ok) {
++        statusEl.textContent = 'Captured → task ' + res.task_id.slice(0, 8) + '…';
++        chrome.tabs.create({ url: res.view_url });
++      } else {
++        statusEl.textContent = 'Failed: ' + ((res && res.error) || 'unknown error');
++      }
++    });
++  });
++
+   // ── Footer buttons ────────────────────────────────────────────────────────
+   document.getElementById('openBrain').addEventListener('click', () => {
+     chrome.tabs.create({ url: 'https://vintaclectic.github.io/vintinuum/brain.html', active: true });
