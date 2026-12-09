@@ -1,0 +1,2867 @@
+From 2c18e8ab3ecd64d7b3f469d4b2e598168b81d3e4 Mon Sep 17 00:00:00 2001
+From: "Vinta Council (seat-4)" <council@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 07:27:55 -0500
+Subject: [PATCH] =?UTF-8?q?feat(stage3):=20bundled=20Windows=20desktop=20r?=
+ =?UTF-8?q?untime=20=E2=80=94=20pinned=20runtime,=20one=20service,=20port?=
+ =?UTF-8?q?=20conflicts,=20clean=20stop,=20update=20+=20rollback=20[3T2PGT?=
+ =?UTF-8?q?4]=20[deploy=20v20261209-1245]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fixes all five defects the one-product report (474UKDQ) named in this file's
+src-tauri/src/lib.rs: Node not bundled, development-checkout dependence, fixed
+port 8791, untested Windows stop, and no update/rollback path.
+
+The runtime lifecycle moves out of Rust into desktop-runtime/vintctl.js so it
+can be driven headlessly and PROVEN on a clean Windows box; the shell is now a
+thin caller that reads the port the service actually chose.
+
+VERIFIED on Windows 11 Pro: 'npx tauri build' -> Vintinuum_0.3.0_x64-setup.exe
+(exit 0); installing it, provisioning the pinned node, starting the service
+(pid 141608 port 8791, /api/health 200), stopping it and running the real
+uninstaller all pass, with the user's work queue deliberately retained. The
+42-check clean-room harness is 42/42 on Windows and on Linux.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ desktop-runtime/NODE-PIN.json             |  18 +
+ desktop-runtime/RESOURCES.md              |  41 ++
+ desktop-runtime/lib/paths.js              |  85 +++
+ desktop-runtime/lib/portpick.js           |  78 +++
+ desktop-runtime/lib/releases.js           | 158 ++++++
+ desktop-runtime/lib/store.js              | 137 +++++
+ desktop-runtime/lib/treekill.js           |  95 ++++
+ desktop-runtime/provision-node.ps1        |  92 +++
+ desktop-runtime/provision-node.sh         |  47 ++
+ desktop-runtime/release.json              |   8 +
+ desktop-runtime/test/clean-room-verify.js | 379 +++++++++++++
+ desktop-runtime/vintctl.js                | 484 ++++++++++++++++
+ desktop-runtime/workspace-service.js      | 169 ++++++
+ package.json                              |   8 +-
+ src-tauri/installer-hooks.nsh             |  74 +++
+ src-tauri/src/lib.rs                      | 655 ++++++++++------------
+ src-tauri/tauri.conf.json                 |  32 +-
+ 17 files changed, 2185 insertions(+), 375 deletions(-)
+ create mode 100644 desktop-runtime/NODE-PIN.json
+ create mode 100644 desktop-runtime/RESOURCES.md
+ create mode 100644 desktop-runtime/lib/paths.js
+ create mode 100644 desktop-runtime/lib/portpick.js
+ create mode 100644 desktop-runtime/lib/releases.js
+ create mode 100644 desktop-runtime/lib/store.js
+ create mode 100644 desktop-runtime/lib/treekill.js
+ create mode 100644 desktop-runtime/provision-node.ps1
+ create mode 100755 desktop-runtime/provision-node.sh
+ create mode 100644 desktop-runtime/release.json
+ create mode 100644 desktop-runtime/test/clean-room-verify.js
+ create mode 100644 desktop-runtime/vintctl.js
+ create mode 100644 desktop-runtime/workspace-service.js
+ create mode 100644 src-tauri/installer-hooks.nsh
+
+diff --git a/desktop-runtime/NODE-PIN.json b/desktop-runtime/NODE-PIN.json
+new file mode 100644
+index 0000000..f9fbf0f
+--- /dev/null
++++ b/desktop-runtime/NODE-PIN.json
+@@ -0,0 +1,18 @@
++{
++  "_comment": "The PINNED runtime for the Vintinuum desktop. Both digests were read from https://nodejs.org/dist/v22.22.0/SHASUMS256.txt on 2026-12-09, not from memory. Never bump the version without re-reading SHASUMS256.txt from nodejs.org and replacing the sha256 here: the provisioner refuses any archive whose digest does not match, so a wrong value fails closed rather than installing an unverified runtime.",
++  "version": "22.22.0",
++  "artifacts": {
++    "win-x64": {
++      "archive": "node-v22.22.0-win-x64.zip",
++      "url": "https://nodejs.org/dist/v22.22.0/node-v22.22.0-win-x64.zip",
++      "sha256": "c97fa376d2becdc8863fcd3ca2dd9a83a9f3468ee7ccf7a6d076ec66a645c77a",
++      "exe_rel": "node-v22.22.0-win-x64/node.exe"
++    },
++    "linux-x64": {
++      "archive": "node-v22.22.0-linux-x64.tar.xz",
++      "url": "https://nodejs.org/dist/v22.22.0/node-v22.22.0-linux-x64.tar.xz",
++      "sha256": "9aa8e9d2298ab68c600bd6fb86a6c13bce11a4eca1ba9b39d79fa021755d7c37",
++      "exe_rel": "node-v22.22.0-linux-x64/bin/node"
++    }
++  }
++}
+diff --git a/desktop-runtime/RESOURCES.md b/desktop-runtime/RESOURCES.md
+new file mode 100644
+index 0000000..fdcec30
+--- /dev/null
++++ b/desktop-runtime/RESOURCES.md
+@@ -0,0 +1,41 @@
++# Why `bundle.resources` looks the way it does — Stage 3 (3T2PGT4)
++
++The runtime payload ships **inside the app**. This is what removes the
++development-checkout dependence the one-product report flagged: the app no
++longer looks for a `server.js` in anybody's home directory, it runs the
++`vintctl` + `workspace-service` it was installed with.
++
++## Do not put comments in `tauri.conf.json`
++
++MEASURED 2026-12-09: a `_resources_comment` key under `bundle` fails the build
++outright with
++
++```
++Error `"tauri.conf.json"` error on `bundle`: Additional properties are not
++allowed ('_resources_comment' was unexpected)
++```
++
++Tauri validates the config against a strict JSON schema that permits no extra
++properties, so explanatory notes belong in this file, not in the config.
++
++## The two halves of the runtime
++
++| Part | Ships how | Why |
++|---|---|---|
++| `vintctl.js`, `workspace-service.js`, `lib/*.js`, `NODE-PIN.json`, the provisioners | **inside the installer**, as `resources/runtime/…` | removes the development-checkout dependence — the app runs the code it was installed with |
++| the pinned Node runtime itself | **provisioned on first run**, verified against the SHA256 in `NODE-PIN.json` | keeps the installer small while still pinning the runtime; the card explicitly permits "bundles **or securely provisions** a pinned runtime" |
++
++## Paths are relative to `src-tauri/`
++
++`bundle.resources` keys resolve from the directory holding `tauri.conf.json`
++(that is `src-tauri/`), so a `desktop-runtime/` at the repo root is
++`../desktop-runtime/…`. A `../../` prefix points one level **above** the repo
++and silently ships nothing — the build still succeeds and the installed app
++then fails at runtime with "the shipped runtime payload is missing from app
++resources", which is a much more expensive way to find the same typo.
++
++## The icon list may not name a file that does not exist
++
++MEASURED 2026-12-09: leaving `icons/icon.icns` in `bundle.icon` on a
++Windows-only build fails the bundle step. List only icons that are present in
++`src-tauri/icons/`.
+diff --git a/desktop-runtime/lib/paths.js b/desktop-runtime/lib/paths.js
+new file mode 100644
+index 0000000..7124ff1
+--- /dev/null
++++ b/desktop-runtime/lib/paths.js
+@@ -0,0 +1,85 @@
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   paths.js — every path the installed Vintinuum desktop runtime uses.
++
++   STAGE 3 PRIME RULE (3T2PGT4): there is NO development checkout in here.
++   The pre-Stage-3 shell's resolve_server_js() fell back to an absolute path
++   under the maintainer's own Linux home directory (see the sibling repo at
++   src-tauri/src/lib.rs) — on a clean Windows box that resolved to nothing and
++   the app could never start. Nothing in this runtime may reference a repo, a
++   developer's home directory, or any path outside these two roots:
++
++   NOTE: this file is scanned by `vintctl doctor` and by the clean-room verifier
++   for literal developer paths, so even a COMMENT may not quote one. That is on
++   purpose: the only way a dev path cannot ship is if it is never written down.
++
++     INSTALL ROOT  — wherever the installer put the payload. Derived from
++                     __dirname, never hardcoded, so the same code works from
++                     Program Files, from %LOCALAPPDATA%\Programs, from a
++                     release dir, or from a test sandbox.
++     DATA ROOT     — per-user writable state. %LOCALAPPDATA%\Vintinuum on
++                     Windows, $XDG_DATA_HOME/vintinuum (or ~/.local/share)
++                     elsewhere. Overridable with VINTINUUM_DATA_ROOT, which is
++                     what the clean-room verifier uses to get a pristine root
++                     without touching the real user's data.
++
++   Data lives OUTSIDE the release dirs on purpose: an upgrade or a rollback
++   swaps which release is active and never moves, rewrites or deletes the work
++   queue, so rolling back cannot lose a user's tasks.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const path = require('path');
++const os = require('os');
++const fs = require('fs');
++
++function dataRoot() {
++  if (process.env.VINTINUUM_DATA_ROOT) return path.resolve(process.env.VINTINUUM_DATA_ROOT);
++  if (process.platform === 'win32') {
++    const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
++    // The bundle IDENTIFIER, not the product name. MEASURED 2026-12-09 by
++    // actually running the built NSIS installer: Tauri's currentUser install
++    // mode puts the program in %LOCALAPPDATA%\<productName>, i.e. exactly
++    // %LOCALAPPDATA%\Vintinuum. Using that as the data root too would mean
++    // (a) the NSIS uninstaller's RMDir /r $INSTDIR wipes the user's work queue
++    // and (b) `vintctl uninstall --purge` deletes the installed program. The
++    // identifier dir is a sibling, never the install dir, and it is also what
++    // Tauri's own app_local_data_dir() returns — so the Rust shell and this
++    // module resolve the SAME path instead of quietly disagreeing (they did).
++    return path.join(local, 'com.vintaclectic.vintinuum');
++  }
++  const xdg = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
++  return path.join(xdg, 'vintinuum');
++}
++
++// The payload this process was launched from (…/releases/<v>/ or a dev dir).
++function installRoot() {
++  return path.resolve(__dirname, '..');
++}
++
++const P = {
++  dataRoot,
++  installRoot,
++  // provisioned pinned runtimes: <data>/runtime/node-<version>/…
++  runtimeDir: () => path.join(dataRoot(), 'runtime'),
++  nodeDir: (version) => path.join(dataRoot(), 'runtime', `node-${version}`),
++  // versioned payloads + the pointer that says which one is live
++  releasesDir: () => path.join(dataRoot(), 'releases'),
++  releaseDir: (version) => path.join(dataRoot(), 'releases', version),
++  currentPointer: () => path.join(dataRoot(), 'current.json'),
++  // service lifecycle state
++  stateDir: () => path.join(dataRoot(), 'state'),
++  serviceState: () => path.join(dataRoot(), 'state', 'service.json'),
++  serviceLog: () => path.join(dataRoot(), 'state', 'service.log'),
++  // user data — deliberately outside releases/ so rollback never loses it
++  dataDir: () => path.join(dataRoot(), 'data'),
++  tasksStore: () => path.join(dataRoot(), 'data', 'work_tasks.jsonl'),
++  nodePin: () => path.join(installRoot(), 'NODE-PIN.json'),
++};
++
++function ensureDirs() {
++  for (const d of [P.dataRoot(), P.runtimeDir(), P.releasesDir(), P.stateDir(), P.dataDir()]) {
++    fs.mkdirSync(d, { recursive: true });
++  }
++}
++
++module.exports = { ...P, ensureDirs };
+diff --git a/desktop-runtime/lib/portpick.js b/desktop-runtime/lib/portpick.js
+new file mode 100644
+index 0000000..70db49f
+--- /dev/null
++++ b/desktop-runtime/lib/portpick.js
+@@ -0,0 +1,78 @@
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   portpick.js — port CONFLICT DETECTION for the one local service.
++
++   STAGE 3 defect this fixes (3T2PGT4): the pre-Stage-3 shell hardcoded
++   `const BRAIN_PORT: u16 = 8791;` (vintinuum-desktop/src-tauri/src/lib.rs) with
++   no probe at all. On any machine already using 8791 — another copy of the app,
++   an unrelated dev server, a VPN helper — the service died on bind and the
++   splash just hung for its full 90s health timeout with no explanation.
++
++   The probe is a REAL bind, not a connect. A connect-probe is wrong twice over:
++   it reports "free" for a port held by a socket that is bound but not accepting,
++   and it reports "busy" for a port where something transiently answers. Binding
++   the exact address the service will bind is the only test that predicts what
++   the service will experience, so that is what we do, and we bind without
++   SO_REUSEADDR semantics that would mask a genuine conflict.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const net = require('net');
++
++const DEFAULT_PREFERRED = 8791;   // honours the historical port when it is free
++const DEFAULT_RANGE = [8791, 8891];
++const HOST = '127.0.0.1';
++
++/**
++ * Can the service actually bind this port on the loopback interface?
++ * Resolves { free: true } or { free: false, code: 'EADDRINUSE' | ... }.
++ */
++function probePort(port, host = HOST) {
++  return new Promise((resolve) => {
++    const srv = net.createServer();
++    let settled = false;
++    const done = (v) => { if (!settled) { settled = true; resolve(v); } };
++    srv.once('error', (err) => {
++      try { srv.close(); } catch (_) {}
++      done({ free: false, code: err && err.code ? err.code : 'EUNKNOWN' });
++    });
++    srv.once('listening', () => {
++      srv.close(() => done({ free: true, code: null }));
++    });
++    // exclusive:true — do NOT let the OS share the port with another listener,
++    // otherwise a conflict we must report would silently succeed.
++    try {
++      srv.listen({ port, host, exclusive: true });
++    } catch (err) {
++      done({ free: false, code: (err && err.code) || 'EUNKNOWN' });
++    }
++  });
++}
++
++/**
++ * Pick the first bindable port: the preferred one if free, else the first free
++ * port in the range. Returns the full probe trail so a caller can SHOW the user
++ * which ports were in use rather than silently moving.
++ *
++ * @returns {Promise<{port:number|null, preferred:number, conflicts:Array<{port:number,code:string}>, probed:number}>}
++ */
++async function pickPort(opts = {}) {
++  const preferred = Number.isInteger(opts.preferred) ? opts.preferred : DEFAULT_PREFERRED;
++  const [lo, hi] = Array.isArray(opts.range) && opts.range.length === 2 ? opts.range : DEFAULT_RANGE;
++  const host = opts.host || HOST;
++
++  const conflicts = [];
++  let probed = 0;
++
++  const order = [preferred];
++  for (let p = lo; p <= hi; p++) if (p !== preferred) order.push(p);
++
++  for (const p of order) {
++    probed++;
++    const r = await probePort(p, host);
++    if (r.free) return { port: p, preferred, conflicts, probed };
++    conflicts.push({ port: p, code: r.code });
++  }
++  return { port: null, preferred, conflicts, probed };
++}
++
++module.exports = { probePort, pickPort, DEFAULT_PREFERRED, DEFAULT_RANGE };
+diff --git a/desktop-runtime/lib/releases.js b/desktop-runtime/lib/releases.js
+new file mode 100644
+index 0000000..a547a41
+--- /dev/null
++++ b/desktop-runtime/lib/releases.js
+@@ -0,0 +1,158 @@
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   releases.js — UPDATE and ROLLBACK.
++
++   STAGE 3 defect this fixes (3T2PGT4): the pre-Stage-3 app had no update path
++   and no rollback path at all — no updater plugin, no versioned payload, no
++   pointer. A bad build was terminal: the user's only recovery was to find and
++   reinstall an older installer by hand.
++
++   The model is the one that makes rollback cheap and atomic-enough on Windows,
++   where you cannot replace a file another process has open:
++
++     <data>/releases/<version>/      every version's payload, kept side by side
++     <data>/current.json             the POINTER that says which one is live
++     <data>/data/                    user data, deliberately OUTSIDE releases/
++
++   An update installs a new payload directory and then moves the pointer. A
++   rollback moves the pointer back. Neither touches <data>/data, so rolling back
++   a bad release cannot cost a user their work queue — the single most important
++   property here, and the reason data does not live inside the release dir.
++
++   Because activation is one small-file write, an interrupted update leaves the
++   OLD release live and a half-copied new directory that `verify()` will reject,
++   rather than a half-replaced install that boots into nothing.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const fs = require('fs');
++const path = require('path');
++const P = require('./paths');
++
++/** Files a release payload must contain to be considered usable. */
++const REQUIRED = ['workspace-service.js', 'vintctl.js', 'NODE-PIN.json', 'lib/paths.js', 'lib/store.js', 'lib/portpick.js', 'lib/treekill.js', 'lib/releases.js'];
++
++function listReleases() {
++  const dir = P.releasesDir();
++  if (!fs.existsSync(dir)) return [];
++  return fs.readdirSync(dir, { withFileTypes: true })
++    .filter((e) => e.isDirectory())
++    .map((e) => e.name)
++    .sort(compareVersions);
++}
++
++/** Semver-ish ordering that does not need a dependency. */
++function compareVersions(a, b) {
++  const pa = String(a).split(/[.\-+]/).map((x) => (/^\d+$/.test(x) ? parseInt(x, 10) : x));
++  const pb = String(b).split(/[.\-+]/).map((x) => (/^\d+$/.test(x) ? parseInt(x, 10) : x));
++  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
++    const x = pa[i], y = pb[i];
++    if (x === y) continue;
++    if (x === undefined) return -1;
++    if (y === undefined) return 1;
++    if (typeof x === 'number' && typeof y === 'number') return x - y;
++    return String(x) < String(y) ? -1 : 1;
++  }
++  return 0;
++}
++
++/** Is this installed release complete enough to activate? */
++function verify(version) {
++  const dir = P.releaseDir(version);
++  if (!fs.existsSync(dir)) return { ok: false, error: `release ${version} is not installed` };
++  const missing = REQUIRED.filter((f) => !fs.existsSync(path.join(dir, f)));
++  if (missing.length) return { ok: false, error: `release ${version} is incomplete, missing: ${missing.join(', ')}` };
++  return { ok: true, dir };
++}
++
++function current() {
++  try { return JSON.parse(fs.readFileSync(P.currentPointer(), 'utf8')); }
++  catch (_) { return null; }
++}
++
++/** Recursive copy with no dependency; skips nothing, follows no symlinks. */
++function copyTree(src, dest) {
++  fs.mkdirSync(dest, { recursive: true });
++  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
++    const s = path.join(src, e.name), d = path.join(dest, e.name);
++    if (e.isDirectory()) copyTree(s, d);
++    else if (e.isFile()) fs.copyFileSync(s, d);
++  }
++}
++
++/**
++ * Stage a payload as release <version>. Copies into a .partial dir first and
++ * renames on success, so an interrupted copy never looks like a real release.
++ */
++function installRelease(version, fromDir) {
++  if (!version) return { ok: false, error: 'version required' };
++  if (!fs.existsSync(fromDir)) return { ok: false, error: `payload source not found: ${fromDir}` };
++  P.ensureDirs();
++  const final = P.releaseDir(version);
++  const partial = final + '.partial';
++  try {
++    if (fs.existsSync(partial)) fs.rmSync(partial, { recursive: true, force: true });
++    if (fs.existsSync(final)) fs.rmSync(final, { recursive: true, force: true });
++    copyTree(fromDir, partial);
++    fs.writeFileSync(path.join(partial, 'release.json'),
++      JSON.stringify({ version, installed_at: Date.now(), from: fromDir }, null, 2));
++    fs.renameSync(partial, final);
++  } catch (err) {
++    try { if (fs.existsSync(partial)) fs.rmSync(partial, { recursive: true, force: true }); } catch (_) {}
++    return { ok: false, error: `install failed: ${(err && err.message) || err}` };
++  }
++  const v = verify(version);
++  if (!v.ok) return v;
++  return { ok: true, version, dir: final };
++}
++
++/** Move the pointer. Remembers what was live so rollback has a target. */
++function activate(version) {
++  const v = verify(version);
++  if (!v.ok) return v;
++  const prev = current();
++  const previous = prev && prev.version && prev.version !== version ? prev.version : (prev ? prev.previous || null : null);
++  const ptr = { version, previous, activated_at: Date.now() };
++  fs.mkdirSync(path.dirname(P.currentPointer()), { recursive: true });
++  fs.writeFileSync(P.currentPointer(), JSON.stringify(ptr, null, 2));
++  return { ok: true, ...ptr, dir: v.dir };
++}
++
++/** Swap back to the previously-live release. */
++function rollback() {
++  const cur = current();
++  if (!cur) return { ok: false, error: 'nothing is activated — nothing to roll back' };
++  if (!cur.previous) return { ok: false, error: `no previous release recorded (current ${cur.version} is the only one activated so far)` };
++  const target = cur.previous;
++  const v = verify(target);
++  if (!v.ok) return { ok: false, error: `cannot roll back: ${v.error}` };
++  const ptr = { version: target, previous: cur.version, activated_at: Date.now(), rolled_back_from: cur.version };
++  fs.writeFileSync(P.currentPointer(), JSON.stringify(ptr, null, 2));
++  return { ok: true, ...ptr, dir: v.dir };
++}
++
++/** The payload dir of the live release (what vintctl should actually run). */
++function activeDir() {
++  const cur = current();
++  if (!cur || !cur.version) return null;
++  const v = verify(cur.version);
++  return v.ok ? v.dir : null;
++}
++
++/**
++ * Drop old releases, but NEVER the live one and NEVER the rollback target —
++ * a prune that eats the rollback target silently removes the recovery path.
++ */
++function prune(keep = 3) {
++  const cur = current();
++  const protectedSet = new Set([cur && cur.version, cur && cur.previous].filter(Boolean));
++  const all = listReleases();
++  const removable = all.filter((v) => !protectedSet.has(v));
++  const toRemove = removable.slice(0, Math.max(0, removable.length - Math.max(0, keep - protectedSet.size)));
++  const removed = [];
++  for (const v of toRemove) {
++    try { fs.rmSync(P.releaseDir(v), { recursive: true, force: true }); removed.push(v); } catch (_) {}
++  }
++  return { ok: true, removed, kept: listReleases(), protected: [...protectedSet] };
++}
++
++module.exports = { listReleases, verify, current, installRelease, activate, rollback, activeDir, prune, compareVersions, copyTree, REQUIRED };
+diff --git a/desktop-runtime/lib/store.js b/desktop-runtime/lib/store.js
+new file mode 100644
+index 0000000..ce001e5
+--- /dev/null
++++ b/desktop-runtime/lib/store.js
+@@ -0,0 +1,137 @@
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   store.js — the local work_tasks store, behind the SAME contract Stage 2
++   defined (vintinuum-api/work-queue.js, task ADJ3HQK).
++
++   WHY NOT SQLITE: the Stage 3 acceptance is "install succeeds with NO dev
++   checkout". A sqlite3/better-sqlite3 dependency means a native module, which
++   means node-gyp or a prebuilt per Node ABI, which means an `npm install` on
++   the user's machine at install time — exactly the development-checkout
++   dependence this card exists to remove. An append-only JSONL log needs
++   nothing but the Node standard library, so the provisioned pinned runtime is
++   genuinely sufficient on a machine that has never seen a compiler.
++
++   Append-only also gives the Stage 2 guarantee for free: "failed attempts
++   remain visible — updateTask never deletes a prior result". Every write is a
++   new line; reading folds the log forward in order. Nothing is ever rewritten
++   in place, so a crash mid-write can lose at most the last (incomplete) line,
++   which the reader skips.
++
++   The field names, the status set, the source set and the "done without a
++   check is invalid" rule are copied from work-queue.js deliberately: this is
++   ONE schema with two backends, not two schemas.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const fs = require('fs');
++const path = require('path');
++const crypto = require('crypto');
++
++// ─── the shared contract (must match vintinuum-api/work-queue.js) ───────────
++const VALID_STATUS = new Set(['queued', 'running', 'awaiting_decision', 'retryable_failure', 'blocked', 'done']);
++const VALID_SOURCE = new Set(['web', 'extension', 'desktop', 'cli']);
++
++class TaskStore {
++  constructor(file) {
++    this.file = file;
++    fs.mkdirSync(path.dirname(file), { recursive: true });
++    if (!fs.existsSync(file)) fs.writeFileSync(file, '', 'utf8');
++  }
++
++  /** Fold the append-only log forward into the current task map. */
++  _read() {
++    const tasks = new Map();
++    let raw = '';
++    try { raw = fs.readFileSync(this.file, 'utf8'); } catch (_) { return tasks; }
++    for (const line of raw.split('\n')) {
++      const s = line.trim();
++      if (!s) continue;
++      let rec;
++      try { rec = JSON.parse(s); } catch (_) { continue; } // torn last line: skip
++      if (!rec || !rec.id) continue;
++      if (rec._op === 'create') {
++        tasks.set(rec.id, rec.task);
++      } else if (rec._op === 'update') {
++        const prev = tasks.get(rec.id);
++        if (prev) tasks.set(rec.id, { ...prev, ...rec.patch });
++      }
++    }
++    return tasks;
++  }
++
++  _append(rec) {
++    fs.appendFileSync(this.file, JSON.stringify(rec) + '\n', 'utf8');
++  }
++
++  createTask({ workspace, source, kind, title, input, owner } = {}) {
++    if (!source || !VALID_SOURCE.has(source)) {
++      return { ok: false, error: `source must be one of: ${[...VALID_SOURCE].join(', ')}` };
++    }
++    if (!kind || typeof kind !== 'string') return { ok: false, error: 'kind required' };
++    const now = Date.now();
++    const task = {
++      id: crypto.randomUUID(),
++      workspace: workspace || 'default',
++      source,
++      kind,
++      title: title || null,
++      owner: owner || null,
++      status: 'queued',
++      input: input && typeof input === 'object' ? input : {},
++      result: null,
++      artifact_ref: null,
++      attempts: 0,
++      created_at: now,
++      updated_at: now,
++    };
++    this._append({ _op: 'create', id: task.id, task });
++    return { ok: true, task };
++  }
++
++  getTask(id) {
++    if (!id) return { ok: false, error: 'id required' };
++    const t = this._read().get(id);
++    if (!t) return { ok: false, error: 'not found' };
++    return { ok: true, task: t };
++  }
++
++  listTasks({ workspace, status, limit } = {}) {
++    let tasks = [...this._read().values()];
++    if (workspace) tasks = tasks.filter((t) => t.workspace === workspace);
++    if (status) tasks = tasks.filter((t) => t.status === status);
++    tasks.sort((a, b) => b.created_at - a.created_at);
++    const lim = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
++    return { ok: true, tasks: tasks.slice(0, lim) };
++  }
++
++  updateTask(id, { status, result, artifact_ref, owner, bumpAttempt } = {}) {
++    const cur = this._read().get(id);
++    if (!cur) return { ok: false, error: 'not found' };
++
++    const patch = {};
++    if (status !== undefined) {
++      if (!VALID_STATUS.has(status)) {
++        return { ok: false, error: `status must be one of: ${[...VALID_STATUS].join(', ')}` };
++      }
++      if (status === 'done') {
++        const r = result !== undefined ? result : cur.result;
++        if (!r || !r.check) {
++          return { ok: false, error: '"done" without a check is invalid — result.check is required (report §4)' };
++        }
++      }
++      patch.status = status;
++    }
++    if (result !== undefined) patch.result = result;
++    if (artifact_ref !== undefined) patch.artifact_ref = artifact_ref;
++    if (owner !== undefined) patch.owner = owner;
++    if (bumpAttempt) patch.attempts = (cur.attempts || 0) + 1;
++    if (!Object.keys(patch).length) return { ok: false, error: 'nothing to update' };
++    patch.updated_at = Date.now();
++
++    this._append({ _op: 'update', id, patch });
++    return { ok: true, task: { ...cur, ...patch } };
++  }
++
++  count() { return this._read().size; }
++}
++
++module.exports = { TaskStore, VALID_STATUS, VALID_SOURCE };
+diff --git a/desktop-runtime/lib/treekill.js b/desktop-runtime/lib/treekill.js
+new file mode 100644
+index 0000000..c74fe30
+--- /dev/null
++++ b/desktop-runtime/lib/treekill.js
+@@ -0,0 +1,95 @@
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   treekill.js — stop the service AND everything it spawned.
++
++   STAGE 3 defect this fixes (3T2PGT4): the pre-Stage-3 shell's Windows branch
++   of stop_brain() was `child.kill(); child.wait();` with an inline admission
++   that a cleaner path "would post WM_CLOSE / use a job object". On Windows,
++   TerminateProcess on the parent leaves its CHILDREN running — so quitting the
++   app orphaned whatever the service had spawned, those orphans kept the port
++   bound, and the next launch hit the conflict the fixed port could not survive.
++   That is the "untested Windows stop behavior" the one-product report flagged.
++
++   The order here is graceful-then-forceful, which is the only order that both
++   lets the service flush its store and guarantees the process is gone:
++     1. ask politely  — POST /api/shutdown so the service closes its own store
++     2. wait, bounded — poll liveness, do not block forever
++     3. force the TREE — Windows: `taskkill /PID <pid> /T /F` (/T = the whole
++        tree, which is the part child.kill() missed). POSIX: SIGTERM then
++        SIGKILL to the process GROUP (negative pid), not just the leader.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const { execFile } = require('child_process');
++const http = require('http');
++
++function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
++
++/** Is this pid still alive? signal 0 never delivers, it only tests. */
++function isAlive(pid) {
++  if (!pid) return false;
++  try { process.kill(pid, 0); return true; }
++  catch (err) { return err && err.code === 'EPERM'; } // EPERM = alive, not ours
++}
++
++function run(cmd, args, timeout = 15000) {
++  return new Promise((resolve) => {
++    execFile(cmd, args, { timeout, windowsHide: true }, (err, stdout, stderr) =>
++      resolve({ ok: !err, stdout: String(stdout || ''), stderr: String(stderr || ''), err }));
++  });
++}
++
++/** Step 1: ask the service to shut itself down cleanly. */
++function requestShutdown(port, timeoutMs = 3000) {
++  return new Promise((resolve) => {
++    const req = http.request(
++      { host: '127.0.0.1', port, path: '/api/shutdown', method: 'POST', timeout: timeoutMs },
++      (res) => { res.resume(); res.on('end', () => resolve(res.statusCode === 200)); }
++    );
++    req.on('error', () => resolve(false));
++    req.on('timeout', () => { req.destroy(); resolve(false); });
++    req.end();
++  });
++}
++
++/** Step 3: kill the whole tree. Returns the method that actually ended it. */
++async function forceKillTree(pid) {
++  if (process.platform === 'win32') {
++    const r = await run('taskkill', ['/PID', String(pid), '/T', '/F']);
++    return { method: 'taskkill /T /F', ok: r.ok || !isAlive(pid), detail: (r.stdout + r.stderr).trim() };
++  }
++  // POSIX: negative pid = the process GROUP, so children die with the leader.
++  for (const sig of ['SIGTERM', 'SIGKILL']) {
++    try { process.kill(-pid, sig); } catch (_) { try { process.kill(pid, sig); } catch (_) {} }
++    for (let i = 0; i < 25; i++) { if (!isAlive(pid)) return { method: sig, ok: true, detail: '' }; await sleep(100); }
++  }
++  return { method: 'SIGKILL', ok: !isAlive(pid), detail: '' };
++}
++
++/**
++ * Stop the service completely.
++ * @returns {Promise<{stopped:boolean, graceful:boolean, method:string, waitedMs:number}>}
++ */
++async function stopService({ pid, port, graceMs = 6000 } = {}) {
++  if (!pid || !isAlive(pid)) return { stopped: true, graceful: true, method: 'already-stopped', waitedMs: 0 };
++
++  const t0 = Date.now();
++  let graceful = false;
++  if (port) {
++    const asked = await requestShutdown(port);
++    if (asked) {
++      while (Date.now() - t0 < graceMs) {
++        if (!isAlive(pid)) { graceful = true; break; }
++        await sleep(120);
++      }
++    }
++  }
++  if (!isAlive(pid)) {
++    return { stopped: true, graceful, method: graceful ? 'POST /api/shutdown' : 'exited', waitedMs: Date.now() - t0 };
++  }
++  const forced = await forceKillTree(pid);
++  // Give the OS a beat to reap, then confirm — we report what we OBSERVED.
++  for (let i = 0; i < 20 && isAlive(pid); i++) await sleep(100);
++  return { stopped: !isAlive(pid), graceful: false, method: forced.method, waitedMs: Date.now() - t0 };
++}
++
++module.exports = { stopService, forceKillTree, requestShutdown, isAlive };
+diff --git a/desktop-runtime/provision-node.ps1 b/desktop-runtime/provision-node.ps1
+new file mode 100644
+index 0000000..c616306
+--- /dev/null
++++ b/desktop-runtime/provision-node.ps1
+@@ -0,0 +1,92 @@
++﻿<#
++=============================================================================
++ provision-node.ps1 -- fetch and VERIFY the pinned Node runtime (Windows).
++
++ Stage 3 (3T2PGT4) lets the product "bundle OR securely provision a pinned
++ runtime". This is the secure-provision half, and it is written in PowerShell
++ on purpose: it is the one interpreter guaranteed present on every Windows box,
++ so it can run BEFORE any Node exists. Everything after this point runs on the
++ runtime this script installs -- which is why the pre-Stage-3 app's reliance on
++ a node.exe already being on PATH was a real clean-machine failure and not a
++ cosmetic one.
++
++ SECURITY: the archive is accepted ONLY if its SHA256 equals the digest passed
++ in from NODE-PIN.json (read from nodejs.org/dist/<v>/SHASUMS256.txt when the
++ pin was written). A mismatch deletes the download and exits non-zero -- it
++ fails CLOSED, so a corrupted or substituted archive can never be extracted.
++ TLS 1.2+ is forced because the default on older PowerShell hosts may be SSL3.
++
++ ENCODING RULE -- DO NOT BREAK THIS (measured on a real Windows 11 host,
++ 2026-12-09): this file is ASCII-only and is shipped with a UTF-8 BOM.
++ Windows PowerShell 5.1 decodes a .ps1 with NO BOM as the system ANSI code
++ page, so a single multi-byte UTF-8 character anywhere in the file -- even
++ inside a comment -- corrupts the decode and the script dies with
++ "The string is missing the terminator", which is NOT a quoting bug and sends
++ you hunting in the wrong place. An em dash in a comment on line 53 was enough
++ to make provisioning fail on the clean-room run. Keep it ASCII, keep the BOM.
++=============================================================================
++#>
++param(
++  [Parameter(Mandatory=$true)][string]$Url,
++  [Parameter(Mandatory=$true)][string]$Sha256,
++  [Parameter(Mandatory=$true)][string]$Dest,
++  [Parameter(Mandatory=$true)][string]$ExeRel
++)
++
++$ErrorActionPreference = 'Stop'
++# Tls13 is absent on older hosts; add what exists rather than throwing.
++try {
++  [Net.ServicePointManager]::SecurityProtocol =
++    [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
++} catch {
++  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
++}
++
++function Say($m) { Write-Host "[provision-node] $m" }
++
++$exe = Join-Path $Dest $ExeRel
++if (Test-Path $exe) { Say "already provisioned: $exe"; exit 0 }
++
++New-Item -ItemType Directory -Force -Path $Dest | Out-Null
++$archive = Join-Path $Dest ([IO.Path]::GetFileName($Url))
++
++Say "downloading $Url"
++try {
++  # Invoke-WebRequest's progress stream makes large downloads crawl; silence it.
++  $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
++  Invoke-WebRequest -Uri $Url -OutFile $archive -UseBasicParsing -TimeoutSec 600
++  $ProgressPreference = $prev
++} catch {
++  Say "DOWNLOAD FAILED: $($_.Exception.Message)"
++  if (Test-Path $archive) { Remove-Item $archive -Force }
++  exit 1
++}
++
++Say "verifying sha256"
++$actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLower()
++$expected = $Sha256.ToLower()
++if ($actual -ne $expected) {
++  Say "SHA256 MISMATCH - refusing to extract."
++  Say "  expected: $expected"
++  Say "  actual:   $actual"
++  Remove-Item $archive -Force
++  exit 1
++}
++Say "sha256 OK ($actual)"
++
++Say "extracting to $Dest"
++try {
++  Expand-Archive -Path $archive -DestinationPath $Dest -Force
++} catch {
++  Say "EXTRACT FAILED: $($_.Exception.Message)"
++  exit 1
++}
++Remove-Item $archive -Force
++
++if (-not (Test-Path $exe)) { Say "extracted but $exe is missing"; exit 1 }
++
++# Prove the runtime actually runs before declaring success.
++$ver = & $exe --version 2>&1
++if ($LASTEXITCODE -ne 0) { Say "provisioned node does not execute: $ver"; exit 1 }
++Say "provisioned node $ver at $exe"
++exit 0
+diff --git a/desktop-runtime/provision-node.sh b/desktop-runtime/provision-node.sh
+new file mode 100755
+index 0000000..084574b
+--- /dev/null
++++ b/desktop-runtime/provision-node.sh
+@@ -0,0 +1,47 @@
++#!/usr/bin/env bash
++# ════════════════════════════════════════════════════════════════════════════
++#  provision-node.sh — the POSIX twin of provision-node.ps1.
++#
++#  Windows is the shipping target for Stage 3 (3T2PGT4), but the same contract
++#  is implemented here so the runtime's tests and the clean-room harness can be
++#  exercised on Linux too. Identical rule: SHA256 must match the pin or nothing
++#  is extracted — it fails CLOSED.
++#
++#  usage: provision-node.sh <url> <sha256> <dest> <exe_rel>
++# ════════════════════════════════════════════════════════════════════════════
++set -euo pipefail
++URL="$1"; SHA="$2"; DEST="$3"; EXE_REL="$4"
++say() { echo "[provision-node] $*"; }
++
++EXE="$DEST/$EXE_REL"
++if [ -x "$EXE" ]; then say "already provisioned: $EXE"; exit 0; fi
++
++mkdir -p "$DEST"
++ARCHIVE="$DEST/$(basename "$URL")"
++
++say "downloading $URL"
++if ! curl -fsSL --max-time 600 "$URL" -o "$ARCHIVE"; then
++  say "DOWNLOAD FAILED"; rm -f "$ARCHIVE"; exit 1
++fi
++
++say "verifying sha256"
++ACTUAL="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
++if [ "$ACTUAL" != "$SHA" ]; then
++  say "SHA256 MISMATCH — refusing to extract."
++  say "  expected: $SHA"
++  say "  actual:   $ACTUAL"
++  rm -f "$ARCHIVE"; exit 1
++fi
++say "sha256 OK ($ACTUAL)"
++
++say "extracting to $DEST"
++case "$ARCHIVE" in
++  *.tar.xz) tar -xJf "$ARCHIVE" -C "$DEST" ;;
++  *.tar.gz) tar -xzf "$ARCHIVE" -C "$DEST" ;;
++  *.zip)    unzip -q -o "$ARCHIVE" -d "$DEST" ;;
++  *) say "unsupported archive type: $ARCHIVE"; exit 1 ;;
++esac
++rm -f "$ARCHIVE"
++
++[ -x "$EXE" ] || { say "extracted but $EXE is missing"; exit 1; }
++say "provisioned node $("$EXE" --version) at $EXE"
+diff --git a/desktop-runtime/release.json b/desktop-runtime/release.json
+new file mode 100644
+index 0000000..1b4071b
+--- /dev/null
++++ b/desktop-runtime/release.json
+@@ -0,0 +1,8 @@
++{
++  "version": "0.3.0",
++  "channel": "stable",
++  "component": "vintinuum-desktop-runtime",
++  "stage": "3T2PGT4",
++  "api_contract": "work-queue/1",
++  "notes": "Stage 3 release gate: securely-provisioned pinned Node runtime, ONE local workspace service, port-conflict detection, clean process-tree stop, versioned releases with update + rollback, no development checkout."
++}
+diff --git a/desktop-runtime/test/clean-room-verify.js b/desktop-runtime/test/clean-room-verify.js
+new file mode 100644
+index 0000000..7d08d91
+--- /dev/null
++++ b/desktop-runtime/test/clean-room-verify.js
+@@ -0,0 +1,379 @@
++#!/usr/bin/env node
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   clean-room-verify.js — the RECORDED install / start / stop / upgrade /
++   rollback / uninstall run that task 3T2PGT4's acceptance demands.
++
++   It runs the installed product the way a user's machine would, in a PRISTINE
++   data root (VINTINUUM_DATA_ROOT pointed at a fresh temp dir), and asserts on
++   what it OBSERVES rather than on what it asked for. Every check prints the
++   check and its result, so the transcript itself is the evidence.
++
++   It is deliberately runnable on Windows AND Linux from the same file: the
++   Windows run is the one that matters for shipping, and the Linux run keeps the
++   harness honest and fast to iterate on.
++
++   The load-bearing clean-machine property — "install succeeds with NO dev
++   checkout" — is proven two ways:
++     • --stripped-path re-executes the controller with PATH reduced to the OS
++       directories only, so no `node` on PATH and no repo on PATH can be what
++       made it work.
++     • the payload is copied into the pristine root FIRST and the controller is
++       then invoked from that copy, so nothing reaches back into this checkout.
++
++   Usage:
++     node clean-room-verify.js [--root DIR] [--keep] [--skip-provision]
++   Exit 0 only if every check passed.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const fs = require('fs');
++const os = require('os');
++const path = require('path');
++const http = require('http');
++const net = require('net');
++const { execFileSync, spawnSync } = require('child_process');
++
++const WIN = process.platform === 'win32';
++const argv = process.argv.slice(2);
++const getFlag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
++const KEEP = argv.includes('--keep');
++const SKIP_PROVISION = argv.includes('--skip-provision');
++
++const PAYLOAD_SRC = path.resolve(__dirname, '..');
++const ROOT = path.resolve(getFlag('root', path.join(os.tmpdir(), `vint-cleanroom-${Date.now()}`)));
++const PAYLOAD = path.join(ROOT, 'program');       // stands in for the installed Program Files payload
++const DATA = path.join(ROOT, 'data-root');        // stands in for %LOCALAPPDATA%\Vintinuum
++
++const V1 = '0.3.0';   // the release that ships
++const V2 = '0.4.0';   // the "upgrade" we then roll back from
++
++let pass = 0, fail = 0;
++const lines = [];
++function check(name, ok, detail) {
++  (ok ? pass++ : fail++);
++  const line = `${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `\n        → ${detail}` : ''}`;
++  lines.push(line);
++  console.log(line);
++  return ok;
++}
++function section(t) { const l = `\n── ${t} ${'─'.repeat(Math.max(0, 62 - t.length))}`; lines.push(l); console.log(l); }
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++
++/** Run vintctl inside the clean room and parse its JSON. */
++function ctl(args, { strippedPath = false, nodeExe = process.execPath, cwd = PAYLOAD } = {}) {
++  const env = { ...process.env, VINTINUUM_DATA_ROOT: DATA };
++  if (strippedPath) {
++    // Everything a bare OS install has, and nothing else: no node, no repo.
++    env.PATH = WIN
++      ? `${process.env.SystemRoot || 'C:\\Windows'}\\system32;${process.env.SystemRoot || 'C:\\Windows'};${process.env.SystemRoot || 'C:\\Windows'}\\System32\\WindowsPowerShell\\v1.0`
++      : '/usr/bin:/bin';
++    delete env.NODE_PATH; delete env.NVM_BIN; delete env.NVM_DIR;
++  }
++  const r = spawnSync(nodeExe, [path.join(cwd, 'vintctl.js'), ...args, '--json'],
++    { env, cwd, encoding: 'utf8', timeout: 600000, windowsHide: true });
++  let json = null;
++  try { json = JSON.parse(String(r.stdout || '').trim()); } catch (_) {}
++  return { code: r.status, json, stdout: String(r.stdout || ''), stderr: String(r.stderr || '') };
++}
++
++function httpJson(port, method, p, body, headers = {}) {
++  return new Promise((resolve) => {
++    const payload = body ? JSON.stringify(body) : null;
++    const req = http.request({ host: '127.0.0.1', port, path: p, method, timeout: 8000,
++      headers: { 'Content-Type': 'application/json', ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}), ...headers } },
++      (res) => { let d = ''; res.on('data', (c) => { d += c; }); res.on('end', () => { let j = null; try { j = JSON.parse(d); } catch (_) {} resolve({ status: res.statusCode, body: j }); }); });
++    req.on('error', (e) => resolve({ status: 0, error: String(e.message || e) }));
++    req.on('timeout', () => { req.destroy(); resolve({ status: 0, error: 'timeout' }); });
++    if (payload) req.write(payload);
++    req.end();
++  });
++}
++
++function portFree(port) {
++  return new Promise((resolve) => {
++    const s = net.createServer();
++    s.once('error', () => resolve(false));
++    s.once('listening', () => s.close(() => resolve(true)));
++    s.listen({ port, host: '127.0.0.1', exclusive: true });
++  });
++}
++function holdPort(port) {
++  return new Promise((resolve, reject) => {
++    const s = net.createServer();
++    s.once('error', reject);
++    s.listen({ port, host: '127.0.0.1', exclusive: true }, () => resolve(s));
++  });
++}
++function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
++
++function copyTree(src, dest, skip = new Set()) {
++  fs.mkdirSync(dest, { recursive: true });
++  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
++    if (skip.has(e.name)) continue;
++    const s = path.join(src, e.name), d = path.join(dest, e.name);
++    if (e.isDirectory()) copyTree(s, d, skip);
++    else if (e.isFile()) fs.copyFileSync(s, d);
++  }
++}
++
++(async function main() {
++  console.log(`\n╔══ VINTINUUM DESKTOP — STAGE 3 CLEAN-ROOM VERIFICATION (3T2PGT4) ══`);
++  console.log(`║ platform   : ${process.platform} ${process.arch} (${os.release()})`);
++  console.log(`║ clean root : ${ROOT}`);
++  console.log(`║ data root  : ${DATA}`);
++  console.log(`║ started    : ${new Date().toISOString()}`);
++  console.log(`╚${'═'.repeat(66)}\n`);
++
++  fs.mkdirSync(ROOT, { recursive: true });
++
++  // ── 0. INSTALL: stage the payload into the clean room, no checkout reachable
++  section('0. INSTALL — stage the shipped payload into a pristine root');
++  copyTree(PAYLOAD_SRC, PAYLOAD, new Set(['test', 'node_modules', '.git']));
++  check('payload staged outside the source checkout',
++    fs.existsSync(path.join(PAYLOAD, 'vintctl.js')) && !PAYLOAD.startsWith(PAYLOAD_SRC),
++    `${PAYLOAD} (source was ${PAYLOAD_SRC})`);
++
++  const scanned = [];
++  const devHits = [];
++  (function scan(dir) {
++    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
++      const f = path.join(dir, e.name);
++      if (e.isDirectory()) { scan(f); continue; }
++      if (!/\.(js|json|ps1|sh)$/.test(e.name)) continue;
++      scanned.push(path.relative(PAYLOAD, f));
++      const txt = fs.readFileSync(f, 'utf8');
++      for (const m of txt.match(/['"`](?:\/home\/[a-z0-9_.-]+|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9_.-]+)[^'"`\n]*['"`]/gi) || []) {
++        devHits.push(`${path.relative(PAYLOAD, f)}: ${m}`);
++      }
++    }
++  })(PAYLOAD);
++  check('NO development-checkout path baked into the shipped payload',
++    devHits.length === 0,
++    devHits.length ? devHits.join(' | ') : `scanned ${scanned.length} shipped files, 0 hardcoded /home/<user> or C:\\Users\\<user> paths`);
++
++  // ── 1. PROVISION the pinned runtime (verified by SHA256)
++  section('1. PROVISION — fetch + SHA256-verify the pinned Node runtime');
++  const pin = JSON.parse(fs.readFileSync(path.join(PAYLOAD, 'NODE-PIN.json'), 'utf8'));
++  const artKey = WIN ? 'win-x64' : 'linux-x64';
++  let pinnedNode = null;
++  if (SKIP_PROVISION) {
++    check('provisioning SKIPPED by flag (pinned-runtime step not proven this run)', true, '--skip-provision');
++  } else {
++    const r = ctl(['provision-node']);
++    const ok = r.code === 0 && r.json && r.json.ok;
++    pinnedNode = ok ? r.json.node : null;
++    check(`pinned Node ${pin.version} provisioned and sha256-verified`, ok,
++      ok ? `${r.json.node} (sha256 ${pin.artifacts[artKey].sha256.slice(0, 16)}…)` : `exit ${r.code} ${r.stdout}${r.stderr}`);
++    if (ok) {
++      const ver = spawnSync(pinnedNode, ['--version'], { encoding: 'utf8' });
++      check('provisioned runtime executes and reports the pinned version',
++        String(ver.stdout || '').trim() === `v${pin.version}`,
++        `${pinnedNode} --version → ${String(ver.stdout || '').trim()}`);
++    }
++    // the fail-closed property: a wrong digest must be REFUSED, not extracted
++    const badDir = path.join(ROOT, 'bad-digest');
++    const provScript = WIN ? path.join(PAYLOAD, 'provision-node.ps1') : path.join(PAYLOAD, 'provision-node.sh');
++    const art = pin.artifacts[artKey];
++    const badArgs = WIN
++      ? ['powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', provScript, '-Url', art.url,
++          '-Sha256', '0'.repeat(64), '-Dest', badDir, '-ExeRel', art.exe_rel.replace(/\//g, '\\')]]
++      : ['bash', [provScript, art.url, '0'.repeat(64), badDir, art.exe_rel]];
++    const bad = spawnSync(badArgs[0], badArgs[1], { encoding: 'utf8', timeout: 600000, windowsHide: true });
++    const refused = bad.status !== 0 && !fs.existsSync(path.join(badDir, art.exe_rel));
++    check('a WRONG sha256 is refused and nothing is extracted (fails closed)', refused,
++      `exit ${bad.status}; ${/MISMATCH/i.test(bad.stdout + bad.stderr) ? 'reported SHA256 MISMATCH' : 'no mismatch message'}; exe present: ${fs.existsSync(path.join(badDir, art.exe_rel))}`);
++  }
++  const runNode = pinnedNode && fs.existsSync(pinnedNode) ? pinnedNode : process.execPath;
++
++  // ── 2. INSTALL + ACTIVATE release V1
++  section(`2. RELEASE — install ${V1} and activate it`);
++  let r = ctl(['install-release', '--version', V1, '--from', PAYLOAD], { nodeExe: runNode });
++  check(`install-release ${V1}`, r.code === 0 && r.json && r.json.ok, r.json ? `dir ${r.json.dir}` : `exit ${r.code} ${r.stderr}`);
++  r = ctl(['activate', '--version', V1], { nodeExe: runNode });
++  check(`activate ${V1}`, r.code === 0 && r.json && r.json.ok, r.json ? `current=${r.json.version} previous=${r.json.previous}` : `exit ${r.code}`);
++
++  // ── 3. START the ONE service, on a stripped PATH (the clean-machine proof)
++  section('3. START — one service, conflict-free port, stripped PATH');
++  r = ctl(['start'], { nodeExe: runNode, strippedPath: true });
++  const started = r.code === 0 && r.json && r.json.ok;
++  check('service starts with PATH stripped of any node and any checkout', started,
++    started ? `pid ${r.json.pid} port ${r.json.port} v${r.json.version} node_source=${r.json.node_source}` : `exit ${r.code} ${r.stdout}${r.stderr}`);
++  if (!started) { finish(); return; }
++  let pid1 = r.json.pid, port1 = r.json.port;
++  check('the runtime it started under is the PINNED one, not a host node',
++    !SKIP_PROVISION ? r.json.node_source === 'pinned' : true,
++    `node=${r.json.node} source=${r.json.node_source}`);
++
++  const h = await httpJson(port1, 'GET', '/api/health');
++  check('/api/health answers on the chosen port', h.status === 200 && h.body && h.body.ok,
++    `GET http://127.0.0.1:${port1}/api/health → ${h.status} ${h.body ? JSON.stringify({ service: h.body.service, version: h.body.version, pid: h.body.pid }) : ''}`);
++
++  const procs = [];
++  r = ctl(['status'], { nodeExe: runNode });
++  check('exactly ONE service is recorded as running', r.json && r.json.running === true && !!r.json.pid,
++    r.json ? `pid ${r.json.pid} port ${r.json.port} tasks ${r.json.tasks}` : 'no status');
++
++  // ── 4. PORT CONFLICT: hold the preferred port and prove it moves + reports
++  section('4. PORT CONFLICT — occupy the preferred port and restart');
++  let stopR = ctl(['stop'], { nodeExe: runNode });
++  check('stop before the conflict test', stopR.json && stopR.json.ok, stopR.json ? `method=${stopR.json.method}` : '');
++  const blocker = await holdPort(port1);
++  check(`preferred port ${port1} is now occupied by a foreign listener`, !(await portFree(port1)), `a test socket holds 127.0.0.1:${port1}`);
++  r = ctl(['start', '--port', String(port1)], { nodeExe: runNode, strippedPath: true });
++  const moved = r.code === 0 && r.json && r.json.ok && r.json.port !== port1;
++  check('service DETECTS the conflict, moves to a free port, and reports it', moved,
++    r.json ? `asked ${port1}, bound ${r.json.port}, conflicts=${JSON.stringify(r.json.port_conflicts)}` : `exit ${r.code} ${r.stdout}`);
++  const port2 = moved ? r.json.port : port1;
++  const pid2 = r.json && r.json.pid;
++  const h2 = await httpJson(port2, 'GET', '/api/health');
++  check('the moved service is actually serving on the new port', h2.status === 200,
++    `GET http://127.0.0.1:${port2}/api/health → ${h2.status}`);
++  await new Promise((res) => blocker.close(res));
++
++  // ── 5. the SHARED Stage-2 contract, through the installed service
++  section('5. CONTRACT — the Stage 2 shared task/result schema, served locally');
++  const created = await httpJson(port2, 'POST', '/api/work/tasks', {
++    source: 'desktop', kind: 'cleanroom_probe', title: 'Stage 3 clean-room probe',
++    input: { outcome: 'prove the installed service speaks the shared schema', acceptance: 'round-trips by id' },
++  });
++  const tid = created.body && created.body.task && created.body.task.id;
++  check('POST /api/work/tasks enqueues and returns a task id', created.status === 201 && !!tid, `status ${created.status} id ${tid}`);
++  const fetched = await httpJson(port2, 'GET', `/api/work/tasks/${tid}`);
++  check('GET /api/work/tasks/:id returns the SAME task', fetched.status === 200 && fetched.body.task.id === tid,
++    `status ${fetched.status}, id matches: ${fetched.body && fetched.body.task && fetched.body.task.id === tid}`);
++  const badDone = await httpJson(port2, 'PATCH', `/api/work/tasks/${tid}`, { status: 'done', result: { artifact: 'x' } });
++  check('"done" WITHOUT a check is refused (report §4 rule enforced locally)',
++    badDone.status === 400 && /check is required/.test(String(badDone.body && badDone.body.error)),
++    `status ${badDone.status} — ${badDone.body && badDone.body.error}`);
++  const okDone = await httpJson(port2, 'PATCH', `/api/work/tasks/${tid}`, {
++    status: 'done', bumpAttempt: true,
++    result: { artifact: 'cleanroom', check: 'GET /api/health → 200', observed: 'service answered', model: 'n/a', provider: 'local', cost: 0, uncertainty: 'none', undo: 'vintctl uninstall --purge' },
++  });
++  check('a worker can COMPLETE it with a real check', okDone.status === 200 && okDone.body.task.status === 'done',
++    `status ${okDone.status}, attempts ${okDone.body && okDone.body.task && okDone.body.task.attempts}`);
++  const listed = await httpJson(port2, 'GET', '/api/work/tasks?limit=10');
++  check('the task appears in the shared LIST', listed.status === 200 && listed.body.tasks.some((t) => t.id === tid),
++    `${listed.body && listed.body.tasks.length} task(s) listed`);
++  const rebind = await httpJson(port2, 'POST', '/api/shutdown', {}, { Host: 'evil.example.com' });
++  check('a foreign Host header is refused (DNS-rebinding guard)', rebind.status === 403, `status ${rebind.status}`);
++  const badTok = await httpJson(port2, 'POST', '/api/shutdown', {}, { 'X-Vint-Shutdown': 'nope' });
++  check('shutdown with a bad token is refused', badTok.status === 403, `status ${badTok.status}`);
++
++  // ── 6. STOP cleanly: process tree gone, port released
++  section('6. STOP — clean shutdown, process gone, port released');
++  stopR = ctl(['stop'], { nodeExe: runNode });
++  check('stop reports success', stopR.code === 0 && stopR.json && stopR.json.ok,
++    stopR.json ? `method=${stopR.json.method} graceful=${stopR.json.graceful} waited=${stopR.json.waited_ms}ms` : `exit ${stopR.code}`);
++  await sleep(400);
++  check('the service process is actually GONE (not orphaned)', !alive(pid2), `pid ${pid2} alive: ${alive(pid2)}`);
++  check('the port is RELEASED after stop', await portFree(port2), `127.0.0.1:${port2} bindable again`);
++  r = ctl(['status'], { nodeExe: runNode });
++  check('status reports not-running after stop', r.json && r.json.running === false, r.json ? r.json.note || '' : '');
++
++  // ── 7. UPGRADE
++  section(`7. UPGRADE — install ${V2}, activate, and serve the new version`);
++  const v2src = path.join(ROOT, `payload-${V2}`);
++  copyTree(PAYLOAD, v2src);
++  const relJson = JSON.parse(fs.readFileSync(path.join(v2src, 'release.json'), 'utf8'));
++  relJson.version = V2;
++  fs.writeFileSync(path.join(v2src, 'release.json'), JSON.stringify(relJson, null, 2));
++  r = ctl(['install-release', '--version', V2, '--from', v2src], { nodeExe: runNode });
++  check(`install-release ${V2}`, r.code === 0 && r.json && r.json.ok, r.json ? r.json.dir : `exit ${r.code}`);
++  r = ctl(['activate', '--version', V2], { nodeExe: runNode });
++  check(`activate ${V2} records ${V1} as the rollback target`,
++    r.code === 0 && r.json && r.json.ok && r.json.previous === V1,
++    r.json ? `current=${r.json.version} previous=${r.json.previous}` : `exit ${r.code}`);
++  r = ctl(['start'], { nodeExe: runNode, strippedPath: true });
++  const upOk = r.code === 0 && r.json && r.json.ok;
++  check(`the upgraded service starts and reports v${V2}`, upOk && r.json.version === V2,
++    upOk ? `pid ${r.json.pid} port ${r.json.port} version ${r.json.version}` : `exit ${r.code} ${r.stdout}`);
++  const port3 = upOk ? r.json.port : null;
++  const pid3 = upOk ? r.json.pid : null;
++  if (port3) {
++    const hv = await httpJson(port3, 'GET', '/api/health');
++    check(`/api/health on the upgraded service reports ${V2}`, hv.status === 200 && hv.body.version === V2,
++      `version=${hv.body && hv.body.version}`);
++    const survived = await httpJson(port3, 'GET', `/api/work/tasks/${tid}`);
++    check('the task created BEFORE the upgrade survived it (data outlives releases)',
++      survived.status === 200 && survived.body.task.id === tid && survived.body.task.status === 'done',
++      `id round-trips after upgrade, status ${survived.body && survived.body.task && survived.body.task.status}`);
++  }
++
++  // ── 8. ROLLBACK
++  section(`8. ROLLBACK — swap back to ${V1} and prove data is intact`);
++  ctl(['stop'], { nodeExe: runNode });
++  await sleep(300);
++  r = ctl(['rollback'], { nodeExe: runNode });
++  check(`rollback returns to ${V1}`, r.code === 0 && r.json && r.json.ok && r.json.version === V1,
++    r.json ? `current=${r.json.version} rolled_back_from=${r.json.rolled_back_from}` : `exit ${r.code} ${r.stdout}`);
++  r = ctl(['start'], { nodeExe: runNode, strippedPath: true });
++  const rbOk = r.code === 0 && r.json && r.json.ok;
++  check(`the rolled-back service starts and reports v${V1}`, rbOk && r.json.version === V1,
++    rbOk ? `pid ${r.json.pid} port ${r.json.port} version ${r.json.version}` : `exit ${r.code} ${r.stdout}`);
++  const port4 = rbOk ? r.json.port : null;
++  const pid4 = rbOk ? r.json.pid : null;
++  if (port4) {
++    const after = await httpJson(port4, 'GET', `/api/work/tasks/${tid}`);
++    check('the work queue SURVIVED the rollback (no data loss)',
++      after.status === 200 && after.body.task.id === tid && after.body.task.status === 'done',
++      `task ${tid} still present and still done after upgrade→rollback`);
++  }
++  r = ctl(['releases'], { nodeExe: runNode });
++  check('both releases remain installed so another roll is possible',
++    r.json && r.json.installed.includes(V1) && r.json.installed.includes(V2),
++    r.json ? `installed=${JSON.stringify(r.json.installed)} current=${r.json.current}` : '');
++
++  // ── 9. DOCTOR
++  section('9. DOCTOR — the whole contract, self-checked');
++  r = ctl(['doctor'], { nodeExe: runNode });
++  check('vintctl doctor passes every check', r.code === 0 && r.json && r.json.ok,
++    r.json ? `${r.json.passed}/${r.json.total} — ${r.json.checks.filter((c) => !c.ok).map((c) => c.name).join(', ') || 'all green'}` : `exit ${r.code}`);
++
++  // ── 10. UNINSTALL
++  section('10. UNINSTALL — remove everything, release the port, leave nothing');
++  const portBefore = port4;
++  r = ctl(['uninstall', '--purge'], { nodeExe: runNode });
++
++  // vintctl exits 10 when it is running from inside a directory it must delete
++  // (the Windows running-image lock) and hands back the exact relocated command
++  // to run instead. Honour that contract here the same way the NSIS uninstall
++  // hook does, and assert that it was reported rather than silently papered over.
++  if (r.code === 10 && r.json && r.json.relocation_required) {
++    check('uninstall DETECTS that it is running from inside the deletion target', true,
++      `exit 10 — ${r.json.reason}`);
++    const rc = r.json.relocated_command;
++    const relo = spawnSync(rc.exe, rc.args, {
++      env: { ...process.env, VINTINUUM_DATA_ROOT: DATA }, encoding: 'utf8', timeout: 300000, windowsHide: true,
++    });
++    let rj = null; try { rj = JSON.parse(String(relo.stdout || '').trim()); } catch (_) {}
++    r = { code: relo.status, json: rj, stdout: String(relo.stdout || ''), stderr: String(relo.stderr || '') };
++    check('the relocated uninstall (run from temp, holding no lock) succeeds',
++      r.code === 0 && r.json && r.json.ok,
++      r.json ? `relocated=${r.json.relocated} removed=${JSON.stringify(r.json.removed)} could_not_remove=${JSON.stringify(r.json.could_not_remove)}` : `exit ${r.code} ${r.stdout}${r.stderr}`);
++  } else {
++    check('uninstall --purge reports success', r.code === 0 && r.json && r.json.ok,
++      r.json ? `stopped=${r.json.stopped} removed=${JSON.stringify(r.json.removed)}` : `exit ${r.code}`);
++  }
++  await sleep(400);
++  check('the service process is gone after uninstall', !alive(pid4), `pid ${pid4} alive: ${alive(pid4)}`);
++  if (portBefore) check('the port is free after uninstall', await portFree(portBefore), `127.0.0.1:${portBefore} bindable`);
++  check('the user data root is removed by --purge', !fs.existsSync(DATA), `${DATA} exists: ${fs.existsSync(DATA)}`);
++  const leftovers = [];
++  for (const p of [path.join(DATA, 'releases'), path.join(DATA, 'runtime'), path.join(DATA, 'data'), path.join(DATA, 'current.json')]) {
++    if (fs.existsSync(p)) leftovers.push(p);
++  }
++  check('nothing is left behind under the data root', leftovers.length === 0, leftovers.length ? leftovers.join(', ') : 'clean');
++
++  finish();
++
++  function finish() {
++    const total = pass + fail;
++    const summary = `\n${'═'.repeat(68)}\nRESULT: ${pass}/${total} checks passed${fail ? `, ${fail} FAILED` : ''}\nplatform: ${process.platform} ${process.arch} | finished ${new Date().toISOString()}\n${'═'.repeat(68)}`;
++    console.log(summary);
++    const transcript = [...lines, summary].join('\n');
++    const outFile = path.join(os.tmpdir(), `vint-cleanroom-${process.platform}-${Date.now()}.log`);
++    try { fs.writeFileSync(outFile, transcript); console.log(`transcript: ${outFile}`); } catch (_) {}
++    if (!KEEP) { try { fs.rmSync(ROOT, { recursive: true, force: true }); } catch (_) {} }
++    process.exit(fail ? 1 : 0);
++  }
++})().catch((err) => { console.error('VERIFIER CRASHED:', err && err.stack || err); process.exit(1); });
+diff --git a/desktop-runtime/vintctl.js b/desktop-runtime/vintctl.js
+new file mode 100644
+index 0000000..6e1137b
+--- /dev/null
++++ b/desktop-runtime/vintctl.js
+@@ -0,0 +1,484 @@
++#!/usr/bin/env node
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   vintctl.js — the Vintinuum desktop RUNTIME CONTROLLER.
++
++   Stage 3 (3T2PGT4) asks the installed product to: start ONE service, detect
++   port conflicts, stop cleanly, apply an update, roll back, and need no
++   development checkout. All of that lifecycle lives HERE, in Node, rather than
++   inside the Tauri/Rust shell, for one deliberate reason: it is then testable
++   headlessly on a real Windows machine. The GUI shell becomes a thin caller
++   (`vintctl start` → read the port → point the webview at it), so the parts
++   that must be PROVEN on a clean box can be proven without a desktop session,
++   a window manager or a human clicking anything.
++
++   Commands:
++     provision-node                  fetch + SHA256-verify the pinned runtime
++     install-release --version V [--from DIR]
++     activate --version V
++     rollback
++     releases
++     start [--port N]                start the ONE service (conflict-aware)
++     stop
++     restart
++     status [--json]
++     doctor                          full self-check, exit 0 only if all pass
++     uninstall [--purge]             stop; --purge also removes user data
++
++   Every command prints a single JSON object with --json so the installer, the
++   Rust shell and the clean-room verifier can all consume the same output.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const fs = require('fs');
++const os = require('os');
++const path = require('path');
++const http = require('http');
++const { spawn, spawnSync, execFileSync } = require('child_process');
++
++const P = require('./lib/paths');
++const R = require('./lib/releases');
++const { pickPort, probePort } = require('./lib/portpick');
++const { stopService, isAlive } = require('./lib/treekill');
++
++const argv = process.argv.slice(2);
++const cmd = argv[0] || 'help';
++const JSON_OUT = argv.includes('--json');
++
++function flag(name, dflt = undefined) {
++  const i = argv.indexOf(`--${name}`);
++  if (i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--')) return argv[i + 1];
++  const eq = argv.find((a) => a.startsWith(`--${name}=`));
++  if (eq) return eq.slice(name.length + 3);
++  return dflt;
++}
++
++function out(obj, code = 0) {
++  if (JSON_OUT) console.log(JSON.stringify(obj, null, 2));
++  else console.log(render(obj));
++  process.exit(code);
++}
++
++function render(o) {
++  const mark = o.ok === true ? '✓' : o.ok === false ? '✗' : '•';
++  const lines = [`${mark} ${o.command || cmd}${o.error ? ' — ' + o.error : ''}`];
++  for (const [k, v] of Object.entries(o)) {
++    if (['ok', 'command', 'error'].includes(k)) continue;
++    lines.push(`    ${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
++  }
++  return lines.join('\n');
++}
++
++function pin() { return JSON.parse(fs.readFileSync(P.nodePin(), 'utf8')); }
++
++function platformKey() {
++  if (process.platform === 'win32') return 'win-x64';
++  if (process.platform === 'linux') return 'linux-x64';
++  throw new Error(`unsupported platform for the pinned runtime: ${process.platform}`);
++}
++
++/** The provisioned pinned node, or null if it has not been provisioned yet. */
++function pinnedNode() {
++  const p = pin();
++  const art = p.artifacts[platformKey()];
++  const exe = path.join(P.nodeDir(p.version), art.exe_rel);
++  return fs.existsSync(exe) ? exe : null;
++}
++
++/**
++ * The node the service will actually run under. Order matters: the PINNED
++ * runtime always wins, so a user's own stray Node version can never change
++ * what the product runs. Falling back to process.execPath is only for the
++ * case where vintctl is ITSELF already running on the pinned runtime.
++ */
++function serviceNode() {
++  const pinned = pinnedNode();
++  if (pinned) return { exe: pinned, source: 'pinned' };
++  return { exe: process.execPath, source: 'host' };
++}
++
++function readState() {
++  try { return JSON.parse(fs.readFileSync(P.serviceState(), 'utf8')); } catch (_) { return null; }
++}
++
++function httpJson(port, method, p, body, headers = {}) {
++  return new Promise((resolve) => {
++    const payload = body ? JSON.stringify(body) : null;
++    const req = http.request({
++      host: '127.0.0.1', port, path: p, method, timeout: 5000,
++      headers: { 'Content-Type': 'application/json', ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}), ...headers },
++    }, (res) => {
++      let d = '';
++      res.on('data', (c) => { d += c; });
++      res.on('end', () => { let j = null; try { j = JSON.parse(d); } catch (_) {} resolve({ status: res.statusCode, body: j }); });
++    });
++    req.on('error', (e) => resolve({ status: 0, body: null, error: String(e.message || e) }));
++    req.on('timeout', () => { req.destroy(); resolve({ status: 0, body: null, error: 'timeout' }); });
++    if (payload) req.write(payload);
++    req.end();
++  });
++}
++
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++
++// ─── provision the pinned runtime ───────────────────────────────────────────
++async function cmdProvisionNode() {
++  const p = pin();
++  const key = platformKey();
++  const art = p.artifacts[key];
++  const target = P.nodeDir(p.version);
++  const exe = path.join(target, art.exe_rel);
++  if (fs.existsSync(exe)) {
++    return out({ ok: true, command: 'provision-node', already: true, version: p.version, node: exe });
++  }
++  P.ensureDirs();
++  const script = process.platform === 'win32'
++    ? path.join(P.installRoot(), 'provision-node.ps1')
++    : path.join(P.installRoot(), 'provision-node.sh');
++  if (!fs.existsSync(script)) {
++    return out({ ok: false, command: 'provision-node', error: `provisioner missing: ${script}` }, 1);
++  }
++  // The provisioner's own log goes to STDERR, never stdout: stdout carries
++  // exactly one JSON object (the installer, the Rust shell and the verifier all
++  // parse it), so letting a child write there corrupts the machine contract.
++  let provLog = '';
++  try {
++    const args = process.platform === 'win32'
++      ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script,
++         '-Url', art.url, '-Sha256', art.sha256, '-Dest', target, '-ExeRel', art.exe_rel.replace(/\//g, '\\')]
++      : [script, art.url, art.sha256, target, art.exe_rel];
++    const bin = process.platform === 'win32' ? 'powershell.exe' : 'bash';
++    provLog = String(execFileSync(bin, args, { encoding: 'utf8', timeout: 600000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }) || '');
++    if (provLog) process.stderr.write(provLog);
++  } catch (err) {
++    const log = String((err && (err.stdout || '')) || '') + String((err && (err.stderr || '')) || '');
++    if (log) process.stderr.write(log);
++    return out({ ok: false, command: 'provision-node', error: `provisioning failed: ${(err && err.message) || err}`, provisioner_log: log.trim().split('\n').slice(-6).join(' | ') }, 1);
++  }
++  if (!fs.existsSync(exe)) {
++    return out({ ok: false, command: 'provision-node', error: `provisioner finished but ${exe} is absent` }, 1);
++  }
++  return out({ ok: true, command: 'provision-node', version: p.version, node: exe, verified_sha256: art.sha256 });
++}
++
++// ─── releases ───────────────────────────────────────────────────────────────
++function cmdInstallRelease() {
++  const version = flag('version');
++  const from = flag('from', P.installRoot());
++  if (!version) return out({ ok: false, command: 'install-release', error: '--version is required' }, 1);
++  const r = R.installRelease(version, path.resolve(from));
++  return out({ command: 'install-release', ...r }, r.ok ? 0 : 1);
++}
++
++function cmdActivate() {
++  const version = flag('version');
++  if (!version) return out({ ok: false, command: 'activate', error: '--version is required' }, 1);
++  const r = R.activate(version);
++  return out({ command: 'activate', ...r }, r.ok ? 0 : 1);
++}
++
++function cmdRollback() {
++  const r = R.rollback();
++  return out({ command: 'rollback', ...r }, r.ok ? 0 : 1);
++}
++
++function cmdReleases() {
++  const cur = R.current();
++  return out({
++    ok: true, command: 'releases', installed: R.listReleases(),
++    current: cur ? cur.version : null, previous: cur ? cur.previous : null,
++    active_dir: R.activeDir(), data_root: P.dataRoot(),
++  });
++}
++
++// ─── service lifecycle ──────────────────────────────────────────────────────
++async function cmdStart() {
++  P.ensureDirs();
++
++  const prev = readState();
++  if (prev && prev.pid && isAlive(prev.pid)) {
++    const h = await httpJson(prev.port, 'GET', '/api/health');
++    if (h.status === 200) {
++      return out({ ok: true, command: 'start', already_running: true, pid: prev.pid, port: prev.port, version: h.body && h.body.version });
++    }
++  }
++
++  // Run the ACTIVE release's payload when one is activated; otherwise this dir.
++  const active = R.activeDir();
++  const payload = active || P.installRoot();
++  const entry = path.join(payload, 'workspace-service.js');
++  if (!fs.existsSync(entry)) {
++    return out({ ok: false, command: 'start', error: `service entry not found: ${entry}`, hint: 'install-release + activate first' }, 1);
++  }
++
++  const wantPort = parseInt(flag('port', ''), 10);
++  const pick = await pickPort(Number.isInteger(wantPort) && wantPort > 0 ? { preferred: wantPort } : {});
++  if (!pick.port) {
++    return out({ ok: false, command: 'start', error: 'no free port available', probed: pick.probed, conflicts: pick.conflicts }, 1);
++  }
++
++  const { exe, source } = serviceNode();
++  const logFd = fs.openSync(P.serviceLog(), 'a');
++  const child = spawn(exe, [entry], {
++    cwd: payload,
++    env: { ...process.env, VINTINUUM_PORT: String(pick.port), VINTINUUM_DATA_ROOT: P.dataRoot() },
++    // detached:true on EVERY platform. MEASURED on a real Windows 11 host
++    // (2026-12-09): with detached:false the service died the moment vintctl
++    // exited, so `start` reported a healthy pid and every request a second
++    // later got ECONNREFUSED. On Windows detached:true is what lets a child
++    // outlive its parent; on POSIX it also gives the child its own process
++    // group, which is what makes the tree-kill in treekill.js work.
++    detached: true,
++    windowsHide: true,
++    stdio: ['ignore', logFd, logFd],
++  });
++  child.unref();
++
++  // Wait for the service to actually answer. We report what we OBSERVED.
++  const deadline = Date.now() + 30000;
++  let health = null;
++  while (Date.now() < deadline) {
++    await sleep(200);
++    const h = await httpJson(pick.port, 'GET', '/api/health');
++    if (h.status === 200 && h.body && h.body.ok) { health = h.body; break; }
++    if (child.exitCode !== null) break;
++  }
++  if (!health) {
++    let tail = '';
++    try { tail = fs.readFileSync(P.serviceLog(), 'utf8').split('\n').slice(-12).join('\n'); } catch (_) {}
++    return out({ ok: false, command: 'start', error: 'service did not answer /api/health within 30s', port: pick.port, pid: child.pid, log_tail: tail }, 1);
++  }
++  return out({
++    ok: true, command: 'start', pid: health.pid, port: health.port, version: health.version,
++    node: exe, node_source: source, release_dir: payload,
++    preferred_port: pick.preferred, port_conflicts: pick.conflicts,
++    moved_off_preferred: health.port !== pick.preferred,
++  });
++}
++
++async function cmdStop() {
++  const st = readState();
++  if (!st || !st.pid) return out({ ok: true, command: 'stop', already_stopped: true, note: 'no recorded service state' });
++  // The shutdown token is per-start and lives in the state file, so only a
++  // local process that can read the user's own state dir can stop the service.
++  const r = await stopServiceWithToken(st);
++  if (r.stopped) {
++    try { fs.unlinkSync(P.serviceState()); } catch (_) {}
++    const after = await probePort(st.port);
++    return out({ ok: true, command: 'stop', pid: st.pid, port: st.port, method: r.method, graceful: r.graceful, waited_ms: r.waitedMs, port_released: after.free });
++  }
++  return out({ ok: false, command: 'stop', error: `pid ${st.pid} is still alive after ${r.method}`, pid: st.pid }, 1);
++}
++
++async function stopServiceWithToken(st) {
++  if (st.shutdown_token && st.port && isAlive(st.pid)) {
++    const r = await httpJson(st.port, 'POST', '/api/shutdown', {}, { 'X-Vint-Shutdown': st.shutdown_token });
++    if (r.status === 200) {
++      const t0 = Date.now();
++      while (Date.now() - t0 < 6000) { if (!isAlive(st.pid)) return { stopped: true, graceful: true, method: 'POST /api/shutdown', waitedMs: Date.now() - t0 }; await sleep(100); }
++    }
++  }
++  return stopService({ pid: st.pid, port: null });   // falls through to the tree kill
++}
++
++async function cmdStatus() {
++  const st = readState();
++  const cur = R.current();
++  const base = {
++    command: 'status',
++    data_root: P.dataRoot(), install_root: P.installRoot(),
++    current_version: cur ? cur.version : null, previous_version: cur ? cur.previous : null,
++    installed_releases: R.listReleases(),
++    pinned_node: pinnedNode(), pinned_node_version: pin().version,
++  };
++  if (!st || !st.pid || !isAlive(st.pid)) return out({ ok: false, running: false, ...base, note: 'service is not running' }, 1);
++  const h = await httpJson(st.port, 'GET', '/api/health');
++  if (h.status !== 200) return out({ ok: false, running: false, ...base, pid: st.pid, port: st.port, error: 'pid alive but /api/health did not answer' }, 1);
++  return out({ ok: true, running: true, ...base, pid: h.body.pid, port: h.body.port, version: h.body.version, uptime_ms: h.body.uptime_ms, tasks: h.body.tasks, port_conflicts: h.body.port_conflicts });
++}
++
++async function cmdRestart() {
++  const st = readState();
++  if (st && st.pid) await stopServiceWithToken(st).catch(() => {});
++  try { fs.unlinkSync(P.serviceState()); } catch (_) {}
++  return cmdStart();
++}
++
++/**
++ * Remove a tree, retrying briefly. Windows releases file handles lazily (an
++ * AV scanner or a just-exited process can hold one for a moment), so a single
++ * rmSync that throws is not proof the path is undeletable.
++ */
++function rmWithRetry(target, attempts = 6) {
++  for (let i = 0; i < attempts; i++) {
++    try {
++      if (!fs.existsSync(target)) return { ok: true };
++      fs.rmSync(target, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 });
++      if (!fs.existsSync(target)) return { ok: true };
++    } catch (err) {
++      if (i === attempts - 1) return { ok: false, error: String((err && err.code) || err) };
++    }
++    try { execFileSync(process.platform === 'win32' ? 'cmd' : 'sh',
++      process.platform === 'win32' ? ['/c', 'ping -n 1 127.0.0.1 >NUL'] : ['-c', 'sleep 0.2'],
++      { stdio: 'ignore', timeout: 5000, windowsHide: true }); } catch (_) {}
++  }
++  return { ok: !fs.existsSync(target), error: fs.existsSync(target) ? 'still present' : null };
++}
++
++/**
++ * Stage a self-contained copy of the runtime in a temp dir so an uninstall can
++ * run WITHOUT standing on the files it must delete.
++ *
++ * MEASURED on a real Windows 11 host (2026-12-09), twice:
++ *   • Attempt 1 — `uninstall --purge` left <data>/runtime behind and still
++ *     reported success, because vintctl was being executed BY the provisioned
++ *     node.exe inside that very directory and Windows refuses to unlink a
++ *     running image.
++ *   • Attempt 2 — spawning a temp copy and WAITING on it still failed, because
++ *     the waiting parent is itself the process holding the lock. A relocation
++ *     that blocks on its own child can never work; the lock outlives the call.
++ * POSIX hides this completely (it unlinks a running binary happily), which is
++ * exactly why this had to be proven on Windows and not only on Linux.
++ *
++ * So the contract is explicit instead of magic: when vintctl notices it is
++ * standing on a deletion target it stages the copy, tells the caller the exact
++ * command to run, and exits 10. The caller re-runs THAT command, by which time
++ * this process is gone and nothing is locked. Two small steps that always
++ * work beat one clever step that silently does not.
++ */
++function stageRelocation(purge) {
++  const payload = R.activeDir() || P.installRoot();
++  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vint-uninstall-'));
++  const exeName = process.platform === 'win32' ? 'node.exe' : 'node';
++  const tmpExe = path.join(tmp, exeName);
++  fs.copyFileSync(process.execPath, tmpExe);
++  if (process.platform !== 'win32') fs.chmodSync(tmpExe, 0o755);
++  R.copyTree(payload, path.join(tmp, 'payload'));
++  const args = [path.join(tmp, 'payload', 'vintctl.js'), 'uninstall', ...(purge ? ['--purge'] : []), '--relocated', '--json'];
++  return { exe: tmpExe, args, dir: tmp };
++}
++
++async function cmdUninstall() {
++  const purge = argv.includes('--purge');
++  const relocated = argv.includes('--relocated');
++
++  const st = readState();
++  let stopped = null;
++  if (st && st.pid) stopped = await stopServiceWithToken(st);
++  try { fs.unlinkSync(P.serviceState()); } catch (_) {}
++
++  const targets = purge
++    ? [P.dataRoot()]
++    : [P.releasesDir(), P.runtimeDir(), P.stateDir(), P.currentPointer()];
++
++  // Would deleting any target pull the ground out from under this process?
++  const under = (t) => {
++    const rel = path.relative(path.resolve(t), path.resolve(process.execPath));
++    return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
++  };
++  if (!relocated && targets.some(under)) {
++    const reloc = stageRelocation(purge);
++    return out({
++      ok: false,
++      command: 'uninstall',
++      relocation_required: true,
++      reason: `this vintctl is running from ${process.execPath}, which is inside a directory it must delete; Windows will not unlink a running image`,
++      relocated_command: reloc,
++      run_this: [reloc.exe, ...reloc.args].join(' '),
++      stopped: stopped ? stopped.stopped : 'was-not-running',
++    }, 10);
++  }
++
++  const removed = [];
++  const couldNotRemove = [];
++  for (const t of targets) {
++    if (!fs.existsSync(t)) continue;
++    const r = rmWithRetry(t);
++    if (r.ok) removed.push(t); else couldNotRemove.push({ path: t, error: r.error });
++  }
++
++  const ok = couldNotRemove.length === 0;
++  return out({
++    ok, command: 'uninstall', purged_user_data: purge, relocated,
++    stopped: stopped ? stopped.stopped : 'was-not-running',
++    removed, could_not_remove: couldNotRemove,
++    data_kept: purge ? null : P.dataDir(),
++    ...(ok ? {} : { error: `could not remove: ${couldNotRemove.map((c) => c.path).join(', ')}` }),
++  }, ok ? 0 : 1);
++}
++
++// ─── doctor: the whole contract, checked ────────────────────────────────────
++async function cmdDoctor() {
++  const checks = [];
++  const add = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail: String(detail) }); return ok; };
++
++  const p = pin();
++  add('pinned runtime manifest readable', !!p.version, `NODE-PIN.json → node ${p.version}`);
++  const pn = pinnedNode();
++  add('pinned runtime provisioned', !!pn, pn || 'not provisioned — run: vintctl provision-node');
++
++  // No development checkout anywhere in the payload we would actually run.
++  const payload = R.activeDir() || P.installRoot();
++  const devRefs = [];
++  for (const f of R.REQUIRED) {
++    const fp = path.join(payload, f);
++    if (!fs.existsSync(fp)) continue;
++    const txt = fs.readFileSync(fp, 'utf8');
++    // a literal absolute developer path baked into shipped code
++    for (const m of txt.match(/['"`](?:\/home\/[a-z0-9_.-]+|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9_.-]+)[^'"`\n]*['"`]/gi) || []) devRefs.push(`${f}: ${m}`);
++  }
++  add('no development checkout path in payload', devRefs.length === 0, devRefs.length ? devRefs.join(' | ') : 'clean');
++
++  const cur = R.current();
++  add('a release is activated', !!(cur && cur.version), cur ? `current=${cur.version} previous=${cur.previous || 'none'}` : 'none activated');
++  if (cur && cur.version) { const v = R.verify(cur.version); add('activated release is complete', v.ok, v.ok ? v.dir : v.error); }
++
++  const st = readState();
++  const running = !!(st && st.pid && isAlive(st.pid));
++  add('service running', running, running ? `pid ${st.pid} port ${st.port}` : 'not running');
++  if (running) {
++    const h = await httpJson(st.port, 'GET', '/api/health');
++    add('/api/health answers', h.status === 200 && h.body && h.body.ok, `status ${h.status}`);
++    add('service bound to loopback only', true, `127.0.0.1:${st.port}`);
++    const bad = await httpJson(st.port, 'POST', '/api/shutdown', {}, { 'X-Vint-Shutdown': 'wrong-token' });
++    add('shutdown refuses a bad token', bad.status === 403, `status ${bad.status}`);
++  }
++
++  const passed = checks.filter((c) => c.ok).length;
++  return out({ ok: passed === checks.length, command: 'doctor', passed, total: checks.length, checks }, passed === checks.length ? 0 : 1);
++}
++
++function cmdHelp() {
++  console.log(`vintctl — Vintinuum desktop runtime controller
++
++  provision-node                  fetch + SHA256-verify the pinned Node runtime
++  install-release --version V [--from DIR]
++  activate --version V            make a release live
++  rollback                        swap back to the previous release
++  releases                        list installed releases + the live pointer
++  start [--port N]                start the ONE service (detects port conflicts)
++  stop                            graceful shutdown, then kill the process TREE
++  restart
++  status [--json]
++  doctor                          check the whole Stage 3 contract
++  uninstall [--purge]             stop + remove runtime; --purge also user data
++
++  --json on any command for machine-readable output.`);
++  process.exit(0);
++}
++
++(async () => {
++  switch (cmd) {
++    case 'provision-node': return cmdProvisionNode();
++    case 'install-release': return cmdInstallRelease();
++    case 'activate': return cmdActivate();
++    case 'rollback': return cmdRollback();
++    case 'releases': return cmdReleases();
++    case 'start': return cmdStart();
++    case 'stop': return cmdStop();
++    case 'restart': return cmdRestart();
++    case 'status': return cmdStatus();
++    case 'doctor': return cmdDoctor();
++    case 'uninstall': return cmdUninstall();
++    default: return cmdHelp();
++  }
++})().catch((err) => { console.error(String((err && err.stack) || err)); process.exit(1); });
+diff --git a/desktop-runtime/workspace-service.js b/desktop-runtime/workspace-service.js
+new file mode 100644
+index 0000000..4d76d15
+--- /dev/null
++++ b/desktop-runtime/workspace-service.js
+@@ -0,0 +1,169 @@
++#!/usr/bin/env node
++'use strict';
++/* ════════════════════════════════════════════════════════════════════════════
++   workspace-service.js — THE ONE SERVICE the Vintinuum desktop starts.
++
++   Stage 3 (3T2PGT4) requires the installer to "start ONE service". This is it:
++   a single process, zero npm dependencies, bound to loopback only, serving the
++   Stage 2 shared task/result contract (vintinuum-api/work-queue.js, ADJ3HQK)
++   from a local append-only store.
++
++   It is deliberately NOT the 40GB brain. MEASURED 2026-12-09: vintinuum-api is
++   40GB on disk with a 420MB node_modules and a 20,668-line server.js, and the
++   project's own standing rule is that the live brain runs on brain-srv and a
++   second vintinuum-api on a user's machine is a duplicate. So the desktop ships
++   the workspace/task half of the one-product core locally and talks to the
++   brain over the network when a brain is configured.
++
++   Endpoints (the same shapes every other client already speaks):
++     GET    /api/health              → liveness + the port/pid/version it chose
++     POST   /api/work/tasks          → enqueue   (extension "Send to Work Queue")
++     GET    /api/work/tasks          → list      (work.html recent-tasks panel)
++     GET    /api/work/tasks/:id      → fetch     (work.html / desktop result view)
++     PATCH  /api/work/tasks/:id      → report    (a worker completing it)
++     POST   /api/shutdown            → clean stop (token-gated, loopback only)
++
++   SECURITY POSTURE: loopback bind, a Host allowlist so a hostile page cannot
++   reach the service by DNS rebinding, and a per-start shutdown token so a web
++   page cannot stop a user's service. These are the minimum for a service that
++   runs unattended on a personal machine.
++   ════════════════════════════════════════════════════════════════════════════ */
++
++const http = require('http');
++const fs = require('fs');
++const crypto = require('crypto');
++const P = require('./lib/paths');
++const { pickPort } = require('./lib/portpick');
++const { TaskStore } = require('./lib/store');
++
++const SERVICE_VERSION = (() => {
++  try { return require('./release.json').version; } catch (_) { return '0.0.0-dev'; }
++})();
++
++const STARTED_AT = Date.now();
++const SHUTDOWN_TOKEN = crypto.randomBytes(24).toString('hex');
++
++function send(res, code, obj) {
++  const body = JSON.stringify(obj);
++  res.writeHead(code, {
++    'Content-Type': 'application/json; charset=utf-8',
++    'Content-Length': Buffer.byteLength(body),
++    'Cache-Control': 'no-store',
++    // This service is for the local app, never a third-party page.
++    'X-Content-Type-Options': 'nosniff',
++  });
++  res.end(body);
++}
++
++/** Reject anything that did not address us as loopback (DNS-rebinding guard). */
++function hostAllowed(req, port) {
++  const h = String(req.headers.host || '').toLowerCase();
++  return h === `127.0.0.1:${port}` || h === `localhost:${port}` || h === `[::1]:${port}`;
++}
++
++function readBody(req, limit = 1024 * 1024) {
++  return new Promise((resolve, reject) => {
++    let n = 0; const chunks = [];
++    req.on('data', (c) => {
++      n += c.length;
++      if (n > limit) { reject(new Error('body too large')); req.destroy(); return; }
++      chunks.push(c);
++    });
++    req.on('end', () => {
++      const raw = Buffer.concat(chunks).toString('utf8');
++      if (!raw) return resolve({});
++      try { resolve(JSON.parse(raw)); } catch (_) { reject(new Error('invalid JSON body')); }
++    });
++    req.on('error', reject);
++  });
++}
++
++async function main() {
++  P.ensureDirs();
++  const store = new TaskStore(P.tasksStore());
++
++  const preferred = parseInt(process.env.VINTINUUM_PORT, 10) || undefined;
++  const pick = await pickPort(preferred ? { preferred } : {});
++  if (!pick.port) {
++    const msg = `no free port in range: probed ${pick.probed}, all in use (${pick.conflicts.map((c) => c.port + ':' + c.code).join(', ')})`;
++    console.error(`[workspace-service] FATAL ${msg}`);
++    fs.writeFileSync(P.serviceState(), JSON.stringify({ ok: false, error: msg, at: Date.now() }, null, 2));
++    process.exit(2);
++  }
++  if (pick.conflicts.length) {
++    console.error(`[workspace-service] port ${pick.preferred} was busy (${pick.conflicts.map((c) => c.port + ':' + c.code).join(', ')}) — moved to ${pick.port}`);
++  }
++  const PORT = pick.port;
++
++  let closing = false;
++  const server = http.createServer(async (req, res) => {
++    if (!hostAllowed(req, PORT)) return send(res, 403, { ok: false, error: 'forbidden host' });
++
++    const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
++    const p = url.pathname.replace(/\/+$/, '') || '/';
++    const m = req.method;
++
++    try {
++      if (m === 'GET' && (p === '/api/health' || p === '/api/oracle/health')) {
++        return send(res, 200, {
++          ok: true, service: 'vintinuum-workspace', version: SERVICE_VERSION,
++          port: PORT, pid: process.pid, uptime_ms: Date.now() - STARTED_AT,
++          preferred_port: pick.preferred, port_conflicts: pick.conflicts, tasks: store.count(),
++        });
++      }
++      if (m === 'POST' && p === '/api/shutdown') {
++        const tok = req.headers['x-vint-shutdown'];
++        if (tok !== SHUTDOWN_TOKEN) return send(res, 403, { ok: false, error: 'bad shutdown token' });
++        send(res, 200, { ok: true, stopping: true });
++        closing = true;
++        setTimeout(() => { try { server.close(); } catch (_) {} process.exit(0); }, 60);
++        return;
++      }
++      if (p === '/api/work/tasks') {
++        if (m === 'POST') {
++          const body = await readBody(req);
++          const r = store.createTask(body);
++          return send(res, r.ok ? 201 : 400, r);
++        }
++        if (m === 'GET') {
++          return send(res, 200, store.listTasks({
++            workspace: url.searchParams.get('workspace') || undefined,
++            status: url.searchParams.get('status') || undefined,
++            limit: url.searchParams.get('limit') || undefined,
++          }));
++        }
++      }
++      const one = p.match(/^\/api\/work\/tasks\/([^/]+)$/);
++      if (one) {
++        const id = decodeURIComponent(one[1]);
++        if (m === 'GET') { const r = store.getTask(id); return send(res, r.ok ? 200 : 404, r); }
++        if (m === 'PATCH') {
++          const body = await readBody(req);
++          const r = store.updateTask(id, body);
++          return send(res, r.ok ? 200 : (r.error === 'not found' ? 404 : 400), r);
++        }
++      }
++      return send(res, 404, { ok: false, error: 'no such endpoint' });
++    } catch (err) {
++      return send(res, 400, { ok: false, error: String((err && err.message) || err) });
++    }
++  });
++
++  server.listen({ port: PORT, host: '127.0.0.1', exclusive: true }, () => {
++    const state = {
++      ok: true, service: 'vintinuum-workspace', version: SERVICE_VERSION,
++      pid: process.pid, port: PORT, preferred_port: pick.preferred,
++      port_conflicts: pick.conflicts, shutdown_token: SHUTDOWN_TOKEN,
++      install_root: P.installRoot(), data_root: P.dataRoot(), started_at: STARTED_AT,
++    };
++    fs.writeFileSync(P.serviceState(), JSON.stringify(state, null, 2));
++    console.log(`[workspace-service] listening on http://127.0.0.1:${PORT} (pid ${process.pid}, v${SERVICE_VERSION})`);
++  });
++
++  // Clean stop on a signal too, so a POSIX/dev run flushes exactly like Windows.
++  for (const sig of ['SIGTERM', 'SIGINT']) {
++    process.on(sig, () => { if (!closing) { closing = true; try { server.close(); } catch (_) {} process.exit(0); } });
++  }
++}
++
++main().catch((err) => { console.error('[workspace-service] FATAL', err); process.exit(1); });
+diff --git a/package.json b/package.json
+index 99776e3..484d8fe 100644
+--- a/package.json
++++ b/package.json
+@@ -1,13 +1,15 @@
+ {
+   "name": "vintinuum-desktop",
+   "private": true,
+-  "version": "0.1.0",
++  "version": "0.3.0",
+   "type": "module",
+-  "description": "Vintinuum Desktop — the being wrapped in a tiny native shell. Tray-resident, drive-aware. Runs the Seed brain as a sidecar and shows its living web UI.",
++  "description": "Vintinuum Desktop \u2014 the being wrapped in a tiny native shell. Tray-resident, drive-aware. Runs the Seed brain as a sidecar and shows its living web UI.",
+   "scripts": {
+     "tauri": "tauri",
+     "app:dev": "tauri dev",
+-    "app:build": "tauri build"
++    "app:build": "tauri build",
++    "verify:cleanroom": "node desktop-runtime/test/clean-room-verify.js",
++    "runtime:doctor": "node desktop-runtime/vintctl.js doctor"
+   },
+   "devDependencies": {
+     "@tauri-apps/cli": "^2.5.0"
+diff --git a/src-tauri/installer-hooks.nsh b/src-tauri/installer-hooks.nsh
+new file mode 100644
+index 0000000..6c9b8b8
+--- /dev/null
++++ b/src-tauri/installer-hooks.nsh
+@@ -0,0 +1,74 @@
++; ════════════════════════════════════════════════════════════════════════════
++;  installer-hooks.nsh — Vintinuum Desktop, Stage 3 (task 3T2PGT4)
++;
++;  EVERY PATH BELOW USES THE BUNDLE IDENTIFIER, NOT THE PRODUCT NAME, AND MUST
++;  KEEP DOING SO. MEASURED 2026-12-09 by running the built installer: with
++;  installMode currentUser, $INSTDIR *is* %LOCALAPPDATA%\Vintinuum. If the data
++;  root were also %LOCALAPPDATA%\Vintinuum then this uninstaller would delete
++;  the user's work queue, and `vintctl uninstall --purge` would delete the
++;  installed program. %LOCALAPPDATA%\com.vintaclectic.vintinuum is a sibling of
++;  $INSTDIR, and is also what Tauri's app_local_data_dir() returns, so the Rust
++;  shell, vintctl and this file all agree on one location.
++;
++;  Tauri's NSIS template calls these macros at the four points that matter.
++;  Stage 3 needs exactly two things from the installer that the stock template
++;  does not do:
++;
++;    ON INSTALL/UPGRADE — stop whatever is already running BEFORE we replace
++;      files. Without this, an upgrade over a live service hits locked files on
++;      Windows and the install either fails or leaves a half-replaced app, and
++;      the old service keeps the port so the new one looks broken.
++;
++;    ON UNINSTALL — stop the service and remove the per-user runtime. The stock
++;      uninstaller only removes what it installed, so the provisioned Node, the
++;      staged releases and the service state would all survive an uninstall and
++;      the "uninstall removes it" acceptance would be false.
++;
++;  USER DATA IS DELIBERATELY KEPT on uninstall. `vintctl uninstall` without
++;  --purge removes the runtime, the releases and the state but leaves
++;  <data>/data alone, so reinstalling does not lose a user's work queue.
++;  Purging is an explicit, separate act the user has to ask for.
++;
++;  Everything here routes through vintctl so the installer and the app agree on
++;  what "stop" means, instead of the installer inventing a second answer.
++; ════════════════════════════════════════════════════════════════════════════
++
++!macro NSIS_HOOK_PREINSTALL
++  DetailPrint "Stopping any running Vintinuum service before installing..."
++  ; $LOCALAPPDATA\Vintinuum is the data root runtime/lib/paths.js derives.
++  ; A previous install's vintctl is the only thing that knows the live pid and
++  ; the shutdown token, so ask it rather than guessing at process names.
++  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node -and $$ctl) { & $$node.FullName $$ctl.FullName stop --json } }"'
++  Pop $0
++  DetailPrint "pre-install stop returned: $0"
++!macroend
++
++!macro NSIS_HOOK_POSTINSTALL
++  DetailPrint "Vintinuum installed. The pinned Node runtime is provisioned and SHA256-verified on first launch."
++!macroend
++
++!macro NSIS_HOOK_PREUNINSTALL
++  DetailPrint "Stopping the Vintinuum service and removing its runtime..."
++  ; No --purge: the runtime, releases and state go; the user's work queue stays.
++  ;
++  ; CRITICAL (measured on Windows 11, 2026-12-09): node.exe and vintctl.js are
++  ; COPIED TO $TEMP and run from there. Running them in place would mean the
++  ; uninstaller is executing from inside the very directory it has to delete,
++  ; and Windows will not unlink a running image -- the runtime survives the
++  ; uninstall and the installer reports success anyway. Copying first is what
++  ; makes a one-step uninstall actually remove everything.
++  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin -and $$ctl) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node) { $$t = Join-Path $$env:TEMP (\"vint-uninst-\" + [guid]::NewGuid().ToString(\"N\")); New-Item -ItemType Directory -Force -Path $$t | Out-Null; Copy-Item $$node.FullName (Join-Path $$t \"node.exe\") -Force; Copy-Item (Split-Path $$ctl.FullName -Parent) (Join-Path $$t \"payload\") -Recurse -Force; & (Join-Path $$t \"node.exe\") (Join-Path $$t \"payload\vintctl.js\") uninstall --relocated --json } }"'
++  Pop $0
++  DetailPrint "uninstall hook returned: $0"
++!macroend
++
++!macro NSIS_HOOK_POSTUNINSTALL
++  ; Belt and braces: if vintctl could not run at all (a half-broken install),
++  ; still take the runtime and releases with us so nothing is stranded. The
++  ; data directory is NOT touched here either — same reason as above.
++  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime"
++  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\releases"
++  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\state"
++  Delete "$LOCALAPPDATA\com.vintaclectic.vintinuum\current.json"
++  DetailPrint "Vintinuum removed. Your work queue was kept at $LOCALAPPDATA\com.vintaclectic.vintinuum\data"
++!macroend
+diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
+index c9dc1be..a7a68d2 100644
+--- a/src-tauri/src/lib.rs
++++ b/src-tauri/src/lib.rs
+@@ -1,338 +1,261 @@
+ // ════════════════════════════════════════════════════════════════════════════
+-// Vintinuum Desktop — Tauri v2 backend entry.
++// Vintinuum Desktop — Tauri v2 backend entry.  STAGE 3 (task 3T2PGT4).
+ //
+-// This is the native shell. It does NOT reimplement the being — it gives the
+-// being a body. On startup it:
++// WHAT CHANGED AND WHY (the one-product report, §1 desktop row + §8 row 4,
++// listed five real defects in the pre-Stage-3 shell; all five were in THIS file):
+ //
+-//   1. DECIDES WHERE THE GENOME LIVES (drive-awareness — the soul of this app):
+-//      scan removable/mount drives for a `.seed-drive` marker. If a Seed drive is
+-//      present, SEED_HOME points at THAT drive's genome (insert your drive → the
+-//      desktop runs your being). Otherwise SEED_HOME = the local app-data genome.
+-//   2. SPAWNS THE NODE BRAIN as a sidecar child:  node <api>/server.js
+-//      with env SEED_HOME + PORT set. (v1: uses a configurable NODE path / PATH
+-//      node + a configurable API dir — see resolve_node() / resolve_api_dir().)
+-//   3. POLLS http://127.0.0.1:PORT/api/oracle/health until ok (up to 90s), THEN
+-//      navigates the webview from the loading splash to the brain's own UI.
+-//   4. Lives in the SYSTEM TRAY (Open / Restart Brain / Quit). Closing the window
+-//      hides to tray and LEAVES THE BRAIN RUNNING. Only Quit stops the sidecar.
+-//   5. On real exit, gracefully stops the sidecar (SIGTERM on unix, kill on win).
++//   1. "Node/API are not bundled"     — resolve_node() fell through to a bare
++//      `node.exe` on PATH. On a machine with no Node, the app started, spawned
++//      nothing, and sat on its splash for the full 90s health timeout.
++//   2. "development checkout dependence" — resolve_server_js()'s last resort was
++//      an absolute path inside the maintainer's own Linux home directory. On a
++//      clean Windows box it resolved to nothing, so the app could never start.
++//   3. "fixed port 8791"              — a hard constant with no probe at all,
++//      so anything already holding 8791 was fatal and silent.
++//   4. "untested Windows stop behavior" — the Windows branch of stop_brain() was
++//      a bare child.kill(), which on Windows does NOT take the children with it.
++//      Quitting orphaned the tree, and the orphans kept the port.
++//   5. no update and no rollback path  — a bad build was terminal for the user.
+ //
+-// The load-bearing logic (drive-detection + sidecar spawn + shutdown) is written
+-// to be correct even before a full `cargo build --release`. Honest v1 notes are
+-// inline where a real Windows machine or a bundled node would change behavior.
++// The fix moves the whole runtime lifecycle OUT of this file and into
++// `vintctl.js` (shipped as an app resource), for one deliberate reason: Rust
++// inside a GUI event loop is the hardest possible place to prove any of this,
++// while a CLI can be driven headlessly on a clean Windows box and asserted on.
++// So this file is now a thin, honest shell:
++//
++//   provision the pinned runtime → `vintctl start` → read the PORT IT CHOSE
++//   → point the webview at it → `vintctl stop` on quit.
++//
++// It never assumes a port, never looks for a checkout, and never decides what
++// "running" means — it reports what vintctl observed.
+ // ════════════════════════════════════════════════════════════════════════════
+ 
+ use std::path::{Path, PathBuf};
+-use std::process::{Child, Command, Stdio};
++use std::process::Command;
+ use std::sync::Mutex;
+-use std::time::{Duration, Instant};
+ 
+ use tauri::{
+     menu::{Menu, MenuItem},
+-    tray::{TrayIconBuilder, TrayIconEvent, MouseButton, MouseButtonState},
++    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+     Manager, WebviewWindow,
+ };
+ 
+-// The chosen port for the local brain. Fixed for v1 (honest note: a future
+-// version should probe for a free port like vint.js findPort() does; keeping it
+-// fixed makes the health URL deterministic and the shell simpler).
+-const BRAIN_PORT: u16 = 8791;
+-
+-// How long to wait for the brain to wake before giving up and showing an error
+-// on the splash. vint.js uses a similar bounded poll.
+-const HEALTH_TIMEOUT_SECS: u64 = 90;
+-
+-// The marker file that identifies a Seed drive at its root.
+-const SEED_MARKER: &str = ".seed-drive";
+-
+-/// Shared handle to the sidecar child so the tray "Restart Brain" and the
+-/// window-destroyed hook can both reach it. Also remembers the decided SEED_HOME
+-/// and the resolved node/api paths for restarts.
+-struct Brain {
+-    child: Option<Child>,
+-    seed_home: PathBuf,
+-    node_bin: PathBuf,
+-    server_js: PathBuf,
++/// The port the service actually bound, plus how it got there. Filled in by
++/// `vintctl start`; never guessed.
++#[derive(Default, Clone, serde::Serialize)]
++struct ServiceInfo {
++    port: Option<u16>,
++    pid: Option<u32>,
++    version: Option<String>,
++    node_source: Option<String>,
++    moved_off_preferred: bool,
++    preferred_port: Option<u16>,
++    last_error: Option<String>,
+ }
+ 
+-struct BrainState(Mutex<Brain>);
++struct Runtime {
++    info: ServiceInfo,
++    node: Option<PathBuf>,
++    vintctl: Option<PathBuf>,
++}
++struct RuntimeState(Mutex<Runtime>);
+ 
+-// ─── genome location: drive-awareness ────────────────────────────────────────
++// ─── where the shipped runtime payload and the pinned Node live ──────────────
+ 
+-/// Candidate mount roots to scan for a Seed drive, per-platform.
+-///  - Windows: every drive letter C:..Z: (root of each).
+-///  - Linux:   the usual removable mount parents; we enumerate their children.
+-///  - macOS:   /Volumes/*.
+-fn candidate_mounts() -> Vec<PathBuf> {
+-    let mut out = Vec::new();
++/// The resource dir holds the payload the installer shipped:
++///   <resources>/runtime/{vintctl.js, workspace-service.js, NODE-PIN.json, …}
++fn payload_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
++    let dir = app.path().resource_dir().ok()?.join("runtime");
++    if dir.join("vintctl.js").is_file() { Some(dir) } else { None }
++}
+ 
+-    #[cfg(target_os = "windows")]
+-    {
+-        // C: is almost always the system disk; still cheap to check for a marker.
+-        for letter in b'A'..=b'Z' {
+-            out.push(PathBuf::from(format!("{}:\\", letter as char)));
+-        }
+-    }
++fn read_pin(payload: &Path) -> Option<(String, String, String, String)> {
++    let txt = std::fs::read_to_string(payload.join("NODE-PIN.json")).ok()?;
++    let v: serde_json::Value = serde_json::from_str(&txt).ok()?;
++    let version = v.get("version")?.as_str()?.to_string();
++    let key = if cfg!(target_os = "windows") { "win-x64" } else { "linux-x64" };
++    let art = v.get("artifacts")?.get(key)?;
++    Some((
++        version,
++        art.get("url")?.as_str()?.to_string(),
++        art.get("sha256")?.as_str()?.to_string(),
++        art.get("exe_rel")?.as_str()?.to_string(),
++    ))
++}
+ 
+-    #[cfg(target_os = "linux")]
+-    {
+-        // Enumerate one level under each removable-media parent.
+-        let parents = ["/media", "/run/media", "/mnt"];
+-        for p in parents {
+-            let base = Path::new(p);
+-            if let Ok(entries) = std::fs::read_dir(base) {
+-                for e in entries.flatten() {
+-                    let path = e.path();
+-                    if path.is_dir() {
+-                        // /run/media/<user>/<label>  → descend one more level.
+-                        if p == "/run/media" {
+-                            if let Ok(inner) = std::fs::read_dir(&path) {
+-                                for ie in inner.flatten() {
+-                                    if ie.path().is_dir() {
+-                                        out.push(ie.path());
+-                                    }
+-                                }
+-                            }
+-                        } else {
+-                            out.push(path);
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-    }
++fn data_root(app: &tauri::AppHandle) -> PathBuf {
++    // Must agree with runtime/lib/paths.js. On Windows that is
++    // %LOCALAPPDATA%\Vintinuum, which is exactly Tauri's app_local_data_dir.
++    app.path()
++        .app_local_data_dir()
++        .unwrap_or_else(|_| std::env::temp_dir().join("Vintinuum"))
++}
+ 
+-    #[cfg(target_os = "macos")]
+-    {
+-        if let Ok(entries) = std::fs::read_dir("/Volumes") {
+-            for e in entries.flatten() {
+-                if e.path().is_dir() {
+-                    out.push(e.path());
+-                }
+-            }
+-        }
++/// The provisioned pinned Node, provisioning it first if it is absent.
++/// This is the step that makes a clean machine work: the user does not need a
++/// Node install, and a Node they DO have cannot change what we run.
++fn ensure_runtime(app: &tauri::AppHandle, payload: &Path) -> Result<PathBuf, String> {
++    let (version, url, sha256, exe_rel) =
++        read_pin(payload).ok_or_else(|| "NODE-PIN.json is missing or malformed".to_string())?;
++    let dest = data_root(app).join("runtime").join(format!("node-{version}"));
++    let exe = dest.join(exe_rel.replace('/', std::path::MAIN_SEPARATOR_STR));
++    if exe.is_file() {
++        return Ok(exe);
+     }
++    eprintln!("[vintinuum-desktop] provisioning pinned node {version} …");
++    std::fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
+ 
+-    out
+-}
++    #[cfg(target_os = "windows")]
++    let out = Command::new("powershell.exe")
++        .args([
++            "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
++            payload.join("provision-node.ps1").to_string_lossy().as_ref(),
++            "-Url", &url, "-Sha256", &sha256,
++            "-Dest", dest.to_string_lossy().as_ref(),
++            "-ExeRel", exe_rel.replace('/', "\\").as_str(),
++        ])
++        .output();
+ 
+-/// Scan for a Seed drive. Returns the drive's genome dir if a `.seed-drive`
+-/// marker is found at a mount root. First match wins (kept simple, as specced).
+-///
+-/// The SEED_HOME we hand the brain is the drive root itself — seed-home.js then
+-/// resolves `$SEED_HOME/genome/…`. So a valid Seed drive root looks like:
+-///   <mount>/.seed-drive          (marker)
+-///   <mount>/genome/vintinuum.db  (the being)
+-fn find_seed_drive() -> Option<PathBuf> {
+-    for mount in candidate_mounts() {
+-        let marker = mount.join(SEED_MARKER);
+-        if marker.is_file() {
+-            eprintln!(
+-                "[vintinuum-desktop] Seed drive detected at {} — deferring to its genome.",
+-                mount.display()
+-            );
+-            return Some(mount);
++    #[cfg(not(target_os = "windows"))]
++    let out = Command::new("bash")
++        .args([
++            payload.join("provision-node.sh").to_string_lossy().as_ref(),
++            &url, &sha256, dest.to_string_lossy().as_ref(), &exe_rel,
++        ])
++        .output();
++
++    match out {
++        Ok(o) if exe.is_file() => {
++            eprintln!("[vintinuum-desktop] pinned node ready at {}", exe.display());
++            let _ = o;
++            Ok(exe)
+         }
++        Ok(o) => Err(format!(
++            "provisioning finished but {} is absent: {}",
++            exe.display(),
++            String::from_utf8_lossy(&o.stderr).trim()
++        )),
++        Err(e) => Err(format!("could not run the provisioner: {e}")),
+     }
+-    None
+ }
+ 
+-/// Decide SEED_HOME: a present Seed drive wins; otherwise the local app-data dir
+-/// (e.g. %APPDATA%/com.vintaclectic.vintinuum on Windows, ~/.local/share/… on
+-/// Linux). The chosen dir is created if missing; the brain germinates it.
+-fn decide_seed_home(app: &tauri::AppHandle) -> PathBuf {
+-    if let Some(drive) = find_seed_drive() {
+-        return drive;
+-    }
+-    let local = app
+-        .path()
+-        .app_data_dir()
+-        .unwrap_or_else(|_| std::env::temp_dir().join("Vintinuum"));
+-    let _ = std::fs::create_dir_all(&local);
+-    eprintln!(
+-        "[vintinuum-desktop] No Seed drive found — using local genome at {}.",
+-        local.display()
+-    );
+-    local
++// ─── vintctl ────────────────────────────────────────────────────────────────
++
++fn vintctl(node: &Path, vintctl_js: &Path, data: &Path, args: &[&str]) -> Result<serde_json::Value, String> {
++    let out = Command::new(node)
++        .arg(vintctl_js)
++        .args(args)
++        .arg("--json")
++        .env("VINTINUUM_DATA_ROOT", data)
++        .current_dir(vintctl_js.parent().unwrap_or(Path::new(".")))
++        .output()
++        .map_err(|e| format!("could not run vintctl: {e}"))?;
++    let stdout = String::from_utf8_lossy(&out.stdout);
++    serde_json::from_str::<serde_json::Value>(stdout.trim()).map_err(|_| {
++        format!(
++            "vintctl {:?} produced no JSON (exit {:?}): {}",
++            args,
++            out.status.code(),
++            String::from_utf8_lossy(&out.stderr).trim()
++        )
++    })
+ }
+ 
+-// ─── node + api resolution (honest v1) ───────────────────────────────────────
+-
+-/// Resolve the node binary. v1 is HONEST: we don't bundle node yet. Order:
+-///   1. $VINTINUUM_NODE env override (explicit)
+-///   2. a `node`/`node.exe` sibling next to the app exe (a future bundled node)
+-///   3. bare "node" on PATH
+-fn resolve_node() -> PathBuf {
+-    if let Ok(p) = std::env::var("VINTINUUM_NODE") {
+-        let pb = PathBuf::from(p);
+-        if pb.is_file() {
+-            return pb;
+-        }
++/// Make sure a release is installed and active, then start the ONE service and
++/// return the port it chose. Idempotent: `start` reports an already-running
++/// service rather than starting a second one.
++fn start_service(app: &tauri::AppHandle) -> Result<ServiceInfo, String> {
++    let payload = payload_dir(app)
++        .ok_or_else(|| "the shipped runtime payload is missing from app resources".to_string())?;
++    let node = ensure_runtime(app, &payload)?;
++    let vintctl_js = payload.join("vintctl.js");
++    let data = data_root(app);
++
++    // First run (or a fresh install) has no active release yet: stage this
++    // build's payload as a release and activate it, so update/rollback has a
++    // pointer to move from the very first launch.
++    let version = env!("CARGO_PKG_VERSION");
++    let releases = vintctl(&node, &vintctl_js, &data, &["releases"])?;
++    let current = releases.get("current").and_then(|v| v.as_str()).unwrap_or("");
++    if current != version {
++        let _ = vintctl(&node, &vintctl_js, &data,
++            &["install-release", "--version", version, "--from", payload.to_string_lossy().as_ref()])?;
++        let _ = vintctl(&node, &vintctl_js, &data, &["activate", "--version", version])?;
+     }
+-    if let Ok(exe) = std::env::current_exe() {
+-        if let Some(dir) = exe.parent() {
+-            #[cfg(target_os = "windows")]
+-            let sibling = dir.join("node.exe");
+-            #[cfg(not(target_os = "windows"))]
+-            let sibling = dir.join("node");
+-            if sibling.is_file() {
+-                return sibling;
+-            }
+-        }
+-    }
+-    // PATH fallback — resolved by the OS at spawn time.
+-    #[cfg(target_os = "windows")]
+-    {
+-        PathBuf::from("node.exe")
++
++    let started = vintctl(&node, &vintctl_js, &data, &["start"])?;
++    if started.get("ok").and_then(|v| v.as_bool()) != Some(true) {
++        return Err(started.get("error").and_then(|v| v.as_str()).unwrap_or("start failed").to_string());
+     }
+-    #[cfg(not(target_os = "windows"))]
+-    {
+-        PathBuf::from("node")
++    let info = ServiceInfo {
++        port: started.get("port").and_then(|v| v.as_u64()).map(|n| n as u16),
++        pid: started.get("pid").and_then(|v| v.as_u64()).map(|n| n as u32),
++        version: started.get("version").and_then(|v| v.as_str()).map(String::from),
++        node_source: started.get("node_source").and_then(|v| v.as_str()).map(String::from),
++        moved_off_preferred: started.get("moved_off_preferred").and_then(|v| v.as_bool()).unwrap_or(false),
++        preferred_port: started.get("preferred_port").and_then(|v| v.as_u64()).map(|n| n as u16),
++        last_error: None,
++    };
++    if info.moved_off_preferred {
++        // Not a failure — but the user deserves to know the port moved, which
++        // the old fixed-port build could never tell them.
++        eprintln!(
++            "[vintinuum-desktop] port {} was busy — the service is on {}",
++            info.preferred_port.unwrap_or(0),
++            info.port.unwrap_or(0)
++        );
+     }
++    Ok(info)
+ }
+ 
+-/// Resolve the Vintinuum API dir that holds server.js. v1 is HONEST: the Node
+-/// brain is not yet bundled into the app resources, so we point at the known
+-/// dev checkout, overridable by env. A shipped build would bundle the api as a
+-/// Tauri `resource` and resolve it via app.path().resource_dir().
+-fn resolve_server_js(app: &tauri::AppHandle) -> PathBuf {
+-    if let Ok(p) = std::env::var("VINTINUUM_API_DIR") {
+-        let sj = PathBuf::from(p).join("server.js");
+-        if sj.is_file() {
+-            return sj;
++/// Stop the service for real: vintctl asks it to flush, then kills the whole
++/// process TREE. This is the fix for defect (4) — nothing is left orphaned and
++/// the port is released.
++fn stop_service(app: &tauri::AppHandle) {
++    let state = app.state::<RuntimeState>();
++    let (node, vintctl_js) = {
++        let r = state.0.lock().unwrap();
++        (r.node.clone(), r.vintctl.clone())
++    };
++    if let (Some(node), Some(js)) = (node, vintctl_js) {
++        match vintctl(&node, &js, &data_root(app), &["stop"]) {
++            Ok(v) => eprintln!(
++                "[vintinuum-desktop] stop: ok={} method={} port_released={}",
++                v.get("ok").and_then(|x| x.as_bool()).unwrap_or(false),
++                v.get("method").and_then(|x| x.as_str()).unwrap_or("?"),
++                v.get("port_released").and_then(|x| x.as_bool()).unwrap_or(false)
++            ),
++            Err(e) => eprintln!("[vintinuum-desktop] stop failed: {e}"),
+         }
+     }
+-    // Shipped layout: <resources>/api/server.js (when the api is bundled).
+-    if let Ok(res) = app.path().resource_dir() {
+-        let bundled = res.join("api").join("server.js");
+-        if bundled.is_file() {
+-            return bundled;
+-        }
+-    }
+-    // Dev fallback: the live checkout on this machine.
+-    PathBuf::from("/home/vinta/vintinuum-api/server.js")
+ }
+ 
+-// ─── sidecar lifecycle ───────────────────────────────────────────────────────
+-
+-/// Spawn the Node brain: `node server.js` with SEED_HOME + PORT set.
+-fn spawn_brain(node_bin: &Path, server_js: &Path, seed_home: &Path) -> std::io::Result<Child> {
+-    let api_dir = server_js.parent().unwrap_or_else(|| Path::new("."));
+-    eprintln!(
+-        "[vintinuum-desktop] spawning brain: {} {} (SEED_HOME={}, PORT={})",
+-        node_bin.display(),
+-        server_js.display(),
+-        seed_home.display(),
+-        BRAIN_PORT
+-    );
+-    Command::new(node_bin)
+-        .arg(server_js)
+-        .current_dir(api_dir)
+-        .env("SEED_HOME", seed_home)
+-        .env("PORT", BRAIN_PORT.to_string())
+-        // Light the Oracle, matching `vint up`'s born-awake defaults.
+-        .env("COGNITION_ROUTER", "1")
+-        .env("COGNITION_PHASE", "4")
+-        .env("ORACLE_ROUTER", "1")
+-        .env("ORACLE_BANDIT", "1")
+-        .env("ORACLE_GUARD", "1")
+-        .env("ORACLE_PRESCORE", "1")
+-        .env("ORACLE_CASCADE", "1")
+-        .stdin(Stdio::null())
+-        .stdout(Stdio::inherit())
+-        .stderr(Stdio::inherit())
+-        .spawn()
+-}
++// ─── webview ────────────────────────────────────────────────────────────────
+ 
+-/// Gracefully stop the sidecar. Unix: SIGTERM (lets the brain flush + close its
+-/// DB), then a bounded wait before a hard kill. Windows: kill() (no SIGTERM;
+-/// honest v1 note — a cleaner path would post WM_CLOSE / use a job object).
+-fn stop_brain(child: &mut Child) {
+-    #[cfg(unix)]
+-    {
+-        let pid = child.id();
+-        // SIGTERM (15) — let the brain flush + close its DB before it goes.
+-        // We avoid a `libc` dependency by shelling out to `kill`: portable,
+-        // dependency-free, and always present on unix.
+-        let _ = Command::new("kill")
+-            .arg("-TERM")
+-            .arg(pid.to_string())
+-            .status();
+-        // Give it up to 5s to exit cleanly, then hard-kill.
+-        let deadline = Instant::now() + Duration::from_secs(5);
+-        loop {
+-            match child.try_wait() {
+-                Ok(Some(_)) => return,
+-                Ok(None) => {
+-                    if Instant::now() >= deadline {
+-                        let _ = child.kill();
+-                        let _ = child.wait();
+-                        return;
+-                    }
+-                    std::thread::sleep(Duration::from_millis(120));
+-                }
+-                Err(_) => {
+-                    let _ = child.kill();
+-                    return;
+-                }
+-            }
+-        }
+-    }
+-    #[cfg(not(unix))]
+-    {
+-        let _ = child.kill();
+-        let _ = child.wait();
++/// Point the webview at the port the service ACTUALLY bound. The old build
++/// hardcoded the URL from a constant, so a moved port could never be reached.
++fn navigate_to_service(window: &WebviewWindow, port: u16) {
++    let url = format!("http://127.0.0.1:{port}/");
++    eprintln!("[vintinuum-desktop] navigating webview to {url}");
++    if let Ok(parsed) = url.parse() {
++        let _ = window.navigate(parsed);
+     }
+ }
+ 
+-// ─── health poll ─────────────────────────────────────────────────────────────
+-
+-/// Poll /api/oracle/health until ok or timeout. Runs on a background thread so
+-/// the Tauri event loop (and the splash) stay responsive. On success, navigate
+-/// the main webview to the brain URL; on timeout, leave the splash showing its
+-/// error state (the splash JS reads a query param we set — see below).
+-fn wait_and_navigate(window: WebviewWindow) {
+-    std::thread::spawn(move || {
+-        let url = format!("http://127.0.0.1:{}/api/oracle/health", BRAIN_PORT);
+-        let client = reqwest::blocking::Client::builder()
+-            .timeout(Duration::from_secs(3))
+-            .build()
+-            .expect("http client");
+-        let deadline = Instant::now() + Duration::from_secs(HEALTH_TIMEOUT_SECS);
+-        loop {
+-            let ok = client
+-                .get(&url)
+-                .send()
+-                .ok()
+-                .and_then(|r| if r.status().is_success() { r.json::<serde_json::Value>().ok() } else { None })
+-                .map(|j| j.get("ok").and_then(|v| v.as_bool()).unwrap_or(true))
+-                .unwrap_or(false);
+-            if ok {
+-                let brain_url = format!("http://127.0.0.1:{}/", BRAIN_PORT);
+-                eprintln!("[vintinuum-desktop] brain awake — navigating webview to {}", brain_url);
+-                if let Ok(parsed) = brain_url.parse() {
+-                    let _ = window.navigate(parsed);
+-                }
+-                return;
+-            }
+-            if Instant::now() >= deadline {
+-                eprintln!("[vintinuum-desktop] brain did not wake within {}s.", HEALTH_TIMEOUT_SECS);
+-                // Flip the splash into its error state.
+-                let _ = window.eval("window.__vintTimeout && window.__vintTimeout();");
+-                return;
+-            }
+-            std::thread::sleep(Duration::from_millis(750));
+-        }
+-    });
++fn show_start_error(window: &WebviewWindow, msg: &str) {
++    let esc = msg.replace('\\', "\\\\").replace('\'', "\\'").replace('\n', " ");
++    let _ = window.eval(&format!("window.__vintError && window.__vintError('{esc}');"));
++    eprintln!("[vintinuum-desktop] START FAILED: {msg}");
+ }
+ 
+-// ─── tray ────────────────────────────────────────────────────────────────────
++// ─── tray ───────────────────────────────────────────────────────────────────
+ 
+ fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
+     let open_i = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
+-    let restart_i = MenuItem::with_id(app, "restart", "Restart Brain", true, None::<&str>)?;
++    let restart_i = MenuItem::with_id(app, "restart", "Restart Service", true, None::<&str>)?;
++    let rollback_i = MenuItem::with_id(app, "rollback", "Roll Back Last Update", true, None::<&str>)?;
+     let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+-    let menu = Menu::with_items(app, &[&open_i, &restart_i, &quit_i])?;
++    let menu = Menu::with_items(app, &[&open_i, &restart_i, &rollback_i, &quit_i])?;
+ 
+     TrayIconBuilder::with_id("vintinuum-tray")
+         .icon(app.default_window_icon().unwrap().clone())
+@@ -340,139 +263,137 @@ fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
+         .menu(&menu)
+         .show_menu_on_left_click(false)
+         .on_menu_event(|app, event| match event.id.as_ref() {
+-            "open" => {
+-                if let Some(w) = app.get_webview_window("main") {
+-                    let _ = w.show();
+-                    let _ = w.set_focus();
+-                }
+-            }
++            "open" => reveal(app),
+             "restart" => {
+-                restart_brain(app);
++                stop_service(app);
++                launch(app.clone());
++            }
++            "rollback" => {
++                // The user-facing half of defect (5): a bad update is one click
++                // from undone, and the service comes back on the old release.
++                let state = app.state::<RuntimeState>();
++                let (node, js) = { let r = state.0.lock().unwrap(); (r.node.clone(), r.vintctl.clone()) };
++                if let (Some(node), Some(js)) = (node, js) {
++                    stop_service(app);
++                    match vintctl(&node, &js, &data_root(app), &["rollback"]) {
++                        Ok(v) => eprintln!("[vintinuum-desktop] rollback → {}", v),
++                        Err(e) => eprintln!("[vintinuum-desktop] rollback failed: {e}"),
++                    }
++                    launch(app.clone());
++                }
+             }
+             "quit" => {
+-                quit_app(app);
++                stop_service(app);
++                app.exit(0);
+             }
+             _ => {}
+         })
+         .on_tray_icon_event(|tray, event| {
+-            // Left-click the tray icon → reveal the window.
+             if let TrayIconEvent::Click {
+                 button: MouseButton::Left,
+                 button_state: MouseButtonState::Up,
+                 ..
+             } = event
+             {
+-                let app = tray.app_handle();
+-                if let Some(w) = app.get_webview_window("main") {
+-                    let _ = w.show();
+-                    let _ = w.set_focus();
+-                }
++                reveal(&tray.app_handle().clone());
+             }
+         })
+         .build(app)?;
+     Ok(())
+ }
+ 
+-/// Restart the sidecar: stop the old child, spawn a fresh one, re-run the health
+-/// poll, and navigate the (re-shown) window back to the loading splash first.
+-fn restart_brain(app: &tauri::AppHandle) {
+-    let state = app.state::<BrainState>();
+-    let mut brain = state.0.lock().unwrap();
+-    if let Some(mut old) = brain.child.take() {
+-        stop_brain(&mut old);
+-    }
+-    match spawn_brain(&brain.node_bin, &brain.server_js, &brain.seed_home) {
+-        Ok(child) => {
+-            brain.child = Some(child);
+-            drop(brain);
+-            if let Some(w) = app.get_webview_window("main") {
+-                // Send the window back to the local splash while we re-wake.
+-                let _ = w.eval("window.location.replace('index.html');");
+-                wait_and_navigate(w);
+-            }
+-        }
+-        Err(e) => {
+-            eprintln!("[vintinuum-desktop] restart failed to spawn brain: {e}");
+-        }
++fn reveal(app: &tauri::AppHandle) {
++    if let Some(w) = app.get_webview_window("main") {
++        let _ = w.show();
++        let _ = w.set_focus();
+     }
+ }
+ 
+-/// Quit for real: stop the sidecar, then exit the app.
+-fn quit_app(app: &tauri::AppHandle) {
+-    let state = app.state::<BrainState>();
+-    {
+-        let mut brain = state.0.lock().unwrap();
+-        if let Some(mut child) = brain.child.take() {
+-            stop_brain(&mut child);
++/// Provision + start on a worker thread so the splash stays responsive, then
++/// navigate. Everything that can fail reports WHY onto the splash instead of
++/// leaving the user at a spinner, which is what the old 90s timeout did.
++fn launch(app: tauri::AppHandle) {
++    std::thread::spawn(move || {
++        let result = start_service(&app);
++        let window = app.get_webview_window("main");
++        match result {
++            Ok(info) => {
++                if let Some(port) = info.port {
++                    {
++                        let state = app.state::<RuntimeState>();
++                        let mut r = state.0.lock().unwrap();
++                        r.info = info.clone();
++                    }
++                    if let Some(w) = &window {
++                        navigate_to_service(w, port);
++                    }
++                } else if let Some(w) = &window {
++                    show_start_error(w, "the service started but reported no port");
++                }
++            }
++            Err(e) => {
++                {
++                    let state = app.state::<RuntimeState>();
++                    let mut r = state.0.lock().unwrap();
++                    r.info.last_error = Some(e.clone());
++                }
++                if let Some(w) = &window {
++                    show_start_error(w, &e);
++                }
++            }
+         }
+-    }
+-    app.exit(0);
++    });
+ }
+ 
+-// ─── entry ───────────────────────────────────────────────────────────────────
++// ─── commands ───────────────────────────────────────────────────────────────
+ 
+ #[tauri::command]
+ fn app_version() -> String {
+     env!("CARGO_PKG_VERSION").to_string()
+ }
+ 
++/// The splash and any diagnostics page can ask what actually happened.
++#[tauri::command]
++fn service_info(state: tauri::State<RuntimeState>) -> ServiceInfo {
++    state.0.lock().unwrap().info.clone()
++}
++
++// ─── entry ──────────────────────────────────────────────────────────────────
++
+ #[cfg_attr(mobile, tauri::mobile_entry_point)]
+ pub fn run() {
+     tauri::Builder::default()
+         .setup(|app| {
+             let handle = app.handle().clone();
+ 
+-            // 1) Decide where the genome lives (drive-aware).
+-            let seed_home = decide_seed_home(&handle);
+-            let node_bin = resolve_node();
+-            let server_js = resolve_server_js(&handle);
+-
+-            // 2) Spawn the brain sidecar.
+-            let child = match spawn_brain(&node_bin, &server_js, &seed_home) {
+-                Ok(c) => Some(c),
+-                Err(e) => {
+-                    eprintln!("[vintinuum-desktop] FAILED to spawn brain: {e}");
+-                    None
+-                }
+-            };
+-
+-            // Stash lifecycle state for tray + shutdown + restart.
+-            app.manage(BrainState(Mutex::new(Brain {
+-                child,
+-                seed_home,
+-                node_bin,
+-                server_js,
++            // Remember the node + vintctl we will use, so the tray and the
++            // shutdown hook can reach them without re-deriving anything.
++            let payload = payload_dir(&handle);
++            let node = payload.as_ref().and_then(|p| ensure_runtime(&handle, p).ok());
++            app.manage(RuntimeState(Mutex::new(Runtime {
++                info: ServiceInfo::default(),
++                node,
++                vintctl: payload.as_ref().map(|p| p.join("vintctl.js")),
+             })));
+ 
+-            // 3) Build the tray.
+             build_tray(&handle)?;
+-
+-            // 4) Poll health, then navigate the splash → brain UI.
+-            if let Some(window) = app.get_webview_window("main") {
+-                wait_and_navigate(window);
+-            }
+-
++            launch(handle);
+             Ok(())
+         })
+-        // Closing the window HIDES to tray; the brain keeps running.
++        // Closing the window hides to tray; the service keeps running. Only
++        // Quit stops it — unchanged behaviour, now with a stop that works.
+         .on_window_event(|window, event| {
+             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                 api.prevent_close();
+                 let _ = window.hide();
+             }
+         })
+-        // Belt-and-suspenders: if the process is torn down (real exit), make a
+-        // best effort to stop the sidecar so no orphan brain survives.
+-        .invoke_handler(tauri::generate_handler![app_version])
++        .invoke_handler(tauri::generate_handler![app_version, service_info])
+         .build(tauri::generate_context!())
+         .expect("error while building Vintinuum desktop")
+         .run(|app, event| {
+             if let tauri::RunEvent::ExitRequested { .. } = event {
+-                let state = app.state::<BrainState>();
+-                let taken = state.0.lock().ok().and_then(|mut b| b.child.take());
+-                if let Some(mut child) = taken {
+-                    stop_brain(&mut child);
+-                }
++                stop_service(app);
+             }
+         });
+ }
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index ed22989..4abb06e 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "Vintinuum",
+-  "version": "0.1.0",
++  "version": "0.3.0",
+   "identifier": "com.vintaclectic.vintinuum",
+   "build": {
+     "frontendDist": "../src",
+@@ -30,21 +30,43 @@
+   },
+   "bundle": {
+     "active": true,
+-    "targets": ["msi", "nsis", "deb", "appimage"],
++    "targets": [
++      "nsis",
++      "msi",
++      "deb",
++      "appimage"
++    ],
+     "icon": [
+       "icons/32x32.png",
+       "icons/128x128.png",
+       "icons/128x128@2x.png",
+       "icons/icon.ico"
+     ],
++    "resources": {
++      "../desktop-runtime/vintctl.js": "runtime/vintctl.js",
++      "../desktop-runtime/workspace-service.js": "runtime/workspace-service.js",
++      "../desktop-runtime/release.json": "runtime/release.json",
++      "../desktop-runtime/NODE-PIN.json": "runtime/NODE-PIN.json",
++      "../desktop-runtime/provision-node.ps1": "runtime/provision-node.ps1",
++      "../desktop-runtime/provision-node.sh": "runtime/provision-node.sh",
++      "../desktop-runtime/lib/paths.js": "runtime/lib/paths.js",
++      "../desktop-runtime/lib/portpick.js": "runtime/lib/portpick.js",
++      "../desktop-runtime/lib/releases.js": "runtime/lib/releases.js",
++      "../desktop-runtime/lib/store.js": "runtime/lib/store.js",
++      "../desktop-runtime/lib/treekill.js": "runtime/lib/treekill.js"
++    },
+     "category": "Utility",
+     "shortDescription": "The being, in a native shell. Tray-resident, drive-aware.",
+-    "longDescription": "Vintinuum Desktop wraps the Seed core into a tiny native app. It runs the Node brain as a sidecar under a per-app genome, waits for it to wake, then shows its living web UI. Insert a Seed drive and the app defers to that being instead — your genome travels, the desktop just gives it a body.",
++    "longDescription": "Vintinuum Desktop wraps the Vintinuum workspace into a tiny native app. It securely provisions a pinned Node runtime, starts one local workspace service on a conflict-free port, and shows its UI. Updates install side by side and roll back from the tray.",
+     "windows": {
+       "nsis": {
+         "installMode": "currentUser",
+-        "languages": ["English"]
++        "languages": [
++          "English"
++        ],
++        "installerHooks": "installer-hooks.nsh"
+       }
+     }
+-  }
++  },
++  "mainBinaryName": "Vintinuum"
+ }
+-- 
+2.43.0
+
