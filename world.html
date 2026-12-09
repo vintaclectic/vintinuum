@@ -240,7 +240,7 @@
 
   /* hint — desktop keyboard controls, hidden on touch */
   /* NO-COLLISION LAW (Vinta 2026-08-01): #hint sat at the SAME left:16/top:14 as
-     #leave (which moved to this corner on 2026-07-09 to escape #editHeadBtn) —
+     #leave (in its established top-left slot) —
      the hint text rendered straight through the LEAVE link. The left column is
      fully spoken for: #leave owns top 14..58, and #vintWorldHud (world-hud.js)
      owns top 64.. at width 228. So the hint moves BELOW the HUD, not beside it.
@@ -258,7 +258,7 @@
      panel has measured itself. This is the same discipline #status and #dvRail
      already use: the neighbour follows the panel, it never guesses at it. */
   #hint { position: fixed; left: max(16px, env(safe-area-inset-left, 16px)); top: calc(var(--vint-hud-bottom, 274px) + 12px); z-index: 4; font-size: 13px; color: rgba(245,235,220,0.5); max-width: min(228px, calc(100vw - 32px)); }
-  #leave { /* W4 2026-07-09: was top-RIGHT under #editHeadBtn (z1500) — 100% buried, a dead primary control. Opposite corners: leave=LEFT, edit-head=RIGHT. */ position: fixed; left: max(16px, env(safe-area-inset-left, 16px)); top: max(14px, env(safe-area-inset-top, 14px)); z-index: 1600; font-size: 14px; color: rgba(245,235,220,0.6); text-decoration: none; min-height: 44px; display: flex; align-items: center; padding: 0 4px; }
+  #leave { /* Leave remains in its established top-left slot. */ position: fixed; left: max(16px, env(safe-area-inset-left, 16px)); top: max(14px, env(safe-area-inset-top, 14px)); z-index: 1600; font-size: 14px; color: rgba(245,235,220,0.6); text-decoration: none; min-height: 44px; display: flex; align-items: center; padding: 0 4px; }
   @media (pointer: coarse) { #hint { display: none; } }
   /* run/jump controls — clear above the say bar, right side (mobile-first, no overflow) */
   #movectl { position: fixed; right: max(16px, env(safe-area-inset-right, 16px)); bottom: calc(72px + max(16px, env(safe-area-inset-bottom, 16px))); z-index: 6; display: none; flex-direction: column; gap: 10px; }
@@ -406,7 +406,7 @@
      overlaps at every breakpoint), the phone layout declares THREE disjoint
      horizontal bands and assigns every element to exactly one:
 
-       --band-top     0 .. --vw-top-h        leave · edit head · view/mic
+       --band-top     0 .. --vw-top-h        leave · view/mic
        --band-stage   (the clearing — owns everything between; chrome-free)
        --band-bottom  --vw-bot-h .. 100svh   feed · dock · saybar · sheets
 
@@ -445,10 +445,8 @@
       --vw-gut: 10px;
     }
 
-    /* ── TOP BAND ── one row, two ends, nothing in the middle. `leave` and
-       `edit head` are the only things that live up here, and they are pinned to
-       opposite corners with a hard gap between, so a long label can never grow
-       into the other. */
+    /* ── TOP BAND ── keep the exit in its established slot. Head editing was
+       retired in 474UKDQ; the vacated space stays available to the world. */
     #leave {
       top: max(8px, env(safe-area-inset-top, 8px));
       left: max(10px, env(safe-area-inset-left, 10px));
@@ -460,17 +458,8 @@
       /* it may never reach the right-hand button; half the width minus a gutter */
       max-width: calc(50vw - 16px); overflow: hidden; white-space: nowrap;
     }
-    #editHeadBtn {
-      top: max(8px, env(safe-area-inset-top, 8px)) !important;
-      right: max(10px, env(safe-area-inset-right, 10px)) !important;
-      font-size: 13px !important; padding: 0 13px !important;
-      max-width: calc(50vw - 16px); overflow: hidden; white-space: nowrap;
-    }
 
-    /* #topctl (view + mic) moves OUT of the top-right corner — that corner is
-       edit-head's, and stacking a second column under it is what drove the
-       original congestion. On a phone these are thumb controls, so they join
-       the bottom band as compact pills above the dock, right-aligned. */
+    /* On phones, view + mic remain compact thumb controls above the dock. */
     #topctl {
       top: auto;
       right: max(10px, env(safe-area-inset-right, 10px));
@@ -610,7 +599,6 @@
   @media (max-width: 375px) {
     :root { --vw-gut: 8px; }
     #leave { font-size: 14px; padding: 0 8px; }
-    #editHeadBtn { font-size: 12px !important; padding: 0 10px !important; }
     #movectl button { width: 54px; height: 54px; font-size: 12px; }
     #movectl { bottom: calc(var(--vw-bot-h) + var(--vw-gut) + 50px); }
     #feed { max-width: min(76vw, 250px); max-height: 28svh; }
@@ -674,8 +662,8 @@
     border-radius: 999px; padding: 8px 12px; font: 13px/1.2 'Cormorant Garamond', Georgia, serif;
     backdrop-filter: blur(6px); pointer-events: none; }
   #worldMapButton { color: rgba(245,235,220,.9) !important; }
-  /* Guests keep one read-only launcher in the narrow right lane, below
-     edit-head and above the world clock. The phone's bottom control band is
+  /* Guests keep one read-only launcher in the narrow right lane, above
+     the world clock. The phone's bottom control band is
      occupied by the invitation and dock, even after the invitation shrinks. */
   body.vw-guest #topctl {
     top: calc(52px + max(14px, env(safe-area-inset-top,14px)));
@@ -1045,8 +1033,6 @@
   <input id="sayInput" type="text" placeholder="say something into the clearing…" maxlength="400" autocomplete="off">
   <button id="sayBtn">say</button>
 </div>
-<button id="editHeadBtn" data-draggable="true" title="Adjust how your face sits on your body"
-  style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:1500;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(8,12,20,0.7);border:1px solid rgba(79,195,247,0.35);color:#9fdcff;font-size:13px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">◐ edit head</button>
 
 <!-- THE EARLY CLAIM WINDOW: the dock registry must exist before ANY widget asks
      for a slot. world.html's inline script (below) runs long before
@@ -1061,7 +1047,6 @@
 <script src="body/world/augment-styles.js?v=v20261018-az6xym5"></script>
 <script src="body/world/rigged-presence.js"></script>
 <script src="body/world/voice.js"></script>
-<script src="body/head_editor.js"></script>
 <script src="body/draggable.js"></script>
 <script defer src="body/atlas_pin.js?v=v20260913-abwnyhb"></script>
 <script src="body/world/agent-life.js"></script>
@@ -1936,19 +1921,6 @@
   function send() { const t = input.value.trim(); if (!t) return; VintinuumWorld.say(t); input.value = ''; }
   document.getElementById('sayBtn').addEventListener('click', send);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-
-  // edit-head → the Being Forge, with the world turned to mirror you. This button
-  // must NEVER be dead: if the world's path throws, open the forge directly; if
-  // even that fails, say so out loud instead of swallowing the click (2026-07-30 —
-  // "edit head does not work or do anything" was a silent catch eating failures).
-  const ehb = document.getElementById('editHeadBtn');
-  if (ehb) ehb.addEventListener('click', () => {
-    try { if (window.VintinuumWorld && VintinuumWorld.editHead()) return; }
-    catch (e) { console.error('[world] editHead failed:', e); }
-    try { if (window.HeadEditor) { HeadEditor.open({ hasFace: false, agents: [] }); return; } }
-    catch (e2) { console.error('[world] forge fallback failed:', e2); }
-    status('the forge could not open — refresh and try again.');
-  });
 
   // run (hold) + jump (tap) — mobile movement controls
   const runBtn = document.getElementById('btnRun'), jumpBtn = document.getElementById('btnJump');

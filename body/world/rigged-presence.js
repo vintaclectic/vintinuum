@@ -78,7 +78,8 @@
       handle.lightMat = lightMat;
     }
 
-    if (bustUrl) {
+    // World uses the original integrated robot head, even with a saved avatar.
+    if (bustUrl && !opts.robotHead) {
       // KEEP the robot body visible — we mount the user's face as the HEAD, on the
       // same walking body everyone has. (Vinta: "that face should become the face
       // of the robot body you built for all users.")
@@ -216,7 +217,7 @@
     // sphere; else the rig's own visible head region proxy.
     handle._forgeHead = null;
     handle.setMorph = function (morph) {
-      if (!morph) return;
+      if (!morph || opts.robotHead) return;
       const m = handle.bust || handle._forgeHead;
       if (!m) return;
       const wide  = Math.max(0.5, Math.min(1.8, +morph.headWide  || 1));
