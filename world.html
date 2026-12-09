@@ -1706,6 +1706,20 @@
       case 'craft':              return 'made something with their hands';
       case 'pay':                return 'settled a debt';
       case 'move':               return 'moved on';
+      // FF9JV9T (report §5 / §8 row 6) — the two loops must READ apart. A
+      // `work.completed` event is a REAL verified task projected into the world
+      // (source:'work'); it is NOT citizen life. It says so, names the approved
+      // summary (never private artifact content — the brain only ever stored
+      // the summary), and shows the reputation it earned (never currency).
+      case 'work.completed':     return 'completed verified work — ' +
+                                        (d.summary ? '"' + String(d.summary).slice(0, 140) + '"' : 'a real task') +
+                                        (d.reputation_delta ? ' (+' + d.reputation_delta + ' standing)' : '');
+      // A bare citizen action with no richer event: label the LANE that decided
+      // it so a model-authored choice never looks like the deterministic
+      // fallback (the §5 "Honest display" test, surfaced in the feed itself).
+      case 'citizen_action':     return d.source === 'model' ? 'chose its own next move'
+                                        : d.source === 'fallback' ? 'kept to its routine (fallback)'
+                                        : 'stirred';
       default:                   return String((ev && ev.type) || 'stirred').replace(/_/g, ' ');
     }
   }
