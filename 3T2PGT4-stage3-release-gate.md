@@ -87,7 +87,7 @@ Vintinuum_0.3.0_x64_en-US.msi   1.56 MiB   (MSI)
 ```
 
 The NSIS installer was then **actually installed, started, stopped and
-uninstalled** on that host. Full log: `docs/3T2PGT4/windows-installer-cycle.log`.
+uninstalled** on that host. Full log: `docs/3T2PGT4/windows-installer-cycle.md`.
 
 | Step | Observed |
 |---|---|
@@ -105,7 +105,7 @@ uninstalled** on that host. Full log: `docs/3T2PGT4/windows-installer-cycle.log`
 
 `node desktop-runtime/test/clean-room-verify.js` runs the installed product in a
 **pristine data root** and asserts on what it *observes*. Full Windows
-transcript: `docs/3T2PGT4/windows-cleanroom-transcript.log`.
+transcript: `docs/3T2PGT4/windows-cleanroom-transcript.md`.
 
 **Windows 11 Pro (26100), real host, 2026-12-09T12:26:47Z — 42/42 passed, exit 0.**
 **Linux x64 — 42/42 passed.**

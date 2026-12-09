@@ -2,7 +2,7 @@
 
 Everything in Stage 3 is already proven on a **real Windows 11 Pro host** in a
 clean room: 42/42 checks, transcript at
-`docs/3T2PGT4/windows-cleanroom-transcript.log`. This runbook closes the one
+`docs/3T2PGT4/windows-cleanroom-transcript.md`. This runbook closes the one
 remaining gap — a **pristine OS image**, so nothing machine-wide that this
 development box happens to have can be mistaken for something the installer
 provides.
@@ -264,7 +264,7 @@ read-only:
 Stop-Transcript
 Get-Content C:\vm-run.log -Raw | Set-Clipboard
 ```
-Paste it into `docs/3T2PGT4/fresh-vm-transcript.log` on the host. (Or re-map the
+Paste it into `docs/3T2PGT4/fresh-vm-transcript.md` (a `.md`, because `.gitignore` excludes `*.log`) on the host. (Or re-map the
 folder with `<ReadOnly>false</ReadOnly>` in B5 and copy the file directly, if
 you would rather not use the clipboard.)
 
