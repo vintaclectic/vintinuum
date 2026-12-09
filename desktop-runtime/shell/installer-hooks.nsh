@@ -1,6 +1,15 @@
 ; ════════════════════════════════════════════════════════════════════════════
 ;  installer-hooks.nsh — Vintinuum Desktop, Stage 3 (task 3T2PGT4)
 ;
+;  EVERY PATH BELOW USES THE BUNDLE IDENTIFIER, NOT THE PRODUCT NAME, AND MUST
+;  KEEP DOING SO. MEASURED 2026-12-09 by running the built installer: with
+;  installMode currentUser, $INSTDIR *is* %LOCALAPPDATA%\Vintinuum. If the data
+;  root were also %LOCALAPPDATA%\Vintinuum then this uninstaller would delete
+;  the user's work queue, and `vintctl uninstall --purge` would delete the
+;  installed program. %LOCALAPPDATA%\com.vintaclectic.vintinuum is a sibling of
+;  $INSTDIR, and is also what Tauri's app_local_data_dir() returns, so the Rust
+;  shell, vintctl and this file all agree on one location.
+;
 ;  Tauri's NSIS template calls these macros at the four points that matter.
 ;  Stage 3 needs exactly two things from the installer that the stock template
 ;  does not do:
@@ -29,7 +38,7 @@
   ; $LOCALAPPDATA\Vintinuum is the data root runtime/lib/paths.js derives.
   ; A previous install's vintctl is the only thing that knows the live pid and
   ; the shutdown token, so ask it rather than guessing at process names.
-  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node -and $$ctl) { & $$node.FullName $$ctl.FullName stop --json } }"'
+  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node -and $$ctl) { & $$node.FullName $$ctl.FullName stop --json } }"'
   Pop $0
   DetailPrint "pre-install stop returned: $0"
 !macroend
@@ -48,7 +57,7 @@
   ; and Windows will not unlink a running image -- the runtime survives the
   ; uninstall and the installer reports success anyway. Copying first is what
   ; makes a one-step uninstall actually remove everything.
-  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin -and $$ctl) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node) { $$t = Join-Path $$env:TEMP (\"vint-uninst-\" + [guid]::NewGuid().ToString(\"N\")); New-Item -ItemType Directory -Force -Path $$t | Out-Null; Copy-Item $$node.FullName (Join-Path $$t \"node.exe\") -Force; Copy-Item (Split-Path $$ctl.FullName -Parent) (Join-Path $$t \"payload\") -Recurse -Force; & (Join-Path $$t \"node.exe\") (Join-Path $$t \"payload\vintctl.js\") uninstall --relocated --json } }"'
+  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin -and $$ctl) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node) { $$t = Join-Path $$env:TEMP (\"vint-uninst-\" + [guid]::NewGuid().ToString(\"N\")); New-Item -ItemType Directory -Force -Path $$t | Out-Null; Copy-Item $$node.FullName (Join-Path $$t \"node.exe\") -Force; Copy-Item (Split-Path $$ctl.FullName -Parent) (Join-Path $$t \"payload\") -Recurse -Force; & (Join-Path $$t \"node.exe\") (Join-Path $$t \"payload\vintctl.js\") uninstall --relocated --json } }"'
   Pop $0
   DetailPrint "uninstall hook returned: $0"
 !macroend
@@ -57,9 +66,9 @@
   ; Belt and braces: if vintctl could not run at all (a half-broken install),
   ; still take the runtime and releases with us so nothing is stranded. The
   ; data directory is NOT touched here either — same reason as above.
-  RMDir /r "$LOCALAPPDATA\Vintinuum\runtime"
-  RMDir /r "$LOCALAPPDATA\Vintinuum\releases"
-  RMDir /r "$LOCALAPPDATA\Vintinuum\state"
-  Delete "$LOCALAPPDATA\Vintinuum\current.json"
-  DetailPrint "Vintinuum removed. Your work queue was kept at $LOCALAPPDATA\Vintinuum\data"
+  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime"
+  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\releases"
+  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\state"
+  Delete "$LOCALAPPDATA\com.vintaclectic.vintinuum\current.json"
+  DetailPrint "Vintinuum removed. Your work queue was kept at $LOCALAPPDATA\com.vintaclectic.vintinuum\data"
 !macroend

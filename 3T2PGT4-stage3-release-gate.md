@@ -75,7 +75,33 @@ In this repo, under `desktop-runtime/`:
 Ready to apply to the sibling repo: `docs/3T2PGT4/vintinuum-desktop-stage3.patch`
 (16 files, +2125/−374).
 
-## 4. Proof — the recorded clean-room run
+## 4. Proof — two recorded runs
+
+### 4a. The real built installer, installed and removed on a Windows host
+
+`npx tauri build` on the host produced **two signed-shape bundles, exit 0**:
+
+```
+Vintinuum_0.3.0_x64-setup.exe   1.08 MiB   (NSIS)
+Vintinuum_0.3.0_x64_en-US.msi   1.56 MiB   (MSI)
+```
+
+The NSIS installer was then **actually installed, started, stopped and
+uninstalled** on that host. Full log: `docs/3T2PGT4/windows-installer-cycle.log`.
+
+| Step | Observed |
+|---|---|
+| install | `installer exit: 0`; `$INSTDIR` = `%LOCALAPPDATA%\Vintinuum` → `Vintinuum.exe`, `uninstall.exe`, `runtime\` |
+| **no dev checkout** | the shipped payload is present in the installer: `runtime\{vintctl.js, workspace-service.js, NODE-PIN.json, release.json, provision-node.ps1, provision-node.sh, lib\{paths,portpick,releases,store,treekill}.js}` |
+| pinned runtime | provisioned from the *installed* `NODE-PIN.json`, SHA256-verified, `node.exe` present |
+| start | `install-release 0.3.0` → `activate` → `start` → **`pid 141608, port 8791`** |
+| serving | `GET http://127.0.0.1:8791/api/health → 200` `{"ok":true,"service":"vintinuum-workspace","version":"0.3.0",…}` |
+| shared contract | `POST /api/work/tasks → 201`, task `48ef0d8e-cd58-4384-839f-01ebd81cece1` |
+| stop | `method=POST /api/shutdown graceful=true waited_ms=104 port_released=true`; `pid still alive: False` |
+| uninstall | `uninstaller exit: 0`; program dir gone, `runtime`/`releases`/`state` gone, registry entry gone, port released |
+| **data retained** | `USER WORK QUEUE KEPT: True` — and the task enqueued before the uninstall **is still in it** |
+
+### 4b. The 42-check clean-room harness
 
 `node desktop-runtime/test/clean-room-verify.js` runs the installed product in a
 **pristine data root** and asserts on what it *observes*. Full Windows
@@ -100,11 +126,12 @@ the pinned runtime executes and reports `v22.22.0`; a **wrong** SHA256 is
 refused and nothing is extracted; `"done"` without a check is still refused
 locally; a foreign `Host` header gets 403; a bad shutdown token gets 403.
 
-## 5. Three Windows-only bugs the host run caught
+## 5. Five Windows-only bugs the host runs caught
 
-Linux passed 42/42 while Windows failed 16, then 3, then 0. Every one of these
-would have shipped had the run been Linux-only — which is the whole argument for
-the acceptance criterion being a real Windows box:
+Linux passed 42/42 while Windows failed 16, then 3, then 0 — and then running
+the **real installer** found two more that no harness on either platform could
+have seen. Every one of these would have shipped had the proof been Linux-only,
+or had it stopped at "the harness passes":
 
 1. **`provision-node.ps1` would not parse at all.** Windows PowerShell 5.1
    decodes a `.ps1` with no BOM as the system ANSI code page, so a single
@@ -129,6 +156,23 @@ the acceptance criterion being a real Windows box:
    happily). The NSIS uninstall hook sidesteps the second step entirely by
    copying `node.exe` to `$TEMP` before invoking vintctl, so a real uninstall is
    one step.
+4. **The installer's directory *was* the runtime's data root.** With
+   `installMode: currentUser`, Tauri's `$INSTDIR` is
+   `%LOCALAPPDATA%\<productName>` — measured from the registry the installer
+   writes: `InstallLocation : C:\Users\VINTA\AppData\Local\Vintinuum`. That is
+   exactly what `lib/paths.js` used as the data root. Program files and user
+   data in one tree means the uninstaller's `RMDir /r $INSTDIR` destroys the
+   work queue, and `vintctl uninstall --purge` deletes the installed program.
+   Worse, the Rust shell was *already* using Tauri's `app_local_data_dir()`
+   (`%LOCALAPPDATA%\com.vintaclectic.vintinuum`), so Rust and Node were
+   resolving **different** data roots and neither noticed. Both now use the
+   identifier dir, which is a sibling of `$INSTDIR`, never `$INSTDIR`.
+5. **Resources flatten to `$INSTDIR\runtime`, not `$INSTDIR\resources\runtime`,
+   and the binary shipped as `vintinuum-desktop.exe`.** The first is harmless
+   (Tauri's `resource_dir()` returns the exe's own directory on Windows, so the
+   Rust side agreed) but it made the first draft of the fresh-VM runbook point
+   at a path that does not exist. The second is fixed with
+   `mainBinaryName: "Vintinuum"`; the installed binary is now `Vintinuum.exe`.
 
 ## 6. What is NOT done, stated plainly
 
@@ -147,7 +191,18 @@ the acceptance criterion being a real Windows box:
   that is the specific thing a true fresh-VM run should confirm.
   **To close it:** `Enable-WindowsOptionalFeature -Online -FeatureName
   Containers-DisposableClientVM -NoRestart`, reboot at a time of Vinta's
-  choosing, then run `docs/3T2PGT4/fresh-vm-run.md`.
+  choosing, then run `docs/3T2PGT4/fresh-vm-run.md` (every path in it is now
+  the one the real installer actually produces).
+- **The GUI window itself was never opened.** §4a drove the installed runtime
+  headlessly; `Vintinuum.exe` was installed and removed but not launched, so the
+  webview reaching the workspace UI is unobserved. That is step **C7** of the
+  runbook and it is the same WebView2 question — worth doing in the sandbox,
+  where a missing WebView2 can actually be observed, rather than on a host that
+  already has it.
+- **`src-tauri/Cargo.toml` can drop `reqwest` and `tokio`.** The shell no longer
+  polls HTTP — vintctl does — so both are now unused dependencies that only
+  inflate the binary. Left in deliberately: changing them mid-verification would
+  have invalidated the build the proof above rests on.
 - **Icon quality** (report defect 5's "placeholder icons") is untouched. The
   icons build and bundle; whether they are *good* is a design question for
   helios-design, not a release-gate question, and it is the one item here that

@@ -1,18 +1,33 @@
-From 4ea75e55002bd7767e3950d80f54a9a238042469 Mon Sep 17 00:00:00 2001
+From 2c18e8ab3ecd64d7b3f469d4b2e598168b81d3e4 Mon Sep 17 00:00:00 2001
 From: "Vinta Council (seat-4)" <council@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 07:27:55 -0500
 Subject: [PATCH] =?UTF-8?q?feat(stage3):=20bundled=20Windows=20desktop=20r?=
  =?UTF-8?q?untime=20=E2=80=94=20pinned=20runtime,=20one=20service,=20port?=
  =?UTF-8?q?=20conflicts,=20clean=20stop,=20update=20+=20rollback=20[3T2PGT?=
- =?UTF-8?q?4]=20[deploy=20v20261209-1230]?=
+ =?UTF-8?q?4]=20[deploy=20v20261209-1245]?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
+Fixes all five defects the one-product report (474UKDQ) named in this file's
+src-tauri/src/lib.rs: Node not bundled, development-checkout dependence, fixed
+port 8791, untested Windows stop, and no update/rollback path.
+
+The runtime lifecycle moves out of Rust into desktop-runtime/vintctl.js so it
+can be driven headlessly and PROVEN on a clean Windows box; the shell is now a
+thin caller that reads the port the service actually chose.
+
+VERIFIED on Windows 11 Pro: 'npx tauri build' -> Vintinuum_0.3.0_x64-setup.exe
+(exit 0); installing it, provisioning the pinned node, starting the service
+(pid 141608 port 8791, /api/health 200), stopping it and running the real
+uninstaller all pass, with the user's work queue deliberately retained. The
+42-check clean-room harness is 42/42 on Windows and on Linux.
+
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 ---
  desktop-runtime/NODE-PIN.json             |  18 +
- desktop-runtime/lib/paths.js              |  76 +++
+ desktop-runtime/RESOURCES.md              |  41 ++
+ desktop-runtime/lib/paths.js              |  85 +++
  desktop-runtime/lib/portpick.js           |  78 +++
  desktop-runtime/lib/releases.js           | 158 ++++++
  desktop-runtime/lib/store.js              | 137 +++++
@@ -24,11 +39,12 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
  desktop-runtime/vintctl.js                | 484 ++++++++++++++++
  desktop-runtime/workspace-service.js      | 169 ++++++
  package.json                              |   8 +-
- src-tauri/installer-hooks.nsh             |  65 +++
+ src-tauri/installer-hooks.nsh             |  74 +++
  src-tauri/src/lib.rs                      | 655 ++++++++++------------
- src-tauri/tauri.conf.json                 |  30 +-
- 16 files changed, 2125 insertions(+), 374 deletions(-)
+ src-tauri/tauri.conf.json                 |  32 +-
+ 17 files changed, 2185 insertions(+), 375 deletions(-)
  create mode 100644 desktop-runtime/NODE-PIN.json
+ create mode 100644 desktop-runtime/RESOURCES.md
  create mode 100644 desktop-runtime/lib/paths.js
  create mode 100644 desktop-runtime/lib/portpick.js
  create mode 100644 desktop-runtime/lib/releases.js
@@ -66,12 +82,59 @@ index 0000000..f9fbf0f
 +    }
 +  }
 +}
+diff --git a/desktop-runtime/RESOURCES.md b/desktop-runtime/RESOURCES.md
+new file mode 100644
+index 0000000..fdcec30
+--- /dev/null
++++ b/desktop-runtime/RESOURCES.md
+@@ -0,0 +1,41 @@
++# Why `bundle.resources` looks the way it does — Stage 3 (3T2PGT4)
++
++The runtime payload ships **inside the app**. This is what removes the
++development-checkout dependence the one-product report flagged: the app no
++longer looks for a `server.js` in anybody's home directory, it runs the
++`vintctl` + `workspace-service` it was installed with.
++
++## Do not put comments in `tauri.conf.json`
++
++MEASURED 2026-12-09: a `_resources_comment` key under `bundle` fails the build
++outright with
++
++```
++Error `"tauri.conf.json"` error on `bundle`: Additional properties are not
++allowed ('_resources_comment' was unexpected)
++```
++
++Tauri validates the config against a strict JSON schema that permits no extra
++properties, so explanatory notes belong in this file, not in the config.
++
++## The two halves of the runtime
++
++| Part | Ships how | Why |
++|---|---|---|
++| `vintctl.js`, `workspace-service.js`, `lib/*.js`, `NODE-PIN.json`, the provisioners | **inside the installer**, as `resources/runtime/…` | removes the development-checkout dependence — the app runs the code it was installed with |
++| the pinned Node runtime itself | **provisioned on first run**, verified against the SHA256 in `NODE-PIN.json` | keeps the installer small while still pinning the runtime; the card explicitly permits "bundles **or securely provisions** a pinned runtime" |
++
++## Paths are relative to `src-tauri/`
++
++`bundle.resources` keys resolve from the directory holding `tauri.conf.json`
++(that is `src-tauri/`), so a `desktop-runtime/` at the repo root is
++`../desktop-runtime/…`. A `../../` prefix points one level **above** the repo
++and silently ships nothing — the build still succeeds and the installed app
++then fails at runtime with "the shipped runtime payload is missing from app
++resources", which is a much more expensive way to find the same typo.
++
++## The icon list may not name a file that does not exist
++
++MEASURED 2026-12-09: leaving `icons/icon.icns` in `bundle.icon` on a
++Windows-only build fails the bundle step. List only icons that are present in
++`src-tauri/icons/`.
 diff --git a/desktop-runtime/lib/paths.js b/desktop-runtime/lib/paths.js
 new file mode 100644
-index 0000000..9d1d447
+index 0000000..7124ff1
 --- /dev/null
 +++ b/desktop-runtime/lib/paths.js
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,85 @@
 +'use strict';
 +/* ════════════════════════════════════════════════════════════════════════════
 +   paths.js — every path the installed Vintinuum desktop runtime uses.
@@ -110,7 +173,16 @@ index 0000000..9d1d447
 +  if (process.env.VINTINUUM_DATA_ROOT) return path.resolve(process.env.VINTINUUM_DATA_ROOT);
 +  if (process.platform === 'win32') {
 +    const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
-+    return path.join(local, 'Vintinuum');
++    // The bundle IDENTIFIER, not the product name. MEASURED 2026-12-09 by
++    // actually running the built NSIS installer: Tauri's currentUser install
++    // mode puts the program in %LOCALAPPDATA%\<productName>, i.e. exactly
++    // %LOCALAPPDATA%\Vintinuum. Using that as the data root too would mean
++    // (a) the NSIS uninstaller's RMDir /r $INSTDIR wipes the user's work queue
++    // and (b) `vintctl uninstall --purge` deletes the installed program. The
++    // identifier dir is a sibling, never the install dir, and it is also what
++    // Tauri's own app_local_data_dir() returns — so the Rust shell and this
++    // module resolve the SAME path instead of quietly disagreeing (they did).
++    return path.join(local, 'com.vintaclectic.vintinuum');
 +  }
 +  const xdg = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
 +  return path.join(xdg, 'vintinuum');
@@ -1880,12 +1952,21 @@ index 99776e3..484d8fe 100644
      "@tauri-apps/cli": "^2.5.0"
 diff --git a/src-tauri/installer-hooks.nsh b/src-tauri/installer-hooks.nsh
 new file mode 100644
-index 0000000..f960439
+index 0000000..6c9b8b8
 --- /dev/null
 +++ b/src-tauri/installer-hooks.nsh
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,74 @@
 +; ════════════════════════════════════════════════════════════════════════════
 +;  installer-hooks.nsh — Vintinuum Desktop, Stage 3 (task 3T2PGT4)
++;
++;  EVERY PATH BELOW USES THE BUNDLE IDENTIFIER, NOT THE PRODUCT NAME, AND MUST
++;  KEEP DOING SO. MEASURED 2026-12-09 by running the built installer: with
++;  installMode currentUser, $INSTDIR *is* %LOCALAPPDATA%\Vintinuum. If the data
++;  root were also %LOCALAPPDATA%\Vintinuum then this uninstaller would delete
++;  the user's work queue, and `vintctl uninstall --purge` would delete the
++;  installed program. %LOCALAPPDATA%\com.vintaclectic.vintinuum is a sibling of
++;  $INSTDIR, and is also what Tauri's app_local_data_dir() returns, so the Rust
++;  shell, vintctl and this file all agree on one location.
 +;
 +;  Tauri's NSIS template calls these macros at the four points that matter.
 +;  Stage 3 needs exactly two things from the installer that the stock template
@@ -1915,7 +1996,7 @@ index 0000000..f960439
 +  ; $LOCALAPPDATA\Vintinuum is the data root runtime/lib/paths.js derives.
 +  ; A previous install's vintctl is the only thing that knows the live pid and
 +  ; the shutdown token, so ask it rather than guessing at process names.
-+  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node -and $$ctl) { & $$node.FullName $$ctl.FullName stop --json } }"'
++  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node -and $$ctl) { & $$node.FullName $$ctl.FullName stop --json } }"'
 +  Pop $0
 +  DetailPrint "pre-install stop returned: $0"
 +!macroend
@@ -1934,7 +2015,7 @@ index 0000000..f960439
 +  ; and Windows will not unlink a running image -- the runtime survives the
 +  ; uninstall and the installer reports success anyway. Copying first is what
 +  ; makes a one-step uninstall actually remove everything.
-+  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\Vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin -and $$ctl) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node) { $$t = Join-Path $$env:TEMP (\"vint-uninst-\" + [guid]::NewGuid().ToString(\"N\")); New-Item -ItemType Directory -Force -Path $$t | Out-Null; Copy-Item $$node.FullName (Join-Path $$t \"node.exe\") -Force; Copy-Item (Split-Path $$ctl.FullName -Parent) (Join-Path $$t \"payload\") -Recurse -Force; & (Join-Path $$t \"node.exe\") (Join-Path $$t \"payload\vintctl.js\") uninstall --relocated --json } }"'
++  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"SilentlyContinue\"; $$pin = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1; $$ctl = Get-ChildItem \"$LOCALAPPDATA\com.vintaclectic.vintinuum\releases\" -Recurse -Filter vintctl.js -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$pin -and $$ctl) { $$node = Get-ChildItem $$pin.FullName -Recurse -Filter node.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($$node) { $$t = Join-Path $$env:TEMP (\"vint-uninst-\" + [guid]::NewGuid().ToString(\"N\")); New-Item -ItemType Directory -Force -Path $$t | Out-Null; Copy-Item $$node.FullName (Join-Path $$t \"node.exe\") -Force; Copy-Item (Split-Path $$ctl.FullName -Parent) (Join-Path $$t \"payload\") -Recurse -Force; & (Join-Path $$t \"node.exe\") (Join-Path $$t \"payload\vintctl.js\") uninstall --relocated --json } }"'
 +  Pop $0
 +  DetailPrint "uninstall hook returned: $0"
 +!macroend
@@ -1943,11 +2024,11 @@ index 0000000..f960439
 +  ; Belt and braces: if vintctl could not run at all (a half-broken install),
 +  ; still take the runtime and releases with us so nothing is stranded. The
 +  ; data directory is NOT touched here either — same reason as above.
-+  RMDir /r "$LOCALAPPDATA\Vintinuum\runtime"
-+  RMDir /r "$LOCALAPPDATA\Vintinuum\releases"
-+  RMDir /r "$LOCALAPPDATA\Vintinuum\state"
-+  Delete "$LOCALAPPDATA\Vintinuum\current.json"
-+  DetailPrint "Vintinuum removed. Your work queue was kept at $LOCALAPPDATA\Vintinuum\data"
++  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\runtime"
++  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\releases"
++  RMDir /r "$LOCALAPPDATA\com.vintaclectic.vintinuum\state"
++  Delete "$LOCALAPPDATA\com.vintaclectic.vintinuum\current.json"
++  DetailPrint "Vintinuum removed. Your work queue was kept at $LOCALAPPDATA\com.vintaclectic.vintinuum\data"
 +!macroend
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
 index c9dc1be..a7a68d2 100644
@@ -2721,7 +2802,7 @@ index c9dc1be..a7a68d2 100644
          });
  }
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index ed22989..8924e20 100644
+index ed22989..4abb06e 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,7 +1,7 @@
@@ -2733,7 +2814,7 @@ index ed22989..8924e20 100644
    "identifier": "com.vintaclectic.vintinuum",
    "build": {
      "frontendDist": "../src",
-@@ -30,20 +30,42 @@
+@@ -30,21 +30,43 @@
    },
    "bundle": {
      "active": true,
@@ -2750,7 +2831,6 @@ index ed22989..8924e20 100644
        "icons/128x128@2x.png",
        "icons/icon.ico"
      ],
-+    "_resources_comment": "STAGE 3 (3T2PGT4): the runtime payload ships INSIDE the app. This is what removes the development-checkout dependence the report flagged \u2014 the app no longer looks for a server.js in anybody's home directory, it runs the vintctl + workspace-service it was installed with. The pinned Node itself is NOT in here on purpose: it is securely provisioned on first run and verified against the SHA256 in NODE-PIN.json, which keeps the installer small and the runtime pinned.",
 +    "resources": {
 +      "../desktop-runtime/vintctl.js": "runtime/vintctl.js",
 +      "../desktop-runtime/workspace-service.js": "runtime/workspace-service.js",
@@ -2778,7 +2858,10 @@ index ed22989..8924e20 100644
 +        "installerHooks": "installer-hooks.nsh"
        }
      }
-   }
+-  }
++  },
++  "mainBinaryName": "Vintinuum"
+ }
 -- 
 2.43.0
 

@@ -170,7 +170,8 @@ Start-Transcript -Path C:\vm-run.log
 ```powershell
 Get-Command node -ErrorAction SilentlyContinue        # expect: nothing
 Test-Path 'C:\Program Files\nodejs'                   # expect: False
-Test-Path "$env:LOCALAPPDATA\Vintinuum"               # expect: False
+Test-Path "$env:LOCALAPPDATA\Vintinuum"               # expect: False (program)
+Test-Path "$env:LOCALAPPDATA\com.vintaclectic.vintinuum"  # expect: False (data)
 (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
 ```
 Record whatever the last line prints. If it prints **nothing**, WebView2 is
@@ -188,23 +189,23 @@ exercise — capture the exact message.
 
 **C4.** Confirm the install landed with no checkout anywhere:
 ```powershell
-$app = "$env:LOCALAPPDATA\Programs\Vintinuum"
+$app = "$env:LOCALAPPDATA\Vintinuum"
 Get-ChildItem $app | Select-Object Name
-Get-ChildItem "$app\resources\runtime" -Recurse -File | Select-Object -ExpandProperty Name
+Get-ChildItem "$app\runtime" -Recurse -File | Select-Object -ExpandProperty Name
 ```
-Expect `Vintinuum.exe` plus `resources\runtime\{vintctl.js, workspace-service.js,
+Expect `Vintinuum.exe` plus `runtime\{vintctl.js, workspace-service.js,
 NODE-PIN.json, provision-node.ps1, lib\*.js}`.
 
 **C5.** **START** the service through the shipped runtime, exactly as the app
 does. This also provisions and SHA256-verifies the pinned Node:
 ```powershell
-$rt = "$env:LOCALAPPDATA\Programs\Vintinuum\resources\runtime"
+$rt = "$env:LOCALAPPDATA\Vintinuum\runtime"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$rt\provision-node.ps1" `
   -Url (Get-Content "$rt\NODE-PIN.json" | ConvertFrom-Json).artifacts.'win-x64'.url `
   -Sha256 (Get-Content "$rt\NODE-PIN.json" | ConvertFrom-Json).artifacts.'win-x64'.sha256 `
-  -Dest "$env:LOCALAPPDATA\Vintinuum\runtime\node-22.22.0" `
+  -Dest "$env:LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\node-22.22.0" `
   -ExeRel 'node-v22.22.0-win-x64\node.exe'
-$node = "$env:LOCALAPPDATA\Vintinuum\runtime\node-22.22.0\node-v22.22.0-win-x64\node.exe"
+$node = "$env:LOCALAPPDATA\com.vintaclectic.vintinuum\runtime\node-22.22.0\node-v22.22.0-win-x64\node.exe"
 & $node "$rt\vintctl.js" install-release --version 0.3.0 --from $rt --json
 & $node "$rt\vintctl.js" activate --version 0.3.0 --json
 & $node "$rt\vintctl.js" start --json
@@ -215,7 +216,7 @@ sandbox has no network — go back to B5 and check `<Networking>Enable</Networki
 
 **C6.** Hit the service and confirm the port:
 ```powershell
-$port = (Get-Content "$env:LOCALAPPDATA\Vintinuum\state\service.json" | ConvertFrom-Json).port
+$port = (Get-Content "$env:LOCALAPPDATA\com.vintaclectic.vintinuum\state\service.json" | ConvertFrom-Json).port
 (Invoke-WebRequest "http://127.0.0.1:$port/api/health" -UseBasicParsing).Content
 ```
 Expect `{"ok":true,"service":"vintinuum-workspace",…}`.
@@ -223,7 +224,7 @@ Expect `{"ok":true,"service":"vintinuum-workspace",…}`.
 **C7.** Launch the **GUI** — the one thing the headless clean room never
 exercised. This is where a missing WebView2 would show itself:
 ```powershell
-Start-Process "$env:LOCALAPPDATA\Programs\Vintinuum\Vintinuum.exe"
+Start-Process "$env:LOCALAPPDATA\Vintinuum\Vintinuum.exe"
 ```
 Expect a window that reaches the workspace UI, and a tray icon with **Open /
 Restart Service / Roll Back Last Update / Quit**. **If the window is blank or
@@ -244,16 +245,16 @@ hand as well:
 
 **C10.** **UNINSTALL** and prove nothing survives:
 ```powershell
-$u = Get-ChildItem "$env:LOCALAPPDATA\Programs\Vintinuum" -Filter 'uninstall*.exe' | Select-Object -First 1
+$u = Get-ChildItem "$env:LOCALAPPDATA\Vintinuum" -Filter 'uninstall*.exe' | Select-Object -First 1
 $p = Start-Process $u.FullName -ArgumentList '/S' -Wait -PassThru
 "uninstaller exit: $($p.ExitCode)"                        # expect: 0
-Test-Path "$env:LOCALAPPDATA\Programs\Vintinuum"          # expect: False
-Test-Path "$env:LOCALAPPDATA\Vintinuum\runtime"           # expect: False
-Test-Path "$env:LOCALAPPDATA\Vintinuum\releases"          # expect: False
-Test-Path "$env:LOCALAPPDATA\Vintinuum\data"              # expect: True — user data is kept BY DESIGN
+Test-Path "$env:LOCALAPPDATA\Vintinuum"          # expect: False
+Test-Path "$env:LOCALAPPDATA\com.vintaclectic.vintinuum\runtime"   # expect: False
+Test-Path "$env:LOCALAPPDATA\com.vintaclectic.vintinuum\releases"  # expect: False
+Test-Path "$env:LOCALAPPDATA\com.vintaclectic.vintinuum\data"      # expect: True — user data is kept BY DESIGN
 Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue   # expect: nothing
 ```
-Keeping `\data` is deliberate: reinstalling must not lose a user's work queue.
+Keeping `com.vintaclectic.vintinuum\data` is deliberate: reinstalling must not lose a user's work queue.
 `vintctl uninstall --purge` is the explicit opt-in that removes it too.
 
 **C11.** Stop recording and get the evidence off the guest **before** you close
@@ -280,3 +281,29 @@ If C7 fails for WebView2, the fix is one line in `tauri.conf.json` —
 `bundle.windows.webviewInstallMode` set to `embedBootstrapper` or
 `offlineInstaller` — and then this runbook is re-run from B2. That is precisely
 the finding this exercise exists to surface, and it is cheap to fix once seen.
+
+
+---
+
+## Appendix — two layout facts the real installer taught us (2026-12-09)
+
+Both were found by *running* the built NSIS installer on the host, not by
+reading Tauri's docs, and both were wrong in the first draft of this runbook:
+
+1. **The program goes to `%LOCALAPPDATA%\Vintinuum`, not `…\Programs\Vintinuum`.**
+   With `installMode: currentUser`, Tauri's `$INSTDIR` is
+   `%LOCALAPPDATA%\<productName>`. Verified from the registry it writes:
+   `HKCU:\…\Uninstall\*` → `InstallLocation : C:\Users\VINTA\AppData\Local\Vintinuum`.
+2. **Resources flatten to `$INSTDIR\runtime`, not `$INSTDIR\resources\runtime`.**
+   A `bundle.resources` mapping of `"…": "runtime/vintctl.js"` lands at
+   `$INSTDIR\runtime\vintctl.js`. The Rust side agrees because Tauri's
+   `resource_dir()` on Windows returns the executable's own directory.
+
+**The consequence that mattered:** `$INSTDIR` is therefore
+`%LOCALAPPDATA%\Vintinuum` — which is exactly what `lib/paths.js` originally
+used as the **data root**. Program files and user data in one tree means the
+NSIS uninstaller's `RMDir /r $INSTDIR` destroys the user's work queue, and
+`vintctl uninstall --purge` deletes the installed program. The data root is now
+`%LOCALAPPDATA%\com.vintaclectic.vintinuum` — a sibling of `$INSTDIR`, and the
+same path Tauri's `app_local_data_dir()` returns, so the Rust shell and vintctl
+agree instead of silently disagreeing (which they also did).

@@ -67,5 +67,6 @@
         "installerHooks": "installer-hooks.nsh"
       }
     }
-  }
+  },
+  "mainBinaryName": "Vintinuum"
 }
