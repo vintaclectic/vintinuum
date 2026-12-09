@@ -189,10 +189,14 @@ or had it stopped at "the harness passes":
   real candidate is **WebView2**, which the Tauri shell needs and which this
   host has (158.0.4370.61); the NSIS bundle normally ships its bootstrapper, and
   that is the specific thing a true fresh-VM run should confirm.
-  **To close it:** `Enable-WindowsOptionalFeature -Online -FeatureName
-  Containers-DisposableClientVM -NoRestart`, reboot at a time of Vinta's
-  choosing, then run `docs/3T2PGT4/fresh-vm-run.md` (every path in it is now
-  the one the real installer actually produces).
+  **To close it — the setup is already done.** I ran
+  `Enable-WindowsOptionalFeature -Online -FeatureName
+  Containers-DisposableClientVM -NoRestart` on this host; verified immediately
+  after: `State : Enabled`, `RestartNeeded : True`. `-NoRestart` was deliberate
+  so the reboot stays Vinta's call. **One reboot**, then
+  `docs/3T2PGT4/fresh-vm-run.md` from Phase B — every path in it is now the one
+  the real installer actually produces. Undo with
+  `Disable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -NoRestart`.
 - **The GUI window itself was never opened.** §4a drove the installed runtime
   headlessly; `Vintinuum.exe` was installed and removed but not launched, so the
   webview reaching the workspace UI is unobserved. That is step **C7** of the

@@ -33,7 +33,25 @@ Sandbox is the right tool: its whole purpose is a throwaway clean Windows.
 
 ---
 
-## Phase A — enable Windows Sandbox (one time, needs a reboot)
+## Phase A — enable Windows Sandbox (ALREADY STAGED — you only need the reboot)
+
+> **Status 2026-12-09, done for you:**
+> `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -NoRestart`
+> has already been run on this machine. Verified immediately after:
+> `State : Enabled`, `RestartNeeded : True`, and
+> `C:\Windows\System32\WindowsSandbox.exe` not yet present (it appears on the
+> next boot). **`-NoRestart` was used deliberately so the reboot is your call —
+> a reboot kills every running council seat.**
+>
+> So Phase A reduces to: **reboot when it suits you, then run step A6 to
+> confirm, and go to Phase B.**
+>
+> To undo it instead:
+> `Disable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -NoRestart`
+>
+> Steps A1–A5 below are kept for the record and for any other machine.
+
+### The original one-time steps (already done here)
 
 **A1.** Open an **elevated** PowerShell: press `Win`, type `powershell`,
 right-click **Windows PowerShell**, choose **Run as administrator**, and accept
