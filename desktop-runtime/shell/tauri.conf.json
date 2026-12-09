@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Vintinuum",
+  "version": "0.3.0",
+  "identifier": "com.vintaclectic.vintinuum",
+  "build": {
+    "frontendDist": "../src",
+    "devUrl": "http://localhost:1420"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Vintinuum",
+        "label": "main",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 500,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": true,
+        "transparent": false,
+        "center": true,
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi",
+      "deb",
+      "appimage"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../desktop-runtime/vintctl.js": "runtime/vintctl.js",
+      "../desktop-runtime/workspace-service.js": "runtime/workspace-service.js",
+      "../desktop-runtime/release.json": "runtime/release.json",
+      "../desktop-runtime/NODE-PIN.json": "runtime/NODE-PIN.json",
+      "../desktop-runtime/provision-node.ps1": "runtime/provision-node.ps1",
+      "../desktop-runtime/provision-node.sh": "runtime/provision-node.sh",
+      "../desktop-runtime/lib/paths.js": "runtime/lib/paths.js",
+      "../desktop-runtime/lib/portpick.js": "runtime/lib/portpick.js",
+      "../desktop-runtime/lib/releases.js": "runtime/lib/releases.js",
+      "../desktop-runtime/lib/store.js": "runtime/lib/store.js",
+      "../desktop-runtime/lib/treekill.js": "runtime/lib/treekill.js"
+    },
+    "category": "Utility",
+    "shortDescription": "The being, in a native shell. Tray-resident, drive-aware.",
+    "longDescription": "Vintinuum Desktop wraps the Vintinuum workspace into a tiny native app. It securely provisions a pinned Node runtime, starts one local workspace service on a conflict-free port, and shows its UI. Updates install side by side and roll back from the tray.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English"
+        ],
+        "installerHooks": "installer-hooks.nsh"
+      }
+    }
+  }
+}
