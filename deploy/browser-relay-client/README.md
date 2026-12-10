@@ -46,7 +46,7 @@ otherwise leave the machine in the clear).
 ## Verify
 
 ```sh
-node deploy/browser-relay-client/verify-client.js     # 32/32
+node deploy/browser-relay-client/verify-client.js     # 43/43
 bash ~/.claude/council-loop/bin/browser-relay-tunnel.sh status
 vintbrowse status      # connected: true
 vintbrowse goto https://example.com && vintbrowse read
@@ -73,3 +73,13 @@ sshd config, so sshd uses its default of `no` — keep it that way.
 Restore both `.before-2MH3CNU-<timestamp>` files beside the installed CLI,
 `browser-relay-tunnel.sh stop`, and revert the companion API commits. The
 previous configuration has no working path to a remote brain at all.
+
+## `fill` / `login` say "no visible field matches" (Y3CAE2G)
+
+Both commands check that every field is visible (8s) before sending a value, and
+`login` does so before it opens the vault. Exit 7 means nothing was filled. The
+message names the active tab's URL: if it is not the page you opened, another
+caller (the Kick jobs share this tab, see QJW9K28) navigated it, so `goto` again.
+If it is the right page, the selector is wrong. DuckDuckGo's search box, for
+example, is `textarea[name=q]`, not `input[name=q]`. Before this check, both cases
+surfaced as `HTTP 504 ... action=FILL_FORM`.

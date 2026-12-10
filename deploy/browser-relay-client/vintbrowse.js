@@ -128,17 +128,46 @@ async function auth() {
   return _token;
 }
 
-async function relay(action, payload, timeout) {
+async function send(action, payload, timeout) {
   const t = await auth();
   const r = await request('POST', '/api/browser/relay/command',
     { action, payload: payload || {}, timeout: timeout || 30000 },
     { Authorization: 'Bearer ' + t, 'X-Agent-Id': AGENT_ID, 'X-Task-Id': TASK_ID || '' });
-  const ok = r.status === 200 && r.body && r.body.ok && r.body.auditLogged === true;
+  return { ok: !!(r.status === 200 && r.body && r.body.ok && r.body.auditLogged === true), r };
+}
+
+async function relay(action, payload, timeout) {
+  const { ok, r } = await send(action, payload, timeout);
   if (!ok) {
     die('relay ' + action + ' failed (HTTP ' + r.status + '): ' +
         ((r.body && (r.body.error || JSON.stringify(r.body))) || 'unknown').toString().slice(0, 400), 5);
   }
   return r.body.result;
+}
+
+// Prove every field is visible BEFORE sending a value (Y3CAE2G). The relay's
+// FILL_FORM waits 30s per absent selector, which is as long as the caller waits,
+// so a selector that matched nothing came back as an opaque HTTP 504 and read as
+// "fill is broken on every page". The usual causes are a stale selector or the
+// shared tab having been navigated elsewhere, so the error names the live URL.
+const FIELD_WAIT_MS = 8000;
+async function requireFields(selectors) {
+  for (const selector of selectors) {
+    const { ok, r } = await send('WAIT_FOR', { selector, timeout: FIELD_WAIT_MS }, 15000);
+    if (ok) continue;
+    const why = String((r.body && r.body.error) || 'unknown');
+    if (!/waitForSelector|Timeout \d+ms exceeded/i.test(why)) {
+      die('relay WAIT_FOR failed (HTTP ' + r.status + '): ' + why.slice(0, 400), 5);
+    }
+    const tabs = await send('LIST_TABS', {}, 10000);
+    const tab = tabs.ok && (tabs.r.body.result.tabs || []).find(x => x.active);
+    // Origin and path only: a query string can carry a login or reset token.
+    const at = tab ? String(tab.url).split(/[?#]/)[0] : 'unknown';
+    die('no visible field matches ' + selector + ' (waited ' + FIELD_WAIT_MS / 1000 + 's). Nothing was filled.\n' +
+        '  The active tab is now: ' + at + '\n' +
+        '  Different from the page you opened? Another caller navigated the shared tab: goto again, then retry.\n' +
+        '  Same page? The selector is wrong: check the field\'s real tag and name.', 7);
+  }
 }
 
 function out(v) {
@@ -180,6 +209,7 @@ CMDS.fill = async function (args) {
   if (process.stdin.isTTY) die('the value must arrive on stdin, never argv:  echo -n "v" | vintbrowse fill ' + sel);
   const value = fs.readFileSync(0, 'utf8').replace(/\n$/, '');
   if (!value) die('empty value on stdin');
+  await requireFields([sel]);
   // FILL_FORM is the relay's verified handler name (FILL_LOGIN does not exist).
   out(await relay('FILL_FORM', { fields: { [sel]: value } }));
 };
@@ -236,6 +266,9 @@ CMDS.login = async function (args) {
   const userSel = argOf('--user-sel', 'input[type="email"], input[name="username"], input[name="email"]');
   const passSel = argOf('--pass-sel', 'input[type="password"]');
   const submitSel = argOf('--submit-sel', null);
+
+  // Before the vault is opened: no form on the page means no credential read.
+  await requireFields([userSel, passSel]);
 
   // Go through vintkey so ONE policy engine and ONE credential ledger govern
   // every credential read in the system. Duplicating the policy check here is

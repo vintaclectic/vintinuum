@@ -7,21 +7,21 @@ const { EventEmitter } = require('node:events');
 const src = fs.readFileSync(path.join(__dirname, 'vintbrowse.js'), 'utf8').split('// ── main ')[0];
 let passes = 0;
 function check(name, fn) { fn(); passes++; console.log('PASS ' + name); }
-function fixture({ remote = true, env = {}, response = { ok:true, auditLogged:true, result:'page' } } = {}) {
+function fixture({ remote = true, env = {}, stdin = null, vault = null, respond = null, response = { ok:true, auditLogged:true, result:'page' } } = {}) {
   const requests = [], output = [];
   const sandbox = {
     URL, Buffer, console,
-    process: { env:{ COUNCIL_AGENT_TOKEN:'fixture-only', ...env }, stderr:{ write:s=>output.push(s) }, stdout:{write:s=>output.push(s)}, exit:n=>{throw Error('EXIT '+n);} },
+    process: { stdin:{isTTY:false}, env:{ COUNCIL_AGENT_TOKEN:'fixture-only', ...env }, stderr:{ write:s=>output.push(s) }, stdout:{write:s=>output.push(s)}, exit:n=>{throw Error('EXIT '+n);} },
     require: name => {
-      if(name === 'fs') return {readFileSync:()=>{throw Error('no env');}, existsSync:()=>remote};
+      if(name === 'fs') return {readFileSync:f=>{if(f===0&&stdin!==null)return stdin;throw Error('no env');}, existsSync:()=>remote};
       if(name === 'os') return {homedir:()=>'/fixture'};
       if(name === 'http') return { request:(options, callback)=> {
         requests.push(options);
-        const req = new EventEmitter(); req.write = () => {}; req.destroy = () => {};
-        req.end = () => {const res=new EventEmitter();res.statusCode=200;callback(res);const body=options.path.includes('/council/auth')?{accessToken:'fixture-jwt'}:response;res.emit('data',JSON.stringify(body));res.emit('end');};
+        const req = new EventEmitter(); req.write = d => {options.sent=JSON.parse(d);}; req.destroy = () => {};
+        req.end = () => {const res=new EventEmitter();res.statusCode=200;callback(res);const body=options.path.includes('/council/auth')?{accessToken:'fixture-jwt'}:(respond?respond(options.sent):response);res.emit('data',JSON.stringify(body));res.emit('end');};
         return req;
       }};
-      if(name === 'child_process') return {execFileSync:()=>{throw Error('local process unexpectedly called');}};
+      if(name === 'child_process') return {execFileSync:(...a)=>{if(vault)return vault(...a);throw Error('local process unexpectedly called');}};
       return require(name);
     },
   };
@@ -48,6 +48,30 @@ function fixture({ remote = true, env = {}, response = { ok:true, auditLogged:tr
   check('resume uses the owner JWT, never a master key',()=>{assert.equal(resume.requests[1].headers.Authorization,'Bearer fixture-jwt');assert.ok(!/X-Master-Key/i.test(JSON.stringify(resume.requests)));});
   await assert.rejects(fixture({response:{ok:false,error:'nope'}}).CMDS.resume(),/EXIT 5/);passes++;console.log('PASS resume failure fails closed');
   check('client never reads the relay or master secret',()=>assert.ok(!/env\.(VINTA_MASTER_KEY|RELAY_AUTH_TOKEN)|['"]X-Master-Key/i.test(src)));
+
+  // Y3CAE2G: a missing field is named fast instead of surfacing as a 30s HTTP 504.
+  const page=(present,url='https://kick.com/?token=secret-query')=>b=>{
+    if(b.action==='WAIT_FOR')return present.includes(b.payload.selector)?{ok:true,auditLogged:true,result:{waited:b.payload.selector}}:{ok:false,error:'page.waitForSelector: Timeout 8000ms exceeded.'};
+    if(b.action==='LIST_TABS')return {ok:true,auditLogged:true,result:{tabs:[{url:'https://other.test/',active:false},{url,active:true}]}};
+    return {ok:true,auditLogged:true,result:{filled:Object.keys(b.payload.fields||{}),count:1}};
+  };
+  const actions=f=>f.requests.map(q=>q.sent&&q.sent.action).filter(Boolean);
+  const hit=fixture({stdin:'typed-value\n',respond:page(['#q'])});await hit.CMDS.fill(['#q']);
+  check('fill proves the field, then fills it',()=>assert.deepEqual(actions(hit),['WAIT_FOR','FILL_FORM']));
+  check('fill forwards the stdin value unchanged',()=>assert.equal(hit.requests.at(-1).sent.payload.fields['#q'],'typed-value'));
+  const miss=fixture({stdin:'typed-value',respond:page([])});
+  await assert.rejects(miss.CMDS.fill(['#q']),/EXIT 7/);passes++;console.log('PASS missing field exits 7');
+  check('missing field never sends the value',()=>assert.ok(!JSON.stringify(miss.requests).includes('typed-value')&&!actions(miss).includes('FILL_FORM')));
+  check('missing field names selector and live page, without its query',()=>{const o=miss.output.join('');assert.ok(o.includes('#q')&&o.includes('https://kick.com/')&&!o.includes('secret-query'));});
+  check('field wait ends before the API deadline',()=>{const b=miss.requests.find(q=>q.sent&&q.sent.action==='WAIT_FOR').sent;assert.ok(b.payload.timeout<b.timeout);});
+  const down=fixture({stdin:'v',respond:()=>({ok:false,error:'relay not connected'})});
+  await assert.rejects(down.CMDS.fill(['#q']),/EXIT 5/);passes++;console.log('PASS relay outage is not reported as a missing field');
+  let reads=0;const vault=()=>{reads++;return 'vault-value';};const login=['demo','--user-sel','#u','--pass-sel','#p'];
+  const noPass=fixture({vault,respond:page(['#u'])});
+  await assert.rejects(noPass.CMDS.login(login),/EXIT 7/);
+  check('login with no password field never opens the vault',()=>assert.ok(reads===0&&!actions(noPass).includes('FILL_FORM')));
+  const full=fixture({vault,respond:page(['#u','#p'])});await full.CMDS.login(login);
+  check('login fills both fields and prints neither value',()=>assert.ok(reads===2&&actions(full).join()==='WAIT_FOR,WAIT_FOR,FILL_FORM'&&!full.output.join('').includes('vault-value')));
 
   const watchdog=fs.readFileSync(path.join(__dirname,'relay-watchdog.sh'),'utf8');
   check('watchdog cannot restart obsolete local brain',()=>assert.ok(!/pm2 restart|VINTA_MASTER_KEY|RELAY_AUTH_TOKEN/.test(watchdog)));
