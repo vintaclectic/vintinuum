@@ -8,13 +8,27 @@ const API = 'https://api.x.com';
 const STATE = '/home/vinta/.claude/council-loop/state/vox-dirhaven-publisher';
 const CREDENTIALS = '/home/vinta/dircomedia/backend/.env';
 const ACCOUNT = Object.freeze({ id: '15806951', username: 'VintaAI' });
-const URL = 'https://dirhaven.com/discover/?utm_source=x&utm_medium=organic_social&utm_campaign=q4435pn_launch&utm_content=intro_a';
-const COPY = "we're building DirHaven for finding public directories and exploring the files inside them. start with a filename or topic, then check the source. public access still isn't a licence.";
-const TEXT = COPY + '\n\n' + URL;
-const HASH = crypto.createHash('sha256').update(TEXT).digest('hex');
 const CAMPAIGN = 'Q4435PN';
-const ASSET = 'x-intro-a';
-const KEY = `${ACCOUNT.id}-${CAMPAIGN}-${ASSET}`;
+const CAMPAIGN_TAG = 'utm_campaign=q4435pn_launch';
+// DGZSN3J decision: the strategy says no bursts but names no interval. 20h keeps at most one post per daily run.
+const MIN_SPACING_MS = 20 * 60 * 60 * 1000;
+// Reviewed copy only. Adding an asset is a code change; the CLI accepts a name, never text.
+function asset(name, copy, url, authorization, destinationMarkers) {
+  const text = copy + '\n\n' + url;
+  return Object.freeze({ name, copy, url, text, authorization, destinationMarkers: Object.freeze(destinationMarkers),
+    hash: crypto.createHash('sha256').update(text).digest('hex'), key: `${ACCOUNT.id}-${CAMPAIGN}-${name}` });
+}
+const ASSETS = Object.freeze(Object.fromEntries([
+  asset('x-intro-a',
+    "we're building DirHaven for finding public directories and exploring the files inside them. start with a filename or topic, then check the source. public access still isn't a licence.",
+    'https://dirhaven.com/discover/?utm_source=x&utm_medium=organic_social&utm_campaign=q4435pn_launch&utm_content=intro_a',
+    'SFQB4J5 relevant DirHaven X promotion; Q4435PN X A original post', ['DirHaven']),
+  asset('x-search-b',
+    "a vague filename is a rough starting point. try the most distinctive phrase you remember, inspect the source, then look at the parent folder. that's the workflow our DirHaven search guide walks through.",
+    'https://dirhaven.com/discover/file-search/?utm_source=x&utm_medium=organic_social&utm_campaign=q4435pn_launch&utm_content=search_b',
+    'DGZSN3J next DirHaven X asset; Q4435PN X B original post', ['DirHaven', 'most distinctive detail', 'Inspect the result title and source', 'View Dir'])
+].map(a => [a.name, a])));
+const DEFAULT_ASSET = 'x-intro-a'; // Keeps the original one-argument commands pointing at the original receipt.
 const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 class Refusal extends Error {
   constructor(code, status) { super(code); this.code = code; if (status) this.status = status; }
@@ -54,8 +68,11 @@ function authorization(method, url, credentials, nonce = crypto.randomBytes(16).
   p.oauth_signature = crypto.createHmac('sha1', enc(credentials.TWITTER_API_SECRET) + '&' + enc(credentials.TWITTER_ACCESS_SECRET)).update(base).digest('base64');
   return 'OAuth ' + Object.keys(p).sort().map(k => `${enc(k)}="${enc(p[k])}"`).join(', ');
 }
-function createPublisher({ stateDir = STATE, credentials, fetchImpl = global.fetch, now = () => new Date().toISOString() } = {}) {
-  const ledgerPath = path.join(stateDir, KEY + '.json');
+function createPublisher({ asset: assetName = DEFAULT_ASSET, stateDir = STATE, credentials, fetchImpl = global.fetch, now = () => new Date().toISOString() } = {}) {
+  if (!Object.hasOwn(ASSETS, assetName)) refuse('asset_refused');
+  const ASSET = ASSETS[assetName];
+  const pathFor = a => path.join(stateDir, a.key + '.json');
+  const ledgerPath = pathFor(ASSET);
   const lockPath = path.join(stateDir, 'publish.lock');
   function directory() {
     try {
@@ -64,14 +81,14 @@ function createPublisher({ stateDir = STATE, credentials, fetchImpl = global.fet
     const st = fs.lstatSync(stateDir);
     if (!st.isDirectory() || st.isSymbolicLink() || (st.mode & 0o077) || st.uid !== process.getuid()) refuse('state_permissions_unsafe');
   }
-  function readLedger() {
+  function readLedger(a = ASSET) {
     try {
-      const fd = fs.openSync(ledgerPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+      const fd = fs.openSync(pathFor(a), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
       try {
         const st = fs.fstatSync(fd);
         if (!st.isFile() || (st.mode & 0o077) || st.uid !== process.getuid()) refuse('ledger_permissions_unsafe');
         const row = JSON.parse(fs.readFileSync(fd, 'utf8'));
-        if (row.key !== KEY || row.hash !== HASH || row.account_id !== ACCOUNT.id || !['pending', 'uncertain', 'rejected', 'published', 'verified'].includes(row.state)) refuse('ledger_invalid');
+        if (row.key !== a.key || row.hash !== a.hash || row.account_id !== ACCOUNT.id || !['pending', 'uncertain', 'rejected', 'published', 'verified'].includes(row.state)) refuse('ledger_invalid');
         return row;
       } finally { fs.closeSync(fd); }
     } catch (e) {
@@ -116,24 +133,45 @@ function createPublisher({ stateDir = STATE, credentials, fetchImpl = global.fet
     if (result.access !== 'read-write') refuse('permission_not_minimum_read_write');
     return { id: user.id, username: user.username, permission: result.access };
   }
+  // Every other asset must be fully settled: a lost or rejected send is reconciled by hand first.
+  function otherReceipts() {
+    return Object.values(ASSETS).filter(a => a !== ASSET).flatMap(a => {
+      const row = readLedger(a);
+      if (!row) return [];
+      if (row.state !== 'verified' || !/^[0-9]+$/.test(row.receipt?.id || '') || !Number.isFinite(Date.parse(row.published_at))) refuse('other_asset_unresolved');
+      return [row];
+    });
+  }
   async function eligibility() {
+    const others = otherReceipts();
     let r;
-    try { r = await fetchImpl(URL, { redirect: 'error', signal: AbortSignal.timeout(15000) }); }
+    try { r = await fetchImpl(ASSET.url, { redirect: 'error', signal: AbortSignal.timeout(15000) }); }
     catch { refuse('destination_unavailable'); }
     if (!r.ok) refuse('destination_http_' + r.status);
-    if (!(await r.text()).includes('DirHaven')) refuse('destination_content_mismatch');
+    const page = await r.text();
+    if (!ASSET.destinationMarkers.every(m => page.includes(m))) refuse('destination_content_mismatch');
     // Full campaign window. Refuse partial history rather than assume unobserved pages are safe.
-    const history = await api('GET', `/2/users/${ACCOUNT.id}/tweets?max_results=100&start_time=2026-12-09T00%3A00%3A00Z&tweet.fields=entities`);
+    const history = await api('GET', `/2/users/${ACCOUNT.id}/tweets?max_results=100&start_time=2026-12-09T00%3A00%3A00Z&tweet.fields=created_at,entities`);
     if (!history.data.meta || !Number.isInteger(history.data.meta.result_count) || history.data.errors || history.data.meta.next_token) refuse('campaign_history_incomplete');
     const posts = history.data.data || [];
     if (!Array.isArray(posts) || posts.length !== history.data.meta.result_count) refuse('campaign_history_invalid');
-    if (posts.some(p => typeof p.text !== 'string' || p.text.includes(COPY.slice(0, 80)) || (p.entities?.urls || []).some(u => (u.expanded_url || '').includes('utm_campaign=q4435pn_launch')))) refuse('campaign_already_posted');
-    return { destination_status: r.status, campaign_posts_checked: posts.length };
+    const links = p => (p.entities?.urls || []).map(u => u.expanded_url || '');
+    if (posts.some(p => typeof p.text !== 'string' || p.text.includes(ASSET.copy.slice(0, 80)) || links(p).includes(ASSET.url))) refuse('campaign_already_posted');
+    // Any other campaign post must be one of our verified receipts, and every receipt must be visible.
+    const known = new Set(others.map(o => o.receipt.id));
+    if (posts.some(p => !known.has(p.id) && (links(p).some(l => l.includes(CAMPAIGN_TAG)) || Object.values(ASSETS).some(a => p.text.includes(a.copy.slice(0, 80)))))) refuse('campaign_already_posted');
+    if ([...known].some(id => !posts.some(p => p.id === id))) refuse('prior_receipt_not_in_history');
+    const times = [...posts.map(p => Date.parse(p.created_at)), ...others.map(o => Date.parse(o.published_at))];
+    const current = Date.parse(now());
+    if (!times.every(Number.isFinite) || !Number.isFinite(current)) refuse('campaign_history_invalid');
+    const sinceLast = times.length ? current - Math.max(...times) : null;
+    if (sinceLast !== null && sinceLast < MIN_SPACING_MS) refuse('posting_spacing_not_met');
+    return { destination_status: r.status, campaign_posts_checked: posts.length, prior_receipts: [...known], hours_since_last_post: sinceLast === null ? null : Math.round(sinceLast / 36000) / 100 };
   }
   async function inspect() {
     directory();
     const ledger = readLedger();
-    return { account: await identity(), campaign: CAMPAIGN, asset: ASSET, hash: HASH, text: TEXT, ledger_state: ledger?.state || 'not_attempted', ...(ledger ? {} : { eligibility: await eligibility() }) };
+    return { account: await identity(), campaign: CAMPAIGN, asset: ASSET.name, hash: ASSET.hash, text: ASSET.text, ledger_state: ledger?.state || 'not_attempted', ...(ledger ? {} : { eligibility: await eligibility() }) };
   }
   async function readback(row) {
     if (!/^[0-9]+$/.test(row?.receipt?.id || '')) refuse('receipt_missing');
@@ -143,9 +181,9 @@ function createPublisher({ stateDir = STATE, credentials, fetchImpl = global.fet
     // X replaces the supplied URL with t.co. Expand only supplied, matching URL entities.
     let expanded = post.text;
     for (const u of post.entities?.urls || []) {
-      if (u.expanded_url === URL && typeof u.url === 'string') expanded = expanded.replace(u.url, URL);
+      if (u.expanded_url === ASSET.url && typeof u.url === 'string') expanded = expanded.replace(u.url, ASSET.url);
     }
-    if (expanded !== TEXT) refuse('readback_text_mismatch');
+    if (expanded !== ASSET.text) refuse('readback_text_mismatch');
     return { ...row, state: 'verified', verified_at: now() };
   }
   async function run(action) {
@@ -166,11 +204,11 @@ function createPublisher({ stateDir = STATE, credentials, fetchImpl = global.fet
       if (existing) refuse('duplicate_or_unresolved_attempt');
       const account = await identity();
       const eligible = await eligibility();
-      const row = { key: KEY, campaign: CAMPAIGN, asset: ASSET, hash: HASH, account_id: account.id, account_username: account.username, permission: account.permission, authorization: 'SFQB4J5 relevant DirHaven X promotion; Q4435PN X A original post', eligible, attempted_at: now(), state: 'pending' };
+      const row = { key: ASSET.key, campaign: CAMPAIGN, asset: ASSET.name, hash: ASSET.hash, account_id: account.id, account_username: account.username, permission: account.permission, authorization: ASSET.authorization, eligible, attempted_at: now(), state: 'pending' };
       persist(row, true);
       let posted;
       try {
-        posted = await api('POST', '/2/tweets', { text: TEXT });
+        posted = await api('POST', '/2/tweets', { text: ASSET.text });
         const id = posted.data?.data?.id;
         if (!/^[0-9]+$/.test(id || '') || posted.data.errors) refuse('create_receipt_invalid');
         row.state = 'published';
@@ -202,8 +240,8 @@ function createPublisher({ stateDir = STATE, credentials, fetchImpl = global.fet
 if (require.main === module) {
   (async () => {
     try {
-      if (process.argv.length !== 3) refuse('usage_inspect_publish_or_readback');
-      const result = await createPublisher({ credentials: loadCredentials() }).run(process.argv[2]);
+      if (process.argv.length < 3 || process.argv.length > 4) refuse('usage_action_and_optional_asset');
+      const result = await createPublisher({ asset: process.argv[3], credentials: loadCredentials() }).run(process.argv[2]);
       console.log(JSON.stringify(result, null, 2));
     } catch (e) {
       // Never stringify provider errors, credentials, headers or arbitrary exception messages.
@@ -212,4 +250,4 @@ if (require.main === module) {
     }
   })();
 }
-module.exports = { createPublisher, loadCredentials, authorization, Refusal, ACCOUNT, TEXT, COPY, URL, HASH, KEY };
+module.exports = { createPublisher, loadCredentials, authorization, Refusal, ACCOUNT, ASSETS, DEFAULT_ASSET, MIN_SPACING_MS };
