@@ -83,7 +83,21 @@ function fixture({ remote = true, env = {}, stdin = null, vault = null, respond 
   await assert.rejects(noPass.CMDS.login(login),/EXIT 7/);
   check('login with no password field never opens the vault',()=>assert.ok(reads===0&&!actions(noPass).includes('FILL_FORM')));
   const full=fixture({vault,respond:page(['#u','#p'])});await full.CMDS.login(login);
-  check('login fills both fields and prints neither value',()=>assert.ok(reads===2&&actions(full).join()==='WAIT_FOR,WAIT_FOR,FILL_FORM'&&!full.output.join('').includes('vault-value')));
+  check('login fills both fields and prints neither value',()=>assert.ok(reads===2&&actions(full).join()==='WAIT_FOR,WAIT_FOR,WAIT_FOR,FILL_FORM'&&!full.output.join('').includes('vault-value')));
+
+  // Red-seat F1: the username field vanishes while the password field is being proven.
+  reads=0;let gone=false;const both=page(['#u','#p']),passOnly=page(['#p']);
+  const vanish=fixture({vault,respond:b=>{const res=(gone?passOnly:both)(b);if(b.action==='WAIT_FOR'&&b.payload.selector==='#p')gone=true;return res;}});
+  await assert.rejects(vanish.CMDS.login(login),/EXIT 7/);
+  check('login never opens the vault when the username field vanishes mid-check',()=>assert.ok(reads===0&&!actions(vanish).includes('FILL_FORM')));
+  // Red-seat F2: FILL_FORM answers ok but did not fill every field.
+  for (const filled of [[],['#u']]) {
+    const partial=fixture({vault,respond:b=>b.action==='FILL_FORM'?{ok:true,auditLogged:true,result:{filled,count:filled.length}}:both(b)});
+    await assert.rejects(partial.CMDS.login([...login,'--submit-sel','#go']),/EXIT 5/);
+    check('login with '+filled.length+'/2 fields filled fails, never submits, prints no value',()=>{const o=partial.output.join('');assert.ok(!actions(partial).includes('CLICK')&&!o.includes('filled credentials')&&!o.includes('vault-value')&&o.includes('#p'));});
+  }
+  const unfilled=fixture({stdin:'typed-value',respond:b=>b.action==='FILL_FORM'?{ok:true,auditLogged:true,result:{filled:[],count:0}}:both(b)});
+  await assert.rejects(unfilled.CMDS.fill(['#u']),/EXIT 5/);passes++;console.log('PASS fill that filled nothing is a failure');
 
   const watchdog=fs.readFileSync(path.join(__dirname,'relay-watchdog.sh'),'utf8');
   check('watchdog cannot restart obsolete local brain',()=>assert.ok(!/pm2 restart|VINTA_MASTER_KEY|RELAY_AUTH_TOKEN/.test(watchdog)));

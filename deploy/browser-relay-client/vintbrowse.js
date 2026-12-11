@@ -152,7 +152,9 @@ async function relay(action, payload, timeout) {
 // shared tab having been navigated elsewhere, so the error names the live URL.
 const FIELD_WAIT_MS = 8000;
 async function requireFields(selectors) {
-  for (const selector of selectors) {
+  // Every field but the last is proven twice: waiting on a later field gives the
+  // page up to 8s to drop an earlier one. A field still there answers at once.
+  for (const selector of [...selectors, ...selectors.slice(0, -1)]) {
     const { ok, r } = await send('WAIT_FOR', { selector, timeout: FIELD_WAIT_MS }, 15000);
     if (ok) continue;
     const why = String((r.body && r.body.error) || 'unknown');
@@ -172,6 +174,17 @@ async function requireFields(selectors) {
         '  The active tab is now: ' + at + '\n' +
         '  Different from the page you opened? Another caller navigated the shared tab: goto again, then retry.\n' +
         '  Same page? The selector is wrong: check the field\'s real tag and name.', 7);
+  }
+}
+
+// The relay's FILL_FORM swallows a per-field error and still answers ok with that
+// selector missing from `filled`, so ok alone does not mean the value landed.
+function requireFilled(result, selectors) {
+  const filled = result && Array.isArray(result.filled) ? result.filled : [];
+  const missed = selectors.filter(s => !filled.includes(s));
+  if (missed.length) {
+    die('the relay did not confirm filling: ' + missed.join(' | ') + '\n' +
+        '  The page may have changed, or the field is disabled or read-only. Nothing was submitted.', 5);
   }
 }
 
@@ -216,7 +229,9 @@ CMDS.fill = async function (args) {
   if (!value) die('empty value on stdin');
   await requireFields([sel]);
   // FILL_FORM is the relay's verified handler name (FILL_LOGIN does not exist).
-  out(await relay('FILL_FORM', { fields: { [sel]: value } }));
+  const result = await relay('FILL_FORM', { fields: { [sel]: value } });
+  requireFilled(result, [sel]);
+  out(result);
 };
 
 CMDS.text = async function (args) {
@@ -298,6 +313,7 @@ CMDS.login = async function (args) {
     { Authorization: 'Bearer ' + t, 'X-Agent-Id': AGENT_ID, 'X-Task-Id': TASK_ID || '' });
   const ok = r.status === 200 && r.body && r.body.ok && r.body.auditLogged === true;
   if (!ok) die('login fill failed (HTTP ' + r.status + '): ' + JSON.stringify(r.body).slice(0, 300), 5);
+  requireFilled(r.body.result, [userSel, passSel]);
   say('vintbrowse: filled credentials for "' + site + '" (values never entered this process\'s output)');
 
   if (submitSel) out(await relay('CLICK', { selector: submitSel }));

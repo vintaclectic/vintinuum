@@ -46,7 +46,7 @@ otherwise leave the machine in the clear).
 ## Verify
 
 ```sh
-node deploy/browser-relay-client/verify-client.js     # 47/47
+node deploy/browser-relay-client/verify-client.js     # 51/51
 bash ~/.claude/council-loop/bin/browser-relay-tunnel.sh status
 vintbrowse status      # connected: true
 vintbrowse goto https://example.com && vintbrowse read
@@ -83,3 +83,7 @@ caller (the Kick jobs share this tab, see QJW9K28) navigated it, so `goto` again
 If it is the right page, the selector is wrong. DuckDuckGo's search box, for
 example, is `textarea[name=q]`, not `input[name=q]`. Before this check, both cases
 surfaced as `HTTP 504 ... action=FILL_FORM`.
+
+Exit 5 with `the relay did not confirm filling` means the fields were visible but
+the relay reported at least one as not filled (it swallows per-field errors).
+`login` then stops before clicking submit.
