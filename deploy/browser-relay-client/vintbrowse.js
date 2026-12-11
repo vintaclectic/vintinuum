@@ -161,9 +161,14 @@ async function requireFields(selectors) {
     }
     const tabs = await send('LIST_TABS', {}, 10000);
     const tab = tabs.ok && (tabs.r.body.result.tabs || []).find(x => x.active);
-    // Origin and path only: a query string can carry a login or reset token.
-    const at = tab ? String(tab.url).split(/[?#]/)[0] : 'unknown';
-    die('no visible field matches ' + selector + ' (waited ' + FIELD_WAIT_MS / 1000 + 's). Nothing was filled.\n' +
+    // Only HTTP(S) origin is safe: userinfo, path, query and fragments may
+    // contain credentials. Malformed/non-web URLs must not echo raw input.
+    let at = 'unknown';
+    try {
+      const url = new URL(tab && tab.url);
+      if (url.protocol === 'https:' || url.protocol === 'http:') at = url.origin;
+    } catch (_) {}
+    die('no visible field matches ' + selector + ' (visibility check failed; limit ' + FIELD_WAIT_MS / 1000 + 's). Nothing was filled.\n' +
         '  The active tab is now: ' + at + '\n' +
         '  Different from the page you opened? Another caller navigated the shared tab: goto again, then retry.\n' +
         '  Same page? The selector is wrong: check the field\'s real tag and name.', 7);

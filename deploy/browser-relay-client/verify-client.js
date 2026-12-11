@@ -62,7 +62,19 @@ function fixture({ remote = true, env = {}, stdin = null, vault = null, respond 
   const miss=fixture({stdin:'typed-value',respond:page([])});
   await assert.rejects(miss.CMDS.fill(['#q']),/EXIT 7/);passes++;console.log('PASS missing field exits 7');
   check('missing field never sends the value',()=>assert.ok(!JSON.stringify(miss.requests).includes('typed-value')&&!actions(miss).includes('FILL_FORM')));
-  check('missing field names selector and live page, without its query',()=>{const o=miss.output.join('');assert.ok(o.includes('#q')&&o.includes('https://kick.com/')&&!o.includes('secret-query'));});
+  check('missing field names selector and live page, without its query',()=>{const o=miss.output.join('');assert.ok(o.includes('#q')&&o.includes('https://kick.com')&&!o.includes('secret-query'));});
+  for (const url of ['https://synthetic-user:synthetic-pass@example.test/reset/synthetic-token?query-token=hidden#fragment-token', 'data:text/plain,synthetic-pass', 'not-a-url-synthetic-pass']) {
+    const redact=fixture({stdin:'v',respond:page([],url)});
+    await assert.rejects(redact.CMDS.fill(['#q']),/EXIT 7/);
+    check('missing-field diagnostic redacts credentials from '+url.split(':')[0],()=>{
+      const o=redact.output.join('');
+      assert.ok(!/synthetic-user|synthetic-pass|synthetic-token|query-token|fragment-token|not-a-url/.test(o));
+      assert.ok(o.includes(url.startsWith('https:')?'https://example.test':'unknown'));
+    });
+  }
+  const invalid=fixture({stdin:'v',respond:()=>({ok:false,error:'page.waitForSelector: SyntaxError invalid selector'})});
+  await assert.rejects(invalid.CMDS.fill(['[']),/EXIT 7/);
+  check('early visibility error never claims the full wait elapsed',()=>assert.ok(!invalid.output.join('').includes('waited 8s')&&invalid.output.join('').includes('limit 8s')));
   check('field wait ends before the API deadline',()=>{const b=miss.requests.find(q=>q.sent&&q.sent.action==='WAIT_FOR').sent;assert.ok(b.payload.timeout<b.timeout);});
   const down=fixture({stdin:'v',respond:()=>({ok:false,error:'relay not connected'})});
   await assert.rejects(down.CMDS.fill(['#q']),/EXIT 5/);passes++;console.log('PASS relay outage is not reported as a missing field');
