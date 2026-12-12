@@ -20,6 +20,67 @@ Windows 11 Pro").
 
 ---
 
+---
+
+## ⛔ READ THIS FIRST — what a 2026-12-12 attempt MEASURED on this host
+
+A seat tried to execute this runbook end to end, headlessly, on 2026-12-12 and
+**could not**. Four facts were measured, not inferred, and each one would have
+cost the next agent an hour:
+
+1. **Phase A is DONE.** The reboot happened (`LastBootUpTime` →
+   `2026-12-11 19:00:28`), `Containers-DisposableClientVM` took effect, and
+   `C:\Windows\System32\WindowsSandbox.exe` now **exists**. `CmService` is
+   `Running`. Edition is `Microsoft Windows 11 Pro`. **Skip Phase A entirely.**
+2. **`.wsb` has NO file association on this machine**, so `Start-Process
+   vint.wsb` opens a **DEFAULT** sandbox — no mapped folders, no LogonCommand,
+   no error message, nothing produced. Measured: `assoc .wsb` → *"File
+   association not found for extension .wsb"*, while `ftype Windows.Sandbox` →
+   `%SystemRoot%\System32\WindowsSandbox.exe "%1"` is registered. **The config
+   must be passed as an argument:**
+   `Start-Process 'C:\Windows\System32\WindowsSandbox.exe' -ArgumentList '<path>\vint.wsb'`
+   Prove it took, every time, before you wait on anything:
+   ```powershell
+   Get-CimInstance Win32_Process -Filter "Name like '%Sandbox%'" | Select-Object Name,CommandLine
+   ```
+   `WindowsSandboxRemoteSession.exe` must show your `.wsb` path. (It did, once
+   the argument form was used.)
+3. **With the config applied, the guest still never reached logon.** The
+   decisive test: a `.wsb` with **no mapped folder at all** and
+   `<Command>cmd.exe /c shutdown /s /t 20 /f</Command>` — if logon were
+   reached, the session would end ~20s in. It was **still alive 350 s later**.
+   A read-write mapped folder was likewise never written in 13 minutes. So
+   `<LogonCommand>` does not execute here, and **no automated run is possible
+   from a non-interactive seat** until that changes.
+4. **Two sessions crashed Windows Sandbox itself.** `Application Error` 1000:
+   `WindowsSandboxServer.exe` version `0.8.114.0`, faulting module
+   `ntdll.dll`, **exception `0xc00000fd` (stack overflow)**. A bare
+   `WindowsSandbox.exe` with no config stayed up >150 s, so the app starts —
+   it is the configured session that dies or stalls.
+
+**What this means for whoever picks this up:**
+
+- **An interactive Sandbox session is another option.** If the guest reaches a desktop, follow Phase C. No interactive run has been recorded.
+- **Or make the LogonCommand fire** and the whole thing is one command:
+  `desktop-runtime/test/fresh-vm/stage-and-launch.ps1` stages the share,
+  parse-checks the guest script, launches with the **argument** form, uses a new per-run evidence directory, and waits for `C:\out\DONE`. The guest-side
+  script `desktop-runtime/test/fresh-vm/run-vm.ps1` performs the entire
+  recorded run (bare-machine evidence → silent install → pinned-Node provision
+  → start/health/task round-trip → **GUI window** → stop → the full 42-check
+  harness against the *installed* payload → silent uninstall → leftover sweep)
+  and writes `fresh-vm-transcript.txt`, `verifier-output.txt`, `result.json`
+  and `DONE` back to the host. The launcher checks the result counts and requires both transcripts. A window title records window creation only. Confirm the rendered workspace visually in C7.
+- **Free RAM was 5.9 GB of 31.9 GB** at the time (WSL holds most of the rest).
+  If the stall is resource starvation, `wsl --shutdown` before launching the
+  sandbox is the cheapest thing to try first.
+- **Hyper-V (Phase A-alt) is closed to an unelevated seat**: `hcsdiag list` →
+  *"Insufficient privileges. Only administrators or users that are members of
+  the Hyper-V Administrators user group…"*. It needs elevation plus an ISO.
+
+The launcher now requests 4 GiB after the 8 GiB attempt on a host with 5.9 GB free. Guest startup with this setting remains unverified. The host output directory contained only the probe configuration on recheck.
+
+---
+
 ## Why Windows Sandbox and not Hyper-V
 
 Verified on this host 2026-12-09:
