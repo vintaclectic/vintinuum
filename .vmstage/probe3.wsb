@@ -1,0 +1,7 @@
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <Networking>Enable</Networking>
+  <LogonCommand>
+    <Command>cmd.exe /c shutdown /s /t 20 /f</Command>
+  </LogonCommand>
+</Configuration>
