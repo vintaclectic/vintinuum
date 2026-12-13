@@ -1,0 +1,1 @@
+{"state":"OPEN","consecutiveFailures":4,"openedAt":1797130211556,"lastError":"spawn failed: ENOENT: no such file or directory, open '/home/vinta/vintinuum/.task-M86WX25-merit/node_modules/robinhood-for-agents/package.json'","updatedAt":"2026-12-13T02:50:11.556Z"}
