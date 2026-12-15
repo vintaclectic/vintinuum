@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-12-15T04:04:54.913297+00:00",
+  "access": "authorized owner SSH, SQLite mode=ro, query_only=ON; aggregates/schema only",
+  "campaign_window": [
+    "2026-12-09",
+    "2026-12-15"
+  ],
+  "campaign_sessions": 0,
+  "campaign_sessions_by_day": [],
+  "consent_relevant_schema": [],
+  "campaign_paid_conversions": "unknown"
+}

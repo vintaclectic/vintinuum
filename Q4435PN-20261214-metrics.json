@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-15T04:03:55.225Z",
+  "assets": [
+    {
+      "asset": "x-intro-a",
+      "readback": {
+        "state": "verified",
+        "id": "2130856220936352202",
+        "account_id": "15806951"
+      },
+      "metrics_http": 200,
+      "metrics": {
+        "bookmark_count": 0,
+        "impression_count": 9,
+        "like_count": 1,
+        "quote_count": 0,
+        "reply_count": 0,
+        "retweet_count": 0
+      },
+      "pinned_author": true
+    },
+    {
+      "asset": "x-search-b",
+      "readback": {
+        "state": "verified",
+        "id": "2131170989144703391",
+        "account_id": "15806951"
+      },
+      "metrics_http": 200,
+      "metrics": {
+        "bookmark_count": 0,
+        "impression_count": 6,
+        "like_count": 0,
+        "quote_count": 0,
+        "reply_count": 0,
+        "retweet_count": 0
+      },
+      "pinned_author": true
+    }
+  ]
+}
