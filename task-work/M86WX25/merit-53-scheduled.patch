@@ -1,0 +1,24 @@
+--- a/trading-runtime.js
++++ b/trading-runtime.js
+@@ -67,9 +67,19 @@
+   return policy;
+ }
+ 
++// Lord Vinta's scheduled adjustment: Monday 2026-12-14 00:00 New York (EST).
++// A subsequent explicit policy update wins, so the owner can change it normally.
++const MERIT_CHANGE_AT = Date.parse('2026-12-14T05:00:00Z');
+ function getAutomation() {
+-  try { return validate({ ...defaults, ...JSON.parse(fs.readFileSync(policyFile, 'utf8')) }); }
+-  catch (err) { return { ...defaults, ...(err.code === 'ENOENT' ? {} : { error: 'Automation settings unreadable; automatic execution disabled' }) }; }
++  try {
++    const saved = JSON.parse(fs.readFileSync(policyFile, 'utf8'));
++    const policy = validate({ ...defaults, ...saved });
++    if (Date.now() >= MERIT_CHANGE_AT && !(Date.parse(saved.updatedAt) >= MERIT_CHANGE_AT)) policy.minMerit = 53;
++    return policy;
++  } catch (err) {
++    if (err.code === 'ENOENT') return { ...defaults, minMerit: Date.now() >= MERIT_CHANGE_AT ? 53 : defaults.minMerit };
++    return { ...defaults, error: 'Automation settings unreadable; automatic execution disabled' };
++  }
+ }
+ 
+ function updateAutomation(patch) {

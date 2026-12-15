@@ -1,0 +1,16 @@
+--- a/bin/vintask-gui.html
++++ b/bin/vintask-gui.html
+@@ -23138,7 +23138,12 @@
+     ib.disabled=true;
+     const res=await fetch('/api/respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answer})}).then(r=>r.json()).catch(()=>({ok:false}));
+     toast(res.ok?'✓ Sent to the council — task requeued with your answer':'Send failed — try again',res.ok);
+-    if(res.ok){ closeDrawer(); loadTasks(); } else { ib.disabled=false; }
++    if(res.ok){
++      loadTasks();
++      // Keep the answered card and its attached files accessible. Do not reopen
++      // a card if the user navigated away while the response was in flight.
++      if(DRAWER.openId===id) refreshDrawer();
++    } else { ib.disabled=false; }
+     return;
+   }
+   // task actions in drawer footer handled separately via #dActs
