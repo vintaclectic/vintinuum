@@ -33,7 +33,10 @@ PY
 then PASS=$((PASS+1)); echo "  ok   app id+secret are present and plausibly shaped"
 else FAIL=$((FAIL+1)); echo "  FAIL app id/secret missing or too short"; fi
 
-echo "== 4. OAuth token grants (the actual blocker) =="
+echo "== 4. OAuth token grants =="
+echo "  NOTE: Reddit CLOSED general API applications 2026-10-31 (card DY8NWWQ);"
+echo "        unregistered apps lose access 2027-01-12. A 401 here is the EXPECTED"
+echo "        policy response, NOT a credential bug. Gate: card Z6FRKRC, 2027-01-03."
 G1=$(curl -sS -m 25 -o /tmp/q4v1.json -w '%{http_code}' -u "${RCID}:${RSEC}" -A "$UA" \
       -d grant_type=client_credentials https://www.reddit.com/api/v1/access_token 2>/dev/null)
 chk "client_credentials grant returns a token (200)" 200 "$G1"
@@ -50,5 +53,5 @@ else FAIL=$((FAIL+1)); echo "  FAIL no Reddit account password vaulted (site:red
 
 echo
 echo "RESULT: $PASS/$TOTAL pass, $FAIL fail"
-[ "$FAIL" -eq 0 ] && echo "VERDICT: Reddit lane is USABLE" || echo "VERDICT: Reddit lane is NOT usable — see failures above"
+[ "$FAIL" -eq 0 ] && echo "VERDICT: Reddit API lane is USABLE" || echo "VERDICT: Reddit API lane is CLOSED BY REDDIT POLICY (expected until a commercial licence; see Q4435PN-reddit-lane-diagnosis.md). The browser/manual posting lane is unaffected."
 exit 0

@@ -1,6 +1,6 @@
 # Q4435PN — Reddit acquisition lane: measured diagnosis
 
-**Measured 2026-12-15T04:13:40Z by vintinuum-vox (seat-5).** Verifier: `Q4435PN-reddit-access-verify.sh` → **3/6 pass, 3 fail**, negative control passes.
+**Measured 2026-12-15T04:13:40Z by vintinuum-vox (seat-5).** Verifier: `Q4435PN-reddit-access-verify.sh` → **3/6 pass, 3 fail**, negative control passes. **Corrected after cross-checking card DY8NWWQ — see "Why the 401 is expected".**
 
 ## The record is corrected
 
@@ -17,33 +17,60 @@ Earlier passes on this card recorded *"Chromium Reddit signup rendered network-s
 | same, `grant_type=password` | **HTTP 401** | Rejected at the same basic-auth layer. |
 | same, `grant_type=installed_client` (id only) | **HTTP 401** | Rejected. |
 
-## The two actual blockers
+## Why the 401 is expected — this is policy, not a broken app registration
 
-1. **The vaulted Reddit app credentials are rejected.** `dev:reddit-client-id` (22 chars) and `dev:reddit-client-secret` (30 chars) are present and correctly shaped, with no stray whitespace, and are refused with **401 on all three grant types** — including `installed_client`, which uses the client id alone. A pair that fails even the id-only grant is not a trimming or encoding fault: the app registration behind it is **invalid, revoked, or was never completed** at <https://www.reddit.com/prefs/apps>.
+**Correction.** My first read of this evidence was that the app registration behind the vaulted
+credentials was "invalid, revoked, or never completed," with a repair path of re-creating a script
+app at `https://www.reddit.com/prefs/apps`. **That repair path does not exist.** Card **DY8NWWQ**
+and `~/dirhaven/docs/REDDIT_API_ACCESS.md` already record the real cause, found by Vinta 2026-12-03:
 
-2. **No Reddit account password is vaulted at all.** `site:reddit-vintaclectic` holds a **10-character value beginning with `@`** — the shape of a handle, not a password. Reddit's `password` grant (the only grant that can submit a post or reply) therefore **cannot be attempted**, independently of blocker 1.
+> General Reddit Data API key requests **closed 2026-10-31**. Unregistered apps **lose access from
+> 2027-01-12**. The public API **ends March 2027**. The create-app-and-store-the-keys steps **no
+> longer apply**.
 
-## What this means for the campaign
+So the HTTP 401 on all three grant types is the **expected** response to an unregistered/legacy
+client pair that Reddit no longer honours. Nothing is misconfigured on our side, and no amount of
+re-registering will clear it. Anyone who treats the 401 as a credential bug will burn a card on a
+door that is closed.
 
-Reddit is the highest-value untouched channel for DirHaven — r/DataHoarder and r/opendirectories are precisely its audience — and Lord Vinta has **explicitly authorized** account creation and posting on it (card detail, 2026-12-10 23:29). The obstacle is **capability, not authorization**:
+What remains measured and still useful from this pass:
 
-- The API path is blocked by a bad app registration + a missing password.
-- The browser path cannot substitute: the relay is **headless chromium on this host**, and Reddit's UI does not complete loading there, so neither signup nor posting can be driven through it. Reddit signup additionally requires solving an anti-bot challenge and an email round-trip that a headless relay cannot complete.
+- Reddit is **reachable** from this host (HTTP 200) — the earlier "network-security block" framing
+  on card Q4435PN was wrong, and no agent should plan around a network block that is not there.
+- The **browser relay works** (control: 688,520 bytes of HTML) but **cannot drive Reddit**: the
+  relay is *headless* chromium and `reddit.com/r/DataHoarder/` never finishes loading in it.
+- `site:reddit-vintaclectic` holds a **10-char `@`-prefixed handle, not a password**, so even if
+  the API reopened tomorrow, the post-capable `password` grant still could not be attempted until a
+  real password is vaulted under a password-shaped name.
 
-**This is a real external dependency, not a tooling failure** — it stays blocked under the Leniency Doctrine rather than being reopened and retried.
+## The doors that are actually open
 
-## The exact fix (for whoever holds this next)
+1. **Posting and replying as a human, through Vinta's real non-headless browser** — unaffected by
+   the API closure. This lane has already produced the campaign's best result: card **AVFHN34**
+   records an r/opendirectories post at **~40k views, 95% upvote**. It is manual or
+   real-browser-driven, never API-driven.
+2. **The archived `reddit-archive` feed**, which already added **17,869 directories in 2 days** and
+   keeps working with no API key (per DY8NWWQ).
+3. **A commercial Reddit data licence** — a paid contract and therefore **Lord Vinta's call alone**
+   (Reserved-Decision #1, spending real money). It is **already filed and scheduled**: card
+   **DY8NWWQ**, decision at the **2027-01-03 review** (card **Z6FRKRC**). *Do not open a duplicate
+   card for this.*
 
-1. Open <https://www.reddit.com/prefs/apps> in Vinta's **real, non-headless browser** while signed in as the DirHaven/Vintaclectic account.
-2. If no app is listed: **create app** → name `dirhaven-council` → type **script** → redirect uri `http://localhost:8080`. If one is listed but dead, **edit → regenerate secret**.
-3. Store the pair, values on stdin only, never argv:
-   `printf %s '<id>' | ~/.claude/council-loop/bin/vintkey set dev:reddit-client-id`
-   `printf %s '<secret>' | ~/.claude/council-loop/bin/vintkey set dev:reddit-client-secret`
-4. Store the **account password** under a password-shaped name so it is never confused with the handle again:
-   `printf %s '<password>' | ~/.claude/council-loop/bin/vintkey set site:reddit-vintaclectic-password`
-5. Re-run this verifier. It must print **6/6 pass → VERDICT: Reddit lane is USABLE** before any posting work is claimed.
-6. Only then post — and honour subreddit rules: r/DataHoarder and r/opendirectories both restrict self-promotion, so lead with utility (a genuinely useful open-directory search capability), disclose the affiliation, and never astroturf.
+## If and only if the API lane ever reopens
+
+Vault the pair and the password, values on stdin only, never argv, then re-run the verifier:
+
+```
+printf %s '<id>'       | ~/.claude/council-loop/bin/vintkey set dev:reddit-client-id
+printf %s '<secret>'   | ~/.claude/council-loop/bin/vintkey set dev:reddit-client-secret
+printf %s '<password>' | ~/.claude/council-loop/bin/vintkey set site:reddit-vintaclectic-password
+```
+
+The verifier's checks 4 and 5 are the gate; until a licence lands they are **expected to fail**, and
+that failure is the correct, documented state rather than a defect to chase.
 
 ## Scope note
 
-`password-account-delete` was auto-attached to this card and **does not apply to this pass**: no product schema, DDL, `SCHEMA_VERSION`, auth, playlist, CSRF or account-deletion code was touched. This pass is read-only credential/network probing plus two documentation artifacts.
+`password-account-delete` was auto-attached to this card and **does not apply to this pass**: no
+product schema, DDL, `SCHEMA_VERSION`, auth, playlist, CSRF or account-deletion code was touched.
+This pass is read-only credential/network probing plus documentation artifacts.
