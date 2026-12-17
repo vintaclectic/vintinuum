@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="DirCoMedia">
+  <rect width="180" height="180" fill="#050604"/>
+  <rect x="5" y="5" width="170" height="170" rx="37" fill="none" stroke="#b9ff5a" stroke-opacity=".52" stroke-width="3"/>
+  <path d="M43 55h31c25 0 41 14 41 35s-16 35-41 35H43V55Zm25 19v32h6c10 0 16-6 16-16s-6-16-16-16h-6Z" fill="#f2efe3"/>
+  <path d="M132 57 151 90l-19 33h-22l19-33-19-33h22Z" fill="#b9ff5a"/>
+  <circle cx="133" cy="90" r="6" fill="#55d6ff"/>
+</svg>

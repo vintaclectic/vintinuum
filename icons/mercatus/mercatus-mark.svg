@@ -12,6 +12,7 @@
       <stop offset="1" stop-color="#8a6f26"/>
     </linearGradient>
   </defs>
+  <rect width="64" height="64" fill="#040810"/>
   <rect x="1" y="1" width="62" height="62" rx="14" fill="#040810"/>
   <rect x="1.75" y="1.75" width="60.5" height="60.5" rx="13.25" fill="none" stroke="#c8a84b" stroke-opacity=".45" stroke-width="1.5"/>
   <g id="wl" fill="#c8a84b" fill-opacity=".92">

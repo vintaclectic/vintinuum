@@ -1,0 +1,13 @@
+{
+  "name": "DirCoMedia",
+  "short_name": "DirCoMedia",
+  "start_url": "/dircomedia.html",
+  "display": "standalone",
+  "background_color": "#050604",
+  "theme_color": "#11120d",
+  "icons": [
+    { "src": "dircomedia-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "dircomedia-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "dircomedia-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
