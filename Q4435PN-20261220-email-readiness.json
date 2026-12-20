@@ -1,0 +1,27 @@
+{
+  "task": "Q4435PN",
+  "observed_at": "2026-12-20T13:51:40.995833+00:00",
+  "source": "dirhaven-vps production SQLite mode=ro; PRAGMA query_only=ON; aggregate queries only",
+  "accounts": 711,
+  "marketing_email_consent_rows": 1,
+  "marketing_consent_events_rows": 1,
+  "marketing_suppression_rows": 1,
+  "consented_accounts": 1,
+  "eligible_upper_bound": 1,
+  "eligible_exact": null,
+  "smtp_env_keys_present": ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"],
+  "production_env_smtp_handshake": {
+    "observed_at": "2026-12-20T13:52:05.858Z",
+    "result": "passed",
+    "messages_sent": 0,
+    "running_process_config_verified": false
+  },
+  "production_emailService_symbols": {
+    "marketingSendGate": false,
+    "buildUnsubscribeHeaders": false,
+    "List-Unsubscribe": false,
+    "sendCampaign": false
+  },
+  "paid_conversions": "unknown",
+  "next_build_task": "2437V29"
+}
