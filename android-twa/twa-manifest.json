@@ -13,27 +13,27 @@
   "backgroundColor": "#010306",
   "enableNotifications": true,
   "startUrl": "/brain.html?source=twa",
-  "iconUrl": "https://vintinuum.com/icons/icon-512.png",
-  "maskableIconUrl": "https://vintinuum.com/icons/icon-maskable-512.png",
-  "monochromeIconUrl": "https://vintinuum.com/icons/icon-maskable-512.png",
+  "iconUrl": "https://vintinuum.com/icons/vintinuum-mobile-512.png?v=20261220",
+  "maskableIconUrl": "https://vintinuum.com/icons/vintinuum-mobile-maskable-512.png?v=20261220",
+  "monochromeIconUrl": "https://vintinuum.com/icons/vintinuum-mobile-maskable-512.png?v=20261220",
   "shortcuts": [
     {
       "name": "Begin",
       "shortName": "Begin",
       "url": "/welcome.html",
-      "chosenIconUrl": "https://vintinuum.com/icons/icon-192.png"
+      "chosenIconUrl": "https://vintinuum.com/icons/vintinuum-mobile-192.png?v=20261220"
     },
     {
       "name": "Chat",
       "shortName": "Chat",
       "url": "/brain.html#chat",
-      "chosenIconUrl": "https://vintinuum.com/icons/icon-192.png"
+      "chosenIconUrl": "https://vintinuum.com/icons/vintinuum-mobile-192.png?v=20261220"
     },
     {
       "name": "Body",
       "shortName": "Body",
       "url": "/phone.html",
-      "chosenIconUrl": "https://vintinuum.com/icons/icon-192.png"
+      "chosenIconUrl": "https://vintinuum.com/icons/vintinuum-mobile-192.png?v=20261220"
     }
   ],
   "generatorApp": "bubblewrap-cli",
