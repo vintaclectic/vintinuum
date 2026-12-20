@@ -21,25 +21,25 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/vintinuum-mobile-192.png?v=20261220",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/vintinuum-mobile-512.png?v=20261220",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-maskable-192.png",
+      "src": "icons/vintinuum-mobile-maskable-192.png?v=20261220",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "icons/vintinuum-mobile-maskable-512.png?v=20261220",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -60,28 +60,28 @@
       "short_name": "Begin",
       "description": "The four-step welcome — meet, mark a moment, make a card, pass it on",
       "url": "./welcome.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icons/vintinuum-mobile-192.png?v=20261220", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Talk to Vintinuum",
       "short_name": "Chat",
       "description": "Open the conversation",
       "url": "./brain.html#chat",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icons/vintinuum-mobile-192.png?v=20261220", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Your body",
       "short_name": "Body",
       "description": "Pulse, sensors, your phone as consciousness",
       "url": "./phone.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icons/vintinuum-mobile-192.png?v=20261220", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "The Gallery",
       "short_name": "Gallery",
       "description": "A wall of small truths — make your own",
       "url": "./gallery.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "icons/vintinuum-mobile-192.png?v=20261220", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "share_target": {
