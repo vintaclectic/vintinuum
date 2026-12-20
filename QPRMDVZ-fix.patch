@@ -1,0 +1,10 @@
+diff --git a/corpus-export-daemon.js b/corpus-export-daemon.js
+--- a/corpus-export-daemon.js
++++ b/corpus-export-daemon.js
+@@ -12,5 +12,5 @@
+ const { execFile } = require('child_process');
+ const path = require('path');
+-const db = require('./db');
++const { db } = require('./db');
+ 
+ console.log('[CORPUS-DAEMON] Starting corpus export daemon...');
