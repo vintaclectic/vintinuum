@@ -5747,6 +5747,12 @@
     // Also expose as window.__dirrm for backward compat with info-card retry buttons
     window.__dirrm = window.DirRM;
   </script>
-  <script src="body/welcome-gate.js"></script>
+  <script src="body/dirrm-resume.js?v=v20261225-22j47rt"></script>
+  <!-- Embedded, the player IS the window: the sign-in pill would float over the media. -->
+  <script>
+    if (window.top === window.self) {
+      const g = document.createElement('script'); g.src = 'body/welcome-gate.js'; document.body.appendChild(g);
+    }
+  </script>
 </body>
 </html>

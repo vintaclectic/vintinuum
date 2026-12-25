@@ -539,7 +539,7 @@ body[data-state="playing"] .toast[data-show="1"]{
 
 <!-- The canonical launcher. Sibling-origin, so dirrmLaunch resolves the
      player next to THIS page (see dirrm-launch.js siblingPlayerUrl). -->
-<script src="dirrm-launch.js"></script>
+<script src="dirrm-launch.js?v=v20261225-22j47rt"></script>
 <script>
 (function(){
   'use strict';
@@ -633,6 +633,38 @@ body[data-state="playing"] .toast[data-show="1"]{
   // and the player would show an empty frame with no error (an <img>/<video>
   // pointed at a revoked blob just fails silently). Verified in headless: this
   // was the difference between a blank player and a rendered image.
+  /* ── REMEMBER THE SPOT ACROSS A REFRESH (task 22J47RT) ─────────────────────
+     The player keeps the position (body/dirrm-resume.js). This page only has to
+     reopen the same item: a link from sessionStorage, a local file from a copy
+     kept in this browser's IndexedDB. Back / Esc / ✕ forgets both. */
+  var NOW = 'vint:dirrm:landing', MAX_KEEP = 500 * 1024 * 1024;
+  var fileKey = null;
+  window.dirrmResumeKey = function(url){ return url === objectUrl ? fileKey : null; };
+  function remember(rec){
+    try { sessionStorage.setItem(NOW, JSON.stringify(rec)); } catch(_){}
+  }
+  window.dirrmResumeNow = function(url, title, type){
+    if (url.indexOf('blob:') !== 0) remember({ url:url, title:title, type:type });
+  };
+  function idb(mode, run){
+    return new Promise(function(done){
+      try {
+        var open = indexedDB.open('vint-dirrm', 1);
+        open.onupgradeneeded = function(){ open.result.createObjectStore('file'); };
+        open.onerror = function(){ done(null); };
+        open.onsuccess = function(){
+          var tx = open.result.transaction('file', mode), req = run(tx.objectStore('file'));
+          tx.oncomplete = function(){ open.result.close(); done(req.result); };
+          tx.onabort = tx.onerror = function(){ open.result.close(); done(null); };
+        };
+      } catch(_){ done(null); }
+    });
+  }
+  function forget(){
+    try { sessionStorage.removeItem(NOW); } catch(_){}
+    idb('readwrite', function(s){ return s.delete('last'); });
+  }
+
   function launch(src, title, type, srcIsFreshBlob){
     teardown(srcIsFreshBlob);         // one player at a time, always
 
@@ -656,7 +688,7 @@ body[data-state="playing"] .toast[data-show="1"]{
         handle = h;
         // The player posts 'playerClosed' when its ✕ is pressed. Restore the
         // landing page so the user is never stranded on a blank shell.
-        if (h && typeof h.on === 'function') h.on('playerClosed', restore);
+        if (h && typeof h.on === 'function') h.on('playerClosed', dismiss);
       }).catch(fail);
     } catch(e){ fail(e); }
   }
@@ -721,6 +753,10 @@ body[data-state="playing"] .toast[data-show="1"]{
       return;
     }
     objectUrl = mint;
+    fileKey = 'file:' + file.name + ':' + file.size + ':' + file.lastModified;
+    var keep = file.size <= MAX_KEEP;
+    remember({ file:fileKey, name:file.name, kept:keep });
+    idb('readwrite', function(s){ return keep ? s.put({ key:fileKey, file:file }, 'last') : s.delete('last'); });
     launch(mint, titleOfFile(file), typeOfFile(file), true);
   }
 
@@ -826,6 +862,7 @@ body[data-state="playing"] .toast[data-show="1"]{
       return;
     }
     teardown();
+    remember({ url:u });
     // Let the launcher's detectType() read the real extension here — unlike a
     // blob:, an http URL carries one, and it also knows the platform embeds.
     launch(u, '', null);
@@ -857,23 +894,34 @@ body[data-state="playing"] .toast[data-show="1"]{
   });
 
   // ── EXIT PATHS ───────────────────────────────────────────────────────────
-  back.addEventListener('click', restore);
+  function dismiss(){ if (restoring) return; forget(); restore(); }
+  back.addEventListener('click', dismiss);
 
   window.addEventListener('keydown', function(e){
     // Esc closes the player. The player itself uses Esc for fullscreen exit, but
     // that is inside the iframe and never reaches this document — no conflict.
-    if (e.key === 'Escape' && body.getAttribute('data-state') === 'playing') restore();
+    if (e.key === 'Escape' && body.getAttribute('data-state') === 'playing') dismiss();
   });
-
-  // Free the blob if the tab is closed mid-playback.
-  window.addEventListener('pagehide', teardown);
 
   // ── DEEP LINK ────────────────────────────────────────────────────────────
   // ?url=… plays immediately — same contract as the player itself, so a deep
   // link works identically on the Pages URL and on the custom domain later.
   (function(){
-    var qs = new URLSearchParams(location.search);
-    var u  = qs.get('url');
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+    var rec = null;
+    if (nav === 'reload' || nav === 'back_forward'){
+      try { rec = JSON.parse(sessionStorage.getItem(NOW)); } catch(_){}
+    }
+    if (rec && rec.url){ launch(rec.url, rec.title || '', rec.type || null); return; }
+    if (rec && rec.file){
+      idb('readonly', function(st){ return st.get('last'); }).then(function(hit){
+        if (body.getAttribute('data-state') === 'playing') return;   // something newer won
+        if (hit && hit.key === rec.file) playFile(hit.file);
+        else toast('Choose ' + rec.name + ' again to carry on where you were.');
+      });
+      return;
+    }
+    var u = new URLSearchParams(location.search).get('url');
     if (u) playUrl(u);
   })();
 

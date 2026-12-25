@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- DirRM PDF READER (task NCC8UZ6). The browser's built-in PDF viewer never tells the
+     page around it which page is on screen, so a refresh could only ever reopen a book at
+     page 1. This is the same PDF drawn by pdf.js, which reports the exact spot. It loads
+     inside the canonical DirRM player's own document frame; it is not a second player.
+     If pdf.js or the file cannot be read, it hands over to the browser's viewer. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DirRM PDF</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/web/pdf_viewer.css">
+<style>
+  html,body{margin:0;height:100%;background:#0d0b08;color:#f0e6d3;font:13px/1.4 system-ui,sans-serif}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  #bar{flex:none;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;gap:6px;padding:4px 8px;background:#17130d}
+  #bar button,#bar input{height:28px;min-width:30px;box-sizing:border-box;border:1px solid #4a3d25;border-radius:6px;background:#221c12;color:inherit;font:inherit}
+  #bar button{cursor:pointer} #pg{width:52px;text-align:center} #q{flex:1 1 90px;min-width:0;max-width:220px;padding:0 8px}
+  #bar>*{flex-shrink:0} #bar #q{flex:1 1 90px;min-width:70px}
+  @media(max-height:260px){#bar{padding:2px 6px} #bar button,#bar input{height:22px}}
+  #stage{flex:1 1 auto;min-height:0;position:relative}
+  #box{position:absolute;inset:0;overflow:auto}
+</style></head><body>
+<div id="bar">
+  <button id="prev" aria-label="Previous page">‹</button>
+  <input id="pg" inputmode="numeric" aria-label="Page"><span id="of">/ …</span>
+  <button id="next" aria-label="Next page">›</button>
+  <button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button>
+  <button id="fit" aria-label="Fit width">Fit</button>
+  <input id="q" type="search" placeholder="Find" aria-label="Find in this PDF">
+</div>
+<div id="stage"><div id="box"><div id="viewer" class="pdfViewer"></div></div></div>
+<script type="module">
+const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let src = null;
+try { const u = new URL(qs.get('url') || '', location.href); if (/^https?:$/.test(u.protocol) || (u.protocol === 'blob:' && u.origin === location.origin)) src = u.href; } catch {}
+let want = null; try { want = JSON.parse(qs.get('pos') || 'null'); } catch {}
+const native = () => { window.__dirrmPdfNative = true; if (src) location.replace(src); };
+try {
+  if (!src) throw new Error('no http(s) url');
+  const lib = await import(CDN + 'build/pdf.min.mjs');
+  globalThis.pdfjsLib = lib;
+  lib.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.mjs';
+  const V = await import(CDN + 'web/pdf_viewer.mjs');
+  const open = url => lib.getDocument({ url, isEvalSupported: false, cMapUrl: CDN + 'cmaps/', cMapPacked: true,
+    standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
+  const proxy = qs.get('proxy');
+  let pdf;
+  try { pdf = await open(src); }
+  catch (e) { if (!proxy || !/^https:\/\//.test(proxy)) throw e; pdf = await open(proxy); }
+
+  const eventBus = new V.EventBus();
+  const linkService = new V.PDFLinkService({ eventBus, externalLinkTarget: 2 });
+  const findController = new V.PDFFindController({ eventBus, linkService });
+  const viewer = new V.PDFViewer({ container: $('box'), viewer: $('viewer'), eventBus, linkService, findController });
+  linkService.setViewer(viewer);
+  let loc = null, ready = false;
+  eventBus.on('updateviewarea', e => { loc = e.location; });
+  eventBus.on('pagechanging', e => { $('pg').value = e.pageNumber; });
+  eventBus.on('pagesinit', async () => {
+    viewer.currentScaleValue = (want && want.scale) || 'page-width';
+    $('of').textContent = '/ ' + pdf.numPages; $('pg').value = 1;
+    if (want && want.page) {
+      const go = () => viewer.scrollPageIntoView({ pageNumber: Math.min(want.page, pdf.numPages),
+        destArray: [null, { name: 'XYZ' }, want.left, want.top, null], allowNegativeOffset: true });
+      go();
+      // Pages of mixed size only get their true heights once every page is measured.
+      let touched = false;
+      for (const ev of ['wheel', 'pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { touched = true; }, { once: true, capture: true });
+      try { await viewer.pagesPromise; } catch {}
+      if (!touched) go();
+    }
+    ready = true;
+  });
+  viewer.setDocument(pdf); linkService.setDocument(pdf);
+  // Read by the board once a second and at the moment the page goes away.
+  window.__dirrmPos = () => ready && loc
+    ? { page: loc.pageNumber, top: loc.top, left: loc.left, scale: viewer.currentScaleValue } : null;
+
+  $('prev').onclick = () => viewer.previousPage();
+  $('next').onclick = () => viewer.nextPage();
+  $('out').onclick = () => viewer.decreaseScale();
+  $('in').onclick = () => viewer.increaseScale();
+  $('fit').onclick = () => { viewer.currentScaleValue = 'page-width'; };
+  $('pg').onchange = () => { const n = parseInt($('pg').value, 10); if (n >= 1 && n <= pdf.numPages) viewer.currentPageNumber = n; else $('pg').value = viewer.currentPageNumber; };
+  $('q').onkeydown = e => { if (e.key !== 'Enter') return;
+    eventBus.dispatch('find', { source: window, type: 'again', query: $('q').value, caseSensitive: false, entireWord: false, highlightAll: true, findPrevious: e.shiftKey, matchDiacritics: false }); };
+  new ResizeObserver(() => { if (ready && /^page-/.test(viewer.currentScaleValue)) { viewer.currentScaleValue = viewer.currentScaleValue; viewer.update(); } }).observe($('box'));
+} catch (e) { console.warn('[dirrm-pdf] using the browser viewer:', e && e.message); native(); }
+</script></body></html>

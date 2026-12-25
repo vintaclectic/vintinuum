@@ -208,6 +208,9 @@
   function extractPlayableUrl(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
+    // A local file's blob: URL has http:// inside it. Cutting that out turned every
+    // dropped file into a dead link on the origin (task 22J47RT).
+    if (/^(blob|data):/i.test(s)) return s;
     // Scheme lane: keep spaces/brackets that belong to the path. We take the
     // remainder of the line rather than \S+ so open-dir names survive intact.
     const absolute = s.match(/https?:\/\/[^\n\r]+/i);
