@@ -118,3 +118,7 @@ New lesson true only in this repo: add it here as `## <title> — learned <date>
 3. A push is not live. Proof on brain-srv: `/api/body-state` returns 200, the sha matches, and `pm2 describe vintinuum-api` shows the restart.
 4. Mon–Fri 09:25–16:05 ET, let the script wait for a Mercatus check to finish; `--now` is for outside market hours.
 5. Over ssh, pm2 needs `bash -lc` plus `export PATH="$HOME/.nvm/versions/node/v22.22.0/bin:$PATH"`.
+
+## A blob: URL has http:// inside it — URL extractors must pass blob:/data: through — learned 2026-12-25, task 22J47RT
+
+**The rule:** `dirrm-launch.js` `extractPlayableUrl` cut `blob:http://…` down to `http://…`, so local files dropped on dirrm.html never played. Verify local-file paths by checking `currentTime` advances, not just that an iframe appeared.
