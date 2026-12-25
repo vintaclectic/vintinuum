@@ -507,7 +507,7 @@
         + (d.note ? ' — ' + words(d.note, 80) : '') + '.';
     }],
 
-    // ── THE UNDERWEB — the only internet the agents have ───────────────────
+    // ── THE UNDERWEB — the only internet the agents touch ──────────────────
     // uw:published {"domain":"yuna.uw","path":"/","title":"...","bytes":493,"fee":0}
     'uw:published': ['web', function (d, who) {
       return who + ' published ' + words(d.title || (d.domain + (d.path || '')), 90)
@@ -535,6 +535,10 @@
     'uw:inbox': ['web', function (d, who) {
       var u = n(d.unread, null);
       return who + ' checked the post' + (u === null ? '' : ' — ' + u + ' unread') + '.';
+    }],
+    // swarm:returned {"scouts":41,"finds":33,"sources":5}
+    'swarm:returned': ['web', function (d) {
+      return n(d.scouts, 0) + ' citizens came back from the outside web with ' + n(d.finds, 0) + ' new finds.';
     }],
     // uw:incident {"tool":"uw_publish","target":"vintinuum atlas.uw","reason":"target contains control or whitespace characters"}
     'uw:incident': ['web', function (d, who) {

@@ -17,7 +17,8 @@
   var logs = [];
   var lastState = null;
   var lastApi = null;
-  var selected = 'feed';
+  var selected = 'vault';
+  var vault = { data: null, error: '', busy: false, note: '', retireArmed: false, timer: null };
   var booted = false;
 
   function esc(s) {
@@ -78,7 +79,9 @@
   function log(kind, text, data) {
     logs.unshift({ at: Date.now(), time: now(), kind: kind, text: text, data: data || null });
     if (logs.length > MAX_LOG) logs.length = MAX_LOG;
-    render();
+    // A world event must not redraw the gate (it wiped a half-typed key) or the
+    // vault (it threw the reader back to the top).
+    if (session() && selected !== 'vault') render();
   }
 
   function installStyles() {
@@ -116,6 +119,23 @@
       '#oaSheet .oa-ghost{min-height:44px;border:0;background:transparent;color:rgba(246,238,224,.58);padding:0 8px;cursor:pointer;}',
       '#oaSheet .oa-note{font-size:13px;line-height:1.35;color:rgba(246,238,224,.58);}',
       '#oaSheet .oa-bad{color:#ffb3a5;}',
+      '#oaSheet .oa-vault{padding:14px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;}',
+      '#oaSheet .oa-vault>*+*{margin-top:12px;}',
+      '#oaSheet .oa-vault h3{font-size:22px;font-weight:500;color:#fff0d8;}',
+      '#oaSheet .oa-vault h4{font-size:15px;font-weight:500;color:#f4c79a;}',
+      '#oaSheet .oa-vault p{margin-bottom:0;}',
+      '#oaSheet .oa-lead{font-size:17px;color:#dff4ff;}',
+      '#oaSheet .oa-vault dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;}',
+      '#oaSheet .oa-vault dt{color:rgba(244,199,154,.78);}',
+      '#oaSheet .oa-vault dd{margin:0;min-width:0;}',
+      '#oaSheet .oa-vault ol,#oaSheet .oa-vault ul{margin:0;padding-left:20px;display:grid;gap:6px;}',
+      '#oaSheet .oa-vault i{color:rgba(246,238,224,.58);}',
+      '#oaSheet .oa-vault a{color:#9fdcff;}',
+      '#oaSheet .oa-vault summary{min-height:44px;padding:11px 0;cursor:pointer;}',
+      '#oaSheet .oa-vault details{border-top:1px solid rgba(244,199,154,.12);}',
+      '#oaSheet .oa-vault details+details{margin-top:0;}',
+      '#oaSheet .oa-vault details>*:not(summary){margin-bottom:12px;}',
+      '@media(max-width:560px){#oaSheet .oa-vault dl{grid-template-columns:minmax(0,1fr);gap:2px;}#oaSheet .oa-vault dd{margin-bottom:8px;}}',
       '@media(max-width:560px){#oaSheet .oa-grid{grid-template-columns:repeat(2,minmax(0,1fr));}#oaSheet .oa-row{grid-template-columns:62px minmax(0,1fr);}#oaSheet .oa-kind{display:none;}}'
     ].join('');
     document.head.appendChild(s);
@@ -138,7 +158,7 @@
 
   function open() {
     var el = ensureSheet();
-    var show = function () { render(); el.classList.add('open'); startRefresh(); };
+    var show = function () { render(); el.classList.add('open'); startRefresh(); if (session() && selected === 'vault') loadVault(); };
     if (W.DirverseHUD && W.DirverseHUD.openSheet) W.DirverseHUD.openSheet('owner-admin', show);
     else show();
   }
@@ -193,7 +213,7 @@
   // If a real owner-overview endpoint is ever built, reintroduce it HERE with a
   // backoff that stops after repeated 404s — never an unbounded retry.
   function startRefresh() { /* event-driven; nothing to poll. */ }
-  function stopRefresh() { /* symmetry with startRefresh; nothing to tear down. */ }
+  function stopRefresh() { clearTimeout(vault.timer); vault.timer = null; }
 
   function render() {
     var el = document.getElementById(PANEL_ID);
@@ -221,16 +241,18 @@
     var spark = state.spark == null ? '?' : state.spark;
     var rows = logs.length ? logs.map(renderLog).join('') : '<div class="oa-row"><span class="oa-time">' + now() + '</span><span class="oa-kind">quiet</span><span class="oa-text">No world actions observed in this browser session yet.</span></div>';
     var panes = {
+      vault: renderVault(),
       feed: rows,
       state: renderState(state, api),
       storage: renderStorage(),
       access: renderAccess(s, api)
     };
     return '<div class="oa-wrap"><div class="oa-head"><div><div class="oa-kicker">owner oversight</div><h2>' + esc(worldId()) + '</h2></div><button class="oa-close" data-oa-close type="button">x</button></div>' +
-      '<div class="oa-grid">' +
+      // The vault is for reading, so it takes the room the counters would use.
+      (selected === 'vault' ? '' : '<div class="oa-grid">' +
       stat('spark', spark) + stat('state', living) + stat('actions', logs.length) + stat('api', api.reachable === false ? 'down' : (api.origin || base() || '?')) +
-      '</div><div class="oa-tabs">' +
-      tab('feed', 'Action feed') + tab('state', 'World state') + tab('storage', 'Browser') + tab('access', 'Access') +
+      '</div>') + '<div class="oa-tabs">' +
+      tab('vault', 'The vault') + tab('feed', 'Action feed') + tab('state', 'World state') + tab('storage', 'Browser') + tab('access', 'Access') +
       '</div><div class="oa-pane">' + (panes[selected] || panes.feed) + '</div></div>';
   }
   function stat(k, v) { return '<div class="oa-stat"><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>'; }
@@ -238,6 +260,101 @@
   function renderLog(x) {
     var data = x.data ? '<code class="oa-json">' + esc(JSON.stringify(x.data, null, 2).slice(0, 1200)) + '</code>' : '';
     return '<div class="oa-row"><span class="oa-time">' + esc(x.time) + '</span><span class="oa-kind">' + esc(x.kind) + '</span><span class="oa-text">' + esc(x.text) + data + '</span></div>';
+  }
+  // ── THE VAULT — what the world's agents invented for the owner (EAAGZ6K) ───
+  // Read from GET /api/owner/world/vault with the key from this session. The
+  // brain decides who may read it; this panel only draws the answer, and keeps
+  // it in memory, never in browser storage.
+  function vaultCall(body) {
+    var s = session() || {};
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 15000);
+    return fetch(base() + '/api/owner/world/vault', {
+      method: body ? 'POST' : 'GET', cache: 'no-store', signal: ctrl.signal,
+      headers: body ? { 'X-Master-Key': s.key || '', 'Content-Type': 'application/json' } : { 'X-Master-Key': s.key || '' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || 'the brain answered ' + r.status);
+        return j;
+      });
+    }).finally(function () { clearTimeout(t); });
+  }
+  function drawVault() {
+    if (selected !== 'vault' || !session()) return;
+    var el = document.getElementById(PANEL_ID), pane = el && el.querySelector('.oa-pane');
+    var top = pane ? pane.scrollTop : 0;
+    render();
+    pane = el && el.querySelector('.oa-pane');
+    if (pane) pane.scrollTop = top;
+  }
+  function loadVault() {
+    clearTimeout(vault.timer); vault.timer = null;
+    return vaultCall().then(function (j) { vault.data = j; vault.error = ''; if (!j.running) vault.note = ''; },
+      function (e) { vault.error = 'The vault did not open: ' + (e.name === 'AbortError' ? 'no answer in 15 seconds' : e.message) + '.'; })
+      .then(function () {
+        drawVault();
+        // Only an expedition in progress is worth asking about again.
+        if (vault.data && vault.data.running && isOpen() && session() && selected === 'vault') vault.timer = setTimeout(loadVault, 15000);
+      });
+  }
+  function vaultAct(what) {
+    if (vault.busy) return;
+    if (what === 'retire' && !vault.retireArmed) { vault.retireArmed = true; drawVault(); return; }
+    if (what === 'reload') { loadVault(); return; }
+    if (what === 'keep') { vault.retireArmed = false; drawVault(); return; }
+    vault.retireArmed = false; vault.busy = true; drawVault();
+    var body = { action: what };
+    if (what === 'retire') body.id = vault.data && vault.data.current && vault.data.current.id;
+    vaultCall(body).then(function () { vault.note = what === 'send' ? 'The expedition has left. It takes a few minutes.' : ''; vault.busy = false; return loadVault(); },
+      function (e) { vault.busy = false; vault.error = 'That did not go through: ' + e.message + '.'; drawVault(); });
+  }
+  function agentName(id) {
+    return String(id || '').replace(/^citizen_/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+  function when(s) { return s ? new Date(s * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; }
+  function sourceLink(f) {
+    var t = esc(f.title);
+    return /^https:\/\//.test(f.url || '') ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t;
+  }
+  function vbtn(act, label, cls) {
+    return '<button class="' + (cls || 'oa-primary') + '" data-oa-vault="' + act + '" type="button"' + (vault.busy ? ' disabled' : '') + '>' + label + '</button>';
+  }
+  function renderIdea(p) {
+    var line = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; };
+    return '<p class="oa-lead">' + esc(p.one_line) + '</p><dl>' +
+      line('Problem', p.problem) +
+      '<dt>How it works</dt><dd><ol>' + (p.how_it_works || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></dd>' +
+      line('Who pays', p.who_pays) + line('How others profit', p.how_others_profit) +
+      line('Hard to copy', p.why_hard_to_copy) + line('Could be wrong', p.weakest_assumption) +
+      '<dt>Built on</dt><dd><ul>' + (p.evidence || []).map(function (f) { return '<li>' + sourceLink(f) + ' <i>found by ' + esc(agentName(f.agent)) + '</i></li>'; }).join('') + '</ul></dd></dl>';
+  }
+  var STATUS = { founded: 'founded the system', grew: 'added a part', no_invention: 'nothing good enough', failed: 'failed', overtaken: 'set aside', scouting: 'searching', inventing: 'inventing' };
+  function renderVault() {
+    var v = vault.data, err = vault.error ? '<p class="oa-note oa-bad">' + esc(vault.error) + '</p>' : '';
+    if (!v) return '<div class="oa-vault">' + (err ? err + '<div class="oa-actions">' + vbtn('reload', 'Try again') + '</div>' : '<p class="oa-note">Opening the vault...</p>') + '</div>';
+    var c = v.current, last = v.rounds[0];
+    var state = v.running ? 'An expedition is out now.' : v.paused ? 'Expeditions are paused.' : !v.enabled ? 'Expeditions are switched off on the brain.' : 'An expedition leaves every ' + v.every_hours + ' hours.';
+    var h = '<div class="oa-vault">' + err + '<p class="oa-note">' + esc(state) + (last ? ' Last: ' + esc(when(last.started_at)) + ', ' + last.agents + ' agents, ' + last.finds + ' new finds.' : '') + (vault.note ? ' ' + esc(vault.note) : '') + '</p>' +
+      '<div class="oa-actions">' + (v.running ? '' : vbtn('send', 'Send them now')) + (v.paused ? vbtn('resume', 'Resume') : vbtn('pause', 'Pause', 'oa-ghost')) + '</div>';
+    if (v.locked) h += '<p class="oa-note oa-bad">The sealed system could not be opened. The vault key on the brain is missing or has changed.</p>';
+    else if (!c) h += '<p class="oa-lead">No system yet. The next expedition will try to found one.</p>';
+    else {
+      h += '<h3>' + esc(c.system.name) + '</h3>' + renderIdea(c.system);
+      if (c.parts.length) h += '<h4>Added since (' + c.parts.length + ')</h4>' + c.parts.slice().reverse().map(function (p) {
+        return '<details><summary>' + esc(p.name) + ' <i>' + esc(when(p.at)) + '</i></summary>' + renderIdea(p) + '</details>';
+      }).join('');
+      h += '<div class="oa-actions">' + (vault.retireArmed
+        ? '<span class="oa-note">Retire it and start a new one?</span>' + vbtn('retire', 'Retire it') + vbtn('keep', 'Keep it', 'oa-ghost')
+        : vbtn('retire', 'Retire this system', 'oa-ghost')) + '</div>';
+    }
+    if (v.rounds.length) h += '<h4>Expeditions</h4>' + v.rounds.map(function (r) {
+      return '<details><summary>' + esc(when(r.started_at)) + ' <i>' + esc(STATUS[r.status] || r.status) + ', ' + r.finds + ' finds</i></summary><ul>' +
+        (r.proposals.map(function (p) { return '<li>' + (p.name ? '<b>' + esc(p.name) + '</b> ' + esc(p.one_line) + ' ' : '') + '<i>' + (p.won ? 'chosen, ' + p.score : p.refused ? esc(p.refused) : 'not chosen, ' + p.score) + '</i></li>'; }).join('') || '<li>No proposals.</li>') + '</ul></details>';
+    }).join('');
+    if (v.finds.length) h += '<details><summary>Latest finds (' + v.finds.length + ')</summary><ul>' + v.finds.map(function (f) { return '<li>' + sourceLink(f) + ' <i>' + esc(agentName(f.agent)) + ' searched ' + esc(f.source) + ' for "' + esc(f.query) + '"</i></li>'; }).join('') + '</ul></details>';
+    if (v.retired.length) h += '<details><summary>Retired (' + v.retired.length + ')</summary><ul>' + v.retired.map(function (s) { return '<li><b>' + esc(s.name) + '</b> ' + esc(s.one_line) + '</li>'; }).join('') + '</ul></details>';
+    return h + '<p class="oa-note">Only you can open this. Invented by a small local model (' + esc(v.model) + ') from public pages. A score measures how well an idea rests on what was found and how new it is here, not whether people will buy it.</p></div>';
   }
   function renderState(state, api) {
     return '<div class="oa-row"><span class="oa-time">world</span><span class="oa-kind">state</span><span class="oa-text"><code class="oa-json">' +
@@ -263,9 +380,11 @@
     var closeBtn = el.querySelector('[data-oa-close]');
     if (closeBtn) closeBtn.onclick = close;
     var lockBtn = el.querySelector('[data-oa-lock]');
-    if (lockBtn) lockBtn.onclick = function () { clearSession(); close(); render(); };
+    if (lockBtn) lockBtn.onclick = function () { clearSession(); vault.data = null; close(); render(); };
     var tabs = el.querySelectorAll('[data-oa-tab]');
-    for (var i = 0; i < tabs.length; i++) tabs[i].onclick = function () { selected = this.getAttribute('data-oa-tab') || 'feed'; render(); };
+    for (var i = 0; i < tabs.length; i++) tabs[i].onclick = function () { selected = this.getAttribute('data-oa-tab') || 'feed'; render(); if (selected === 'vault') loadVault(); };
+    var acts = el.querySelectorAll('[data-oa-vault]');
+    for (var a = 0; a < acts.length; a++) acts[a].onclick = function () { vaultAct(this.getAttribute('data-oa-vault')); };
     var form = el.querySelector('[data-oa-login]');
     if (form) form.onsubmit = async function (ev) {
       ev.preventDefault();
@@ -292,6 +411,7 @@
         }
         resetAttempts();
         setSession({ user: user, key: key, verified: { prefix: ok.prefix, suffix: ok.suffix, length: ok.length }, at: Date.now() });
+        selected = 'vault'; loadVault();
         log('access', 'owner panel unlocked as ' + user, { key: ok.prefix + '...' + ok.suffix, length: ok.length });
         addLauncher();
         render();

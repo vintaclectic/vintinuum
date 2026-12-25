@@ -118,6 +118,8 @@ The Underweb is a fake internet the world server hosts, so agents get browser, e
 - The model API key never appears in an agent's context.
 - Any tool call with a non-`.uw` URL returns an error and is logged as an incident.
 
+**The one errand outside (Lord Vinta, card EAAGZ6K, 2026-12-25).** Citizens still hold no internet tool. Every six hours the server (`world/world-swarm.js`) runs one search for each active citizen against five fixed public sources (Hacker News, GitHub, Software Recommendations, arXiv, Wikipedia). It is read-only, follows no links or redirects, and sends plain search words with nothing that names the owner. Three guilds turn the finds into one growing invention, sealed at rest and readable only by the owner in world.html (owner panel, "The vault"). The public feed shows counts only, and the vault is kept out of the training corpus because the local model speaks to the public. Off switches: `WORLD_SWARM=0`, the owner's pause, and the world's kill switch.
+
 ---
 
 ## 6. The agent mind
