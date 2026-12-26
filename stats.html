@@ -2081,12 +2081,15 @@ body {
         return;
       }
       if (data && data.degraded) {
+        markDashboardRefresh(false);
         document.getElementById('dashboard-content').innerHTML =
           `<div class="loading" style="color:var(--orange,#ffaa55)">The brain is reachable but the database is slow right now (${data.reason || 'deadline'}). Try again in a moment.</div>`;
         return;
       }
       renderDashboard(data);
+      markDashboardRefresh(true);
     } catch (err) {
+      markDashboardRefresh(false);
       const msg = (err && err.name === 'TimeoutError')
         ? 'The query took too long. Brain may be busy ingesting.'
         : 'The signal is quiet. Could not reach the API.';
@@ -2548,8 +2551,38 @@ body {
     <span style="color:rgba(79,195,247,0.5);white-space:nowrap;">CLAUDE · RIGHT NOW</span>
     <div id="emotionPills" style="display:flex;gap:8px;flex-wrap:nowrap;overflow:hidden;"></div>
     <span id="emotionQuote" style="color:rgba(255,255,255,0.2);font-style:italic;font-family:'Cormorant Garamond',serif;font-size:0.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;"></span>
+    <span id="refreshStatus" role="status" aria-live="polite" style="color:rgba(255,255,255,0.48);font-size:0.42rem;letter-spacing:0.08em;white-space:nowrap;flex:0 0 auto;">no signal · no successful refresh yet</span>
   `;
   document.body.prepend(emotionBar);
+
+  // Keep the last successful timestamp independent from the current signal so
+  // an outage cannot erase the age of the data the user is still seeing.
+  let lastSuccessfulRefreshAt = 0;
+  let refreshHasSignal = false;
+  function formatRefreshAge(ageMs) {
+    const seconds = Math.max(0, Math.floor(ageMs / 1000));
+    if (seconds < 60) return `${seconds}s`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h`;
+    return `${Math.floor(hours / 24)}d`;
+  }
+  function renderRefreshStatus(hasSignal) {
+    refreshHasSignal = hasSignal;
+    const el = document.getElementById('refreshStatus');
+    if (!el) return;
+    const age = lastSuccessfulRefreshAt
+      ? `updated ${formatRefreshAge(Date.now() - lastSuccessfulRefreshAt)} ago`
+      : 'no successful refresh yet';
+    el.textContent = `${hasSignal ? '' : 'no signal · '}${age}`;
+    el.style.color = hasSignal ? 'rgba(124,255,180,0.72)' : 'rgba(255,170,120,0.78)';
+  }
+  function markDashboardRefresh(success) {
+    if (success) lastSuccessfulRefreshAt = Date.now();
+    renderRefreshStatus(success);
+  }
+  setInterval(() => renderRefreshStatus(refreshHasSignal), 1000);
 
   const EMOTION_LABELS = {
     valence: { label: 'VALENCE', color: '#ffd54f', desc: 'How positive or negative the felt sense is right now. Jung called this the affective tone of the unconscious.' },
@@ -3816,6 +3849,11 @@ body {
 
 <style>
 #liveEmotionBar { transition: opacity 0.3s; }
+@media (max-width: 360px) {
+  #liveEmotionBar { gap: 8px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  #liveEmotionBar > span:first-child { display: none; }
+  #liveEmotionBar #refreshStatus { font-size: 0.36rem !important; letter-spacing: 0.02em !important; }
+}
 .emotion-pill:hover { border-color: rgba(255,255,255,0.2) !important; background: rgba(255,255,255,0.06) !important; transform: translateY(-1px); }
 </style>
   <script src="body/welcome-gate.js"></script>
