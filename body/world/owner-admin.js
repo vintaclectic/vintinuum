@@ -102,6 +102,7 @@
       '#oaSheet .oa-stat span{display:block;font-size:12px;color:rgba(246,238,224,.56);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '#oaSheet .oa-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}',
       '#oaSheet .oa-tab{flex:0 0 auto;min-height:38px;border-radius:19px;border:1px solid rgba(159,220,255,.18);background:rgba(7,12,18,.58);color:rgba(220,238,255,.78);padding:0 12px;cursor:pointer;}',
+      '#oaSheet .oa-out{display:inline-flex;align-items:center;text-decoration:none;}',
       '#oaSheet .oa-tab.on{border-color:rgba(159,220,255,.48);background:rgba(54,126,171,.22);color:#dff4ff;}',
       '#oaSheet .oa-pane{border:1px solid rgba(244,199,154,.13);background:rgba(10,12,16,.38);border-radius:8px;min-height:210px;max-height:min(46dvh,390px);overflow:auto;}',
       '#oaSheet .oa-row{display:grid;grid-template-columns:72px 86px minmax(0,1fr);gap:8px;padding:9px 10px;border-bottom:1px solid rgba(244,199,154,.09);font-size:14px;align-items:start;}',
@@ -253,6 +254,7 @@
       stat('spark', spark) + stat('state', living) + stat('actions', logs.length) + stat('api', api.reachable === false ? 'down' : (api.origin || base() || '?')) +
       '</div>') + '<div class="oa-tabs">' +
       tab('vault', 'The vault') + tab('feed', 'Action feed') + tab('state', 'World state') + tab('storage', 'Browser') + tab('access', 'Access') +
+      '<a class="oa-tab oa-out" href="ventures.html" target="_blank" rel="noopener">Venture desk</a>' +
       '</div><div class="oa-pane">' + (panes[selected] || panes.feed) + '</div></div>';
   }
   function stat(k, v) { return '<div class="oa-stat"><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>'; }
