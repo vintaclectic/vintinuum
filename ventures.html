@@ -1,20 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.vintaclectic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.vintaclectic.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>The venture desk</title>
 <!-- The desk's front door (M5WRJY5). The desk itself is served by the brain; this
      page proves it is the owner, asks the brain for the private link, and goes there.
      It shows nothing about the desk and stores nothing but the usual sign-in. -->
 <style>
+@font-face{font-family:Shrikhand;font-display:swap;src:url(assets/fonts/shrikhand-latin.woff2) format('woff2')}
+@font-face{font-family:'Anek Latin';font-weight:400 700;font-stretch:75% 100%;font-display:swap;src:url(assets/fonts/anek-latin.woff2) format('woff2')}
+/* The gate to the night market (CM3P75W): one lantern, lit while the desk is opening. */
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0f1424;color:#f3eee2;font:18px/1.5 'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif;overflow-wrap:anywhere}
-main{max-width:440px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));display:grid;gap:18px}
-h1{font-size:30px;line-height:1.2;font-weight:500;margin:0}p{margin:0}form{display:grid;gap:16px}[hidden]{display:none!important}
-label{display:grid;gap:6px}input,button{font:inherit;min-height:48px;width:100%;border-radius:7px;border:1px solid #4a5780;background:#0b0f1c;color:inherit;padding:10px 14px}
-button{background:#ffc65c;border-color:#ffc65c;color:#221500;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}.bad{color:#ff9f8a}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(420px 380px at 50% 190px,#ffb84a59,#ffb84a00),linear-gradient(#12071f,#34104e 45%,#8f2659 88%,#d9583f);color:#fff3dc;font:18px/1.5 'Anek Latin',system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:440px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.lantern{display:block;width:150px;height:auto;margin:0 auto 6px;transition:filter .6s}.lantern.off{filter:brightness(.84) saturate(1.15)}
+h1{font:400 clamp(38px,11vw,54px)/1.05 Shrikhand,'Cooper Black',Georgia,serif;margin:0;text-align:center}p{margin:0}#say{text-align:center;font-size:20px}form{display:grid;gap:16px}[hidden]{display:none!important}
+label{display:grid;gap:6px;font-weight:600}input,button{font:inherit;min-height:50px;width:100%;border-radius:10px;border:1px solid #9a6fae;background:#10061d;color:inherit;padding:11px 16px}
+button{background:linear-gradient(#ffd873,#ffb52e);border:0;border-radius:99px;color:#331400;font-weight:700;cursor:pointer;box-shadow:0 8px 28px -8px #ffb52ecc,inset 0 1px #fff8}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #a9dcff;outline-offset:2px}.bad{color:#ffc0b3}
+@media(prefers-reduced-motion:no-preference){.lantern g{transform-origin:75px 0;animation:sway 4.6s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}}
 </style></head><body><main>
+<svg class="lantern" id="lit" viewBox="0 0 150 262" aria-hidden="true"><defs><radialGradient id="g" cy=".62" r=".62"><stop stop-color="#fff6cf"/><stop offset=".28" stop-color="#ffd07a"/><stop offset=".75" stop-color="#ff7a45"/><stop offset="1" stop-color="#b32c4c"/></radialGradient></defs><g><path d="M75 0V66" stroke="#e9c08a" stroke-width="2"/><path d="M75 70C112 70 135 100 135 136S112 202 75 202 15 172 15 136 38 70 75 70Z" fill="url(#g)"/><path d="M36 86Q75 97 114 86M20 110Q75 122 130 110M16 141Q75 153 134 141M25 170Q75 182 125 170M45 192Q75 200 105 192" fill="none" stroke="#4a0f2a" stroke-opacity=".28" stroke-width="2"/><rect x="51" y="62" width="48" height="11" rx="4" fill="#e8a13a"/><rect x="51" y="198" width="48" height="11" rx="4" fill="#e8a13a"/><path d="M75 209v12M66 222v26M75 222v34M84 222v26" stroke="#ff7a45" stroke-width="5" stroke-linecap="round"/></g></svg>
 <h1>The venture desk</h1><p id="say" role="status">Opening...</p>
 <form id="f" hidden><label>Email<input id="email" type="email" autocomplete="username" required></label>
 <label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button id="go" data-draggable="false">Open the desk</button></form>
@@ -26,7 +32,7 @@ if(top!==self)return;
 var API='https://api.vintaclectic.com',$=function(i){return document.getElementById(i);};
 function got(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function keep(t){try{['vint_access_token','vint_access'].forEach(function(k){localStorage.setItem(k,t.accessToken);});if(t.refreshToken)['vint_refresh','vint_refresh_token'].forEach(function(k){localStorage.setItem(k,t.refreshToken);});}catch(e){}}
-function say(t,bad){$('say').textContent=t;$('say').className=bad?'bad':'';}
+function say(t,bad){$('say').textContent=t;$('say').className=bad?'bad':'';$('lit').setAttribute('class','lantern'+(/\.\.\.$/.test(t)?'':' off'));}
 function call(path,o){return fetch(API+path,Object.assign({cache:'no-store'},o)).then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {status:r.status,ok:r.ok,j:j};});});}
 function post(path,body){return call(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
 function enter(token){return call('/api/owner/world/ventures/link',{headers:{Authorization:'Bearer '+token}}).then(function(r){

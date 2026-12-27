@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const pup = require(path.join(require('os').homedir(), 'vintinuum-api/node_modules/puppeteer'));
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; if (!c || process.env.VERBOSE) console.log((c ? '  ok   ' : '  FAIL ') + m); };
 (async () => {
-  const srv = http.createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); r.end(q.url === '/ventures.html' ? fs.readFileSync(path.join(__dirname, '../ventures.html')) : ''); }).listen(0, '127.0.0.1');
+  const srv = http.createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); if (q.url.endsWith('.woff2')) { r.setHeader('Content-Type', 'font/woff2'); return r.end(fs.readFileSync(path.join(__dirname, '..', q.url))); } r.end(q.url === '/ventures.html' ? fs.readFileSync(path.join(__dirname, '../ventures.html')) : ''); }).listen(0, '127.0.0.1');
   await new Promise((r) => srv.once('listening', r)); const at = `http://127.0.0.1:${srv.address().port}/ventures.html`;
   const b = await pup.launch({ headless: true, args: ['--no-sandbox'] });
   const visit = async (store, evil) => {
@@ -32,7 +32,9 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; if (!c || pr
   await login(x, 'wrong'); ok(/Invalid credentials/.test(await text(x)), 'a wrong password says so');
   await login(x, 'guest'); ok(/not the owner/.test(await text(x)) && await x.g.evaluate(() => !localStorage.getItem('vint_access_token')), 'another account is turned away and not kept');
   for (const w of [320, 375, 768, 1280, 1920]) { await x.g.setViewport({ width: w, height: 700 });
-    ok(await x.g.evaluate(() => { const r = [...document.querySelectorAll('h1,p,label,button')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()); return document.documentElement.scrollWidth <= innerWidth && r.every((a, i) => r.slice(i + 1).every((c) => a.bottom <= c.top + 1)); }), w + 'px: nothing touches'); }
+    ok(await x.g.evaluate(() => { const r = [...document.querySelectorAll('.lantern,h1,p,label,button')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()); return document.documentElement.scrollWidth <= innerWidth && r.every((a, i) => r.slice(i + 1).every((c) => a.bottom <= c.top + 1)); }), w + 'px: nothing touches'); }
+  ok(await x.g.evaluate(() => [...document.fonts].every((f) => f.status === 'loaded')), 'its typefaces load');
+  if (process.env.SHOTS) for (const w of [375, 1280]) { await x.g.setViewport({ width: w, height: 800 }); await x.g.screenshot({ path: path.join(process.env.SHOTS, `door-${w}.png`) }); }
   await login(x, 'right'); ok(/#k=K$/.test(x.url()), 'the owner signs in and is there');
   await b.close(); srv.close(); console.log(`${pass}/${pass + fail} pass`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
