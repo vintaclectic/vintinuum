@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.vintaclectic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>The venture desk</title>
+<!-- The desk's front door (M5WRJY5). The desk itself is served by the brain; this
+     page proves it is the owner, asks the brain for the private link, and goes there.
+     It shows nothing about the desk and stores nothing but the usual sign-in. -->
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0f1424;color:#f3eee2;font:18px/1.5 'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif;overflow-wrap:anywhere}
+main{max-width:440px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));display:grid;gap:18px}
+h1{font-size:30px;line-height:1.2;font-weight:500;margin:0}p{margin:0}form{display:grid;gap:16px}[hidden]{display:none!important}
+label{display:grid;gap:6px}input,button{font:inherit;min-height:48px;width:100%;border-radius:7px;border:1px solid #4a5780;background:#0b0f1c;color:inherit;padding:10px 14px}
+button{background:#ffc65c;border-color:#ffc65c;color:#221500;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}.bad{color:#ff9f8a}
+</style></head><body><main>
+<h1>The venture desk</h1><p id="say" role="status">Opening...</p>
+<form id="f" hidden><label>Email<input id="email" type="email" autocomplete="username" required></label>
+<label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button id="go" data-draggable="false">Open the desk</button></form>
+<button id="again" type="button" data-draggable="false" hidden>Try again</button>
+</main><script>
+(function(){
+'use strict';
+if(top!==self)return;
+var API='https://api.vintaclectic.com',$=function(i){return document.getElementById(i);};
+function got(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function keep(t){try{['vint_access_token','vint_access'].forEach(function(k){localStorage.setItem(k,t.accessToken);});if(t.refreshToken)['vint_refresh','vint_refresh_token'].forEach(function(k){localStorage.setItem(k,t.refreshToken);});}catch(e){}}
+function say(t,bad){$('say').textContent=t;$('say').className=bad?'bad':'';}
+function call(path,o){return fetch(API+path,Object.assign({cache:'no-store'},o)).then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {status:r.status,ok:r.ok,j:j};});});}
+function post(path,body){return call(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+function enter(token){return call('/api/owner/world/ventures/link',{headers:{Authorization:'Bearer '+token}}).then(function(r){
+  if(r.ok&&r.j.url&&r.j.url.indexOf(API+'/')===0){location.replace(r.j.url);return true;}
+  if(r.status===403||r.status===401)return false;
+  throw new Error(r.status===429?'Too many tries. Wait a minute.':'The desk did not answer.');});}
+function any(tokens){return tokens.length?enter(tokens[0]).then(function(ok){return ok||any(tokens.slice(1));}):Promise.resolve(false);}
+function start(){$('again').hidden=true;$('f').hidden=true;say('Opening...');
+  var t=['vint_access_token','vint_access','vint_token','soul_auth_token'].map(got).filter(function(x,i,a){return x&&a.indexOf(x)===i;}),r=got('vint_refresh')||got('vint_refresh_token');
+  any(t).then(function(ok){if(ok||!r)return ok;
+      return post('/api/auth/refresh',{refreshToken:r}).then(function(x){if(!x.ok||!x.j.accessToken)return false;keep(x.j);return enter(x.j.accessToken);});})
+    .then(function(ok){if(!ok){say('Only the owner can open this. Sign in with your Vintinuum account.');$('f').hidden=false;}})
+    .catch(trouble);}
+function trouble(e){say(e.message==='Failed to fetch'?'The server could not be reached.':e.message,true);$('again').hidden=!$('f').hidden;}
+$('again').onclick=start;
+$('f').onsubmit=function(ev){ev.preventDefault();$('go').disabled=true;say('Signing in...');
+  post('/api/auth/login',{email:$('email').value.trim(),password:$('pw').value}).then(function(r){
+    if(!r.ok||!r.j.accessToken)throw new Error(r.status===429?'Too many tries. Wait a little and try again.':r.j.error||'That did not work.');
+    return enter(r.j.accessToken).then(function(ok){if(!ok)throw new Error('That account is not the owner.');keep(r.j);});})
+    .catch(trouble).then(function(){$('go').disabled=false;});};
+start();
+})();
+</script></body></html>
