@@ -2508,7 +2508,9 @@ function mcRenderBadges() {
       var why = (st2.halt && (st2.halt.reason || st2.halt.message)) ||
                 (st2.haltSource === 'env' ? 'the TRADING_ENABLED kill switch is off' : 'paused');
       t.innerHTML = '<b>TRADING HALTED.</b> ' + mcEsc(why) +
-        ' — no tick will place an order until you resume.';
+        (st2.halt && st2.halt.kind === 'order_outcome_unknown'
+          ? '. Nothing is sent meanwhile. You can also resume it yourself.'
+          : ' — no tick will place an order until you resume.');
     }
   }
 }
