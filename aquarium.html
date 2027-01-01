@@ -395,8 +395,9 @@ function addBubble(event) {
   let existing = stream.querySelectorAll('.bubble:not(.fading)');
   // Trim down to the cap — may need to drop more than one after a resize.
   while (existing.length >= cap) {
-    const oldest = stream.lastElementChild;
-    if (!oldest) break;
+    // Oldest LIVE bubble. lastElementChild can be one already fading, which
+    // fadeBubble ignores, and this loop would then never end.
+    const oldest = existing[existing.length - 1];
     fadeBubble(oldest, true);
     existing = stream.querySelectorAll('.bubble:not(.fading)');
   }
@@ -589,9 +590,7 @@ window.addEventListener('resize', () => {
     const cap = maxBubbles();
     let live = stream.querySelectorAll('.bubble:not(.fading)');
     while (live.length > cap) {
-      const oldest = stream.lastElementChild;
-      if (!oldest) break;
-      fadeBubble(oldest, true);
+      fadeBubble(live[live.length - 1], true);
       live = stream.querySelectorAll('.bubble:not(.fading)');
     }
   }, 200);
