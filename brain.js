@@ -47783,6 +47783,9 @@ const VINT_EXECUTE = (function() {
 
   document.addEventListener('click', function(e) {
     var el = e.target;
+    // The top bar closes by transform and resets its overlay in its own
+    // listener. Hiding this drawer here would prevent the next open.
+    if (el.id === 'topDrawerClose') return;
     if (!isCloseBtn(el)) return;
     e.stopPropagation();
 

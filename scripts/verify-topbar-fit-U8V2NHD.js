@@ -3,11 +3,12 @@
    Signed out and with the widest signed-in state, at 320/375/430/768/1024/1280/1920:
    no two bar items overlap, none leaves the screen, each is at least 44px, and the
    drawer shows Sign Out only to a signed-in user with every row at least 44px.
+   SETUP npm install --no-save puppeteer (or point PUPPETEER at its module)
    USAGE node scripts/verify-topbar-fit-U8V2NHD.js [page.html ...]   (TOPBAR_ROOT=<dir> = control)
    EXITS 0 pass, 1 fail */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-const puppeteer = require(process.env.PUPPETEER || '/home/vinta/vintinuum-api/node_modules/puppeteer');
+const puppeteer = require(process.env.PUPPETEER || 'puppeteer');
 const ROOT = path.resolve(process.env.TOPBAR_ROOT || path.join(__dirname, '..'));
 const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ['stats.html', 'brain.html', 'you.html'];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml' };
@@ -16,34 +17,71 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; if (!ok || process.e
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(decodeURIComponent(q.url.split('?')[0]))); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
-  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const origin = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
   for (const pg of PAGES) for (const w of [320, 375, 430, 768, 1024, 1280, 1920]) {
-    const page = await browser.newPage();
+    // New storage for every viewport. No real login or external API is involved.
+    const context = await browser.createBrowserContext();
+    const page = await context.newPage();
+    page.setDefaultTimeout(60000);
+    await page.setRequestInterception(true);
+    page.on('request', req => req.url().startsWith(origin + '/') ? req.continue() : req.abort());
     await page.setViewport({ width: w, height: 800, isMobile: w < 720, hasTouch: w < 720 });
-    await page.goto(`http://127.0.0.1:${srv.address().port}/${pg}`, { waitUntil: 'domcontentloaded' });
-    const up = await page.waitForSelector('#topMenuPill', { timeout: 15000 }).then(() => true, () => false);
-    if (!up) { check(`${pg} ${w}`, 'top bar mounted', false); await page.close(); continue; }
+    await page.goto(`${origin}/${pg}`, { waitUntil: 'domcontentloaded' });
+    const up = await page.waitForSelector('#topMenuPill').then(() => true, () => false);
+    if (!up) { check(`${pg} ${w}`, 'top bar mounted', false); await context.close(); continue; }
     await new Promise(r => setTimeout(r, 1500));
-    for (const state of ['as loaded', 'long labels']) {
-      const g = await page.evaluate(state => {
-        if (state === 'long labels') { const a = document.getElementById('topAuthPillLabel'), b = document.getElementById('topBrainPillLabel'); if (a) a.textContent = 'VINTACLECTIC'; if (b) b.textContent = 'BRAIN · RECONNECTING'; }
+    for (const signedIn of [false, true]) {
+      const k = `${pg} ${w} ${signedIn ? 'signed in, long labels' : 'signed out'}`;
+      const g = await page.evaluate(signedIn => {
+        if (signedIn) {
+          // Drive the same reactive Shell setters as the sign-in flow.
+          window.Shell.setToken('offline-test-only');
+          window.Shell.setUser({ name: 'VINTACLECTIC W W', tier: 'free' });
+          document.getElementById('topBrainPillLabel').textContent = 'BRAIN · RECONNECTING';
+        }
         const vis = e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0; };
         const left = document.getElementById('topLeft'), clip = left && getComputedStyle(left).overflowX !== 'visible' ? left.getBoundingClientRect() : null;
         const it = [...document.querySelectorAll('#topShell [id$=Pill], #topBrand')].filter(vis).map(e => { const r = e.getBoundingClientRect(); const c = clip && left.contains(e) ? Math.min(r.right, clip.right) : r.right; return { n: e.id, l: r.left, r: c, full: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; });
         const over = []; it.forEach((a, i) => it.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5) over.push(a.n + ' x ' + b.n); }));
         return { over, off: it.filter(a => a.l < -0.5 || a.r > innerWidth + 0.5).map(a => a.n), cut: it.filter(a => a.full > a.r + 0.5).map(a => `${a.n} cut ${Math.round(a.full - a.r)}px`), small: it.filter(a => a.w < 43.5 || a.h < 43.5).map(a => `${a.n} ${Math.round(a.w)}x${Math.round(a.h)}`) };
-      }, state);
-      const k = `${pg} ${w} ${state}`;
+      }, signedIn);
       check(k, 'nothing overlaps', !g.over.length, g.over.join('; '));
       check(k, 'nothing leaves the screen', !g.off.length, g.off.join('; '));
       check(k, 'nothing is cut off', !g.cut.length, g.cut.join('; '));
       check(k, 'every item is at least 44px', !g.small.length, g.small.join('; '));
+      const d = await page.evaluate(async () => {
+        document.getElementById('topMenuPill').click();
+        const drawer = document.getElementById('topDrawer');
+        // Wait for the actual transform even when Chromium is under load.
+        await Promise.all(drawer.getAnimations().filter(a => a.transitionProperty === 'transform').map(a => a.finished));
+        const visible = id => {
+          const e = document.getElementById(id);
+          if (!e || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+          e.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.left >= -0.5 && r.right <= innerWidth + 0.5 &&
+            r.top >= -0.5 && r.bottom <= innerHeight + 0.5;
+        };
+        const small = [...document.querySelectorAll('.drawer-link, #topDrawerClose, #drawerLoreBtn, #drawerSignOut, #drawerKickBtn')]
+          .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).length;
+        return { x: drawer.getBoundingClientRect().left, signedIn: window.Shell.get('auth.signedIn'), name: document.getElementById('drawerName').textContent,
+          open: visible('topDrawerClose'), kick: visible('drawerKickBtn'), out: visible('drawerSignOut'), small };
+      });
+      check(k, 'drawer shows the current identity', d.open && d.signedIn === signedIn &&
+        d.name === (signedIn ? 'VINTACLECTIC W W' : 'Not signed in'), JSON.stringify(d));
+      check(k, 'Sign Out and Connect Kick follow auth', d.out === signedIn && d.kick === signedIn, JSON.stringify(d));
+      check(k, 'drawer rows are at least 44px', d.small === 0, `${d.small} small`);
+      const closed = await page.evaluate(async () => {
+        document.getElementById('topDrawerClose').click();
+        const drawer = document.getElementById('topDrawer');
+        await Promise.all(drawer.getAnimations().filter(a => a.transitionProperty === 'transform').map(a => a.finished));
+        return drawer.getBoundingClientRect().left >= innerWidth - 0.5 &&
+          getComputedStyle(document.getElementById('topDrawerOverlay')).pointerEvents === 'none';
+      });
+      check(k, 'close button releases the menu and overlay', closed);
     }
-    const d = await page.evaluate(() => { document.getElementById('topMenuPill').click(); return new Promise(done => setTimeout(() => { const s = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
-      done({ out: s('drawerSignOut'), kick: s('drawerKickBtn'), small: [...document.querySelectorAll('.drawer-link, #topDrawerClose, #drawerLoreBtn')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).length }); }, 700)); });
-    check(`${pg} ${w}`, 'signed out: drawer hides Sign Out and Connect Kick', !d.out && !d.kick, JSON.stringify(d));
-    check(`${pg} ${w}`, 'drawer rows are at least 44px', d.small === 0, `${d.small} small`);
-    await page.close();
+    await context.close();
   }
   await browser.close(); srv.close();
   console.log(`\n${pass}/${pass + fail} pass`); process.exit(fail ? 1 : 0);
