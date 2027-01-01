@@ -5,12 +5,13 @@
    B1-B7 behaviour (soil ask, guest lane, owner-scoped targeting, 3D health bars,
    server verbs, refusal copy, wreck removal + shards + at-risk loot).
    Negative control: --no-forget (wreck never leaves the scene) must go RED.
+   Setup: npm install --no-save puppeteer@23.11.1 or set PUPPETEER to a module path.
    USAGE node scripts/verify-world-siege-KWD6VBA.js   EXITS 0 pass · 1 fail · 2 harness */
 'use strict';
 const path = require('path');
 const net = require('net');
 const { spawn } = require('child_process');
-const puppeteer = require(process.env.PUPPETEER || '/home/vinta/vintinuum-api/node_modules/puppeteer');
+const puppeteer = require(process.env.PUPPETEER || 'puppeteer');
 
 const ROOT = path.resolve(__dirname, '..');
 const WIDTHS = (process.env.VERIFY_WIDTHS || '320,375,768,1280,1920').split(',').map(s => parseInt(s, 10)).filter(Boolean);
