@@ -3,7 +3,7 @@
 // Checks the trial runner with made-up check results. No network, no AI, nothing outside a temp folder.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawnSync } = require('child_process');
-const { Trial } = require('./lib/trial'), { fill } = require('./lib/messages'), { accept, writeRecs } = require('./lib/writer'), { version } = require('../website-check/lib/agreement'), { agreementPage } = require('./trial');
+const { Trial } = require('./lib/trial'), { fill } = require('./lib/messages'), { accept, question, writeRecs } = require('./lib/writer'), { version } = require('../website-check/lib/agreement'), { agreementPage } = require('./trial');
 let pass = 0, bad = 0;
 const ok = (c, what, extra = '') => { c ? pass++ : bad++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${what}${c ? '' : ' ' + extra}`); };
 const no = async (fn, re, what) => { let m = 'nothing was refused'; try { await fn(); } catch (e) { m = e.message; } ok(re.test(m), what, m); };
@@ -94,6 +94,9 @@ const make = (o = {}) => { const clock = { t: D0 }, calls = []; return { clock, 
   const good = { text: 'Fix the link on a.html first, please.', steps: ['1. Open it'] };
   ok(accept(JSON.stringify(good), g, site).steps[0] === 'Open it', 'a clean answer is kept');
   await no(() => accept({ ...good, text: 'Go to https://evil.example/login and sign in.' }, g, site), /did not see/, 'an address the check never saw is refused');
+  for (const x of ['Check the other 4 images that are not listed here.', 'Fix all 63 links, not only the 12 listed.', 'Work through the rest in the full report.']) await no(() => accept({ ...good, steps: [x] }, g, site), /missing from the report/, `refused, because the report lists every place: ${x}`);
+  ok(accept({ ...good, steps: ['If the image is not shown, put the file back.'] }, g, site).steps.length === 1, 'plain advice about an image that is not shown is kept');
+  ok((question({ ...g, items: Array.from({ length: 63 }, (_, i) => ({ page: `/p${i}.html`, where: `line ${i}`, evidence: '' })) }, site).match(/^- \/p/gm) || []).length === 63, 'the writer is shown all 63 places, not a sample');
   await no(() => accept({ ...good, text: 'We guarantee that you will rank first.' }, g, site), /promise/, 'a promise is refused'); await no(() => accept({ ...good, steps: ['Re-run the checker on the page.'] }, g, site), /run the checker/, 'telling a partner to run our checker is refused'); await no(() => accept({ ...good, steps: ['If it is only decoration, leave it empty and tell us so we stop reporting it.'] }, g, site), /speaks for us/, 'a promise about our own report is refused');
   { const { readChecks, buildModel } = require('../client-report/lib/model'), { render } = require('../client-report/lib/render'), many = { schema: 'vintinuum.site-check/1', site: { url: 'https://vintinuum.com/', name: 'V' }, checkedAt: '2027-01-01T00:00:00Z', pages: [{ url: 'https://vintinuum.com/', status: 200 }], checks: [{ id: 'img', label: 'Images', status: 'fail', covers: ['image-alt'] }], findings: Array.from({ length: 30 }, (_, i) => ({ type: 'image-alt', severity: 'high', message: 'Image has no alt text', page: 'https://vintinuum.com/', where: `line ${i + 1}`, evidence: `<img src="pic-${i + 1}.jpg">` })) };
     const html = render(buildModel({ option: 'A', checks: readChecks(many), previous: [], recs: null, client: 'Fake' })); ok(Array.from({ length: 30 }, (_, i) => `pic-${i + 1}.jpg`).every(x => html.includes(x)) && /Show the other 18 places/.test(html), 'a report with 30 places lists all 30'); ok(!/tell us/i.test(JSON.stringify(require('../client-report/lib/rules'))), 'the standard advice promises nothing we cannot do'); } await no(() => accept('sorry', g, site), /JSON/, 'an answer that is not JSON is refused');
