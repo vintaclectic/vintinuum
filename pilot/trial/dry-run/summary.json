@@ -1,21 +1,21 @@
 {
   "note": "Partners, dates and answers are made up. Checks, reports and AI writing are real. The verdict says the machinery works, nothing about demand.",
-  "ranAt": "2027-01-01T04:36:14.959Z",
-  "minutes": 35,
+  "ranAt": "2027-01-01T05:36:09.036Z",
+  "minutes": 44,
   "liveChecks": 20,
-  "requestsToOwnSites": 1248,
+  "requestsToOwnSites": 1308,
   "ai": {
-    "asked": 110,
-    "written": 110,
+    "asked": 111,
+    "written": 111,
     "writers": {
-      "claude-haiku-5-5": 110
+      "claude-haiku-5-5": 111
     },
-    "tokensIn": 243810,
-    "tokensOut": 36986,
-    "listPriceUsd": 0.0402,
+    "tokensIn": 602802,
+    "tokensOut": 41243,
+    "listPriceUsd": 0.0474,
     "answersWithNoPrice": 0,
-    "seconds": 384,
-    "p1FourWeeksUsd": 0.0313,
+    "seconds": 747,
+    "p1FourWeeksUsd": 0.0353,
     "problems": []
   },
   "weeks": [
@@ -83,11 +83,11 @@
       "id": "P1",
       "option": "B",
       "week": 4,
-      "outputs": 15,
+      "outputs": 16,
       "scores": {
         "Vintinuum": 72,
         "Vintaclectic blog": 4,
-        "Vintinuum brain page": 33
+        "Vintinuum brain page": 25
       },
       "needs": [
         "AI wrote the recommendations. Read them before sending."
@@ -360,7 +360,7 @@
       },
       "gate2_acceptance": {
         "pass": true,
-        "avg_acceptance_rate": 0.933,
+        "avg_acceptance_rate": 0.93,
         "threshold": "avg >= 0.8"
       },
       "gate3_contribution": {
@@ -379,9 +379,9 @@
         "partner": "P1",
         "weeks_used": 4,
         "repeat_use": true,
-        "outputs_delivered": 60,
+        "outputs_delivered": 61,
         "outputs_accepted": 56,
-        "acceptance_rate": 0.933,
+        "acceptance_rate": 0.918,
         "first_accepted_result_min": 30,
         "willing_to_pay": true,
         "chosen_option": "B",

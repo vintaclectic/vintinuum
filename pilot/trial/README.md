@@ -4,9 +4,11 @@ Branch only. **No partner exists, nobody was contacted, nothing was charged.** T
 
 ```
 node pilot/trial/verify-trial.js     # the rules, with made-up check results (seconds, no network)
-node pilot/trial/dry-run.js          # the whole 4 weeks with 5 fake partners on our own sites (about 30 minutes, live)
+node pilot/trial/dry-run.js          # the whole 4 weeks with 5 fake partners on our own sites (about 45 minutes, live)
 node pilot/trial/trial.js            # the commands
 ```
+
+The saved run in `dry-run/` (2027-01-01, 44 minutes, 0 failures) used commit d111ef4. One change came after it: the AI now sees every place a problem was found, not the first 12, so a saved sample may still say some are "not listed". That change was tested with the real AI on the run's own week 1 results.
 
 ## How a week goes
 

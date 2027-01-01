@@ -1,62 +1,62 @@
-2027-01-01T04:36:14Z  dry run starts. Agreement version 4fa005d69eaa. Made-up calendar: week 1 is 2027-01-11.
-2027-01-01T04:36:15Z  PASS  five requests came in through the form
-2027-01-01T04:36:15Z  PASS  a real business is refused: https://a-real-business.com/ is not one of Vinta's own sites, and Vinta's go is not on record
-2027-01-01T04:36:15Z  PASS  nothing is checked before the start date
-2027-01-01T04:36:15Z  --- week 1, made-up date 2027-01-11
-2027-01-01T04:39:16Z     checked https://vintinuum.com/: completed, 145 requests
-2027-01-01T04:39:56Z     checked https://vintaclectic.com/: completed, 32 requests
-2027-01-01T04:43:08Z     checked https://api.vintaclectic.com/: completed, 124 requests
-2027-01-01T04:44:18Z  P1 week 1: report and message drafted
-2027-01-01T04:44:26Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
-2027-01-01T04:44:26Z  P2 week 1: report and message drafted
-2027-01-01T04:44:29Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
-2027-01-01T04:45:00Z  P3 week 1: report and message drafted
-2027-01-01T04:45:00Z  P4 week 1: report and message drafted
-2027-01-01T04:45:22Z  P5 week 1: report and message drafted
-2027-01-01T04:45:22Z  PASS  week 1: 5 of 5 reports and messages drafted
-2027-01-01T04:45:22Z  PASS  week 1: running it again does nothing
-2027-01-01T04:45:22Z  --- week 2, made-up date 2027-01-18
-2027-01-01T04:48:13Z     checked https://vintinuum.com/: completed, 145 requests
-2027-01-01T04:48:53Z     checked https://vintaclectic.com/: completed, 32 requests
-2027-01-01T04:52:02Z     checked https://api.vintaclectic.com/: completed, 124 requests
-2027-01-01T04:52:52Z  P1 week 2: report and message drafted
-2027-01-01T04:53:00Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
-2027-01-01T04:53:00Z  P2 week 2: report and message drafted
-2027-01-01T04:53:04Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
-2027-01-01T04:53:33Z  P3 week 2: report and message drafted
-2027-01-01T04:53:33Z  P4 week 2: report and message drafted
-2027-01-01T04:53:51Z  P5 week 2: report and message drafted
-2027-01-01T04:53:51Z  PASS  week 2: 5 of 5 reports and messages drafted
-2027-01-01T04:53:51Z  PASS  week 2: running it again does nothing
-2027-01-01T04:53:51Z  P5 leaves after week 2
-2027-01-01T04:53:51Z  --- week 3, made-up date 2027-01-25
-2027-01-01T04:56:46Z     checked https://vintinuum.com/: completed, 145 requests
-2027-01-01T04:57:26Z     checked https://vintaclectic.com/: completed, 32 requests
-2027-01-01T05:00:34Z     checked https://api.vintaclectic.com/: completed, 124 requests
-2027-01-01T05:01:22Z  P1 week 3: report and message drafted
-2027-01-01T05:01:30Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
-2027-01-01T05:01:30Z  P2 week 3: report and message drafted
-2027-01-01T05:01:34Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
-2027-01-01T05:02:01Z  P3 week 3: report and message drafted
-2027-01-01T05:02:01Z  P4 week 3: report and message drafted
-2027-01-01T05:02:01Z  PASS  week 3: 4 of 4 reports and messages drafted
-2027-01-01T05:02:01Z  PASS  week 3: running it again does nothing
-2027-01-01T05:02:01Z  --- week 4, made-up date 2027-02-01
-2027-01-01T05:05:06Z     checked https://vintinuum.com/: completed, 145 requests
-2027-01-01T05:05:51Z     checked https://vintaclectic.com/: completed, 32 requests
-2027-01-01T05:09:03Z     checked https://api.vintaclectic.com/: completed, 124 requests
-2027-01-01T05:10:03Z  P1 week 4: report and message drafted
-2027-01-01T05:10:11Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
-2027-01-01T05:10:11Z  P2 week 4: report and message drafted
-2027-01-01T05:10:15Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
-2027-01-01T05:10:44Z  P3 week 4: report and message drafted
-2027-01-01T05:10:44Z  P4 week 4: report and message drafted
-2027-01-01T05:10:44Z  PASS  week 4: 4 of 4 reports and messages drafted
-2027-01-01T05:10:44Z  PASS  week 4: running it again does nothing
-2027-01-01T05:10:44Z  PASS  18 partner weeks done (4 partners x 4, 1 partner x 2); got 18
-2027-01-01T05:10:44Z  PASS  the gates give a verdict on the made-up answers: PASS
-2027-01-01T05:10:44Z  PASS  billing record: 3 made-up yeses, 0 charged
-2027-01-01T05:10:44Z  PASS  every week has a report and an unsent draft
-2027-01-01T05:10:44Z  PASS  AI wrote 110 of 110 recommendations
-2027-01-01T05:10:44Z  PASS  deleting the partner who left keeps the gate numbers
-2027-01-01T05:10:44Z  DRY RUN PASSED: 20 live checks, 1248 requests, 35 minutes
+2027-01-01T05:36:09Z  dry run starts. Agreement version 4fa005d69eaa. Made-up calendar: week 1 is 2027-01-11.
+2027-01-01T05:36:09Z  PASS  five requests came in through the form
+2027-01-01T05:36:09Z  PASS  a real business is refused: https://a-real-business.com/ is not one of Vinta's own sites, and Vinta's go is not on record
+2027-01-01T05:36:09Z  PASS  nothing is checked before the start date
+2027-01-01T05:36:09Z  --- week 1, made-up date 2027-01-11
+2027-01-01T05:39:09Z     checked https://vintinuum.com/: completed, 145 requests
+2027-01-01T05:39:50Z     checked https://vintaclectic.com/: completed, 32 requests
+2027-01-01T05:43:03Z     checked https://api.vintaclectic.com/: completed, 124 requests
+2027-01-01T05:47:45Z  P1 week 1: report and message drafted
+2027-01-01T05:47:54Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
+2027-01-01T05:47:54Z  P2 week 1: report and message drafted
+2027-01-01T05:47:57Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
+2027-01-01T05:48:32Z  P3 week 1: report and message drafted
+2027-01-01T05:48:32Z  P4 week 1: report and message drafted
+2027-01-01T05:48:52Z  P5 week 1: report and message drafted
+2027-01-01T05:48:52Z  PASS  week 1: 5 of 5 reports and messages drafted
+2027-01-01T05:48:52Z  PASS  week 1: running it again does nothing
+2027-01-01T05:48:52Z  --- week 2, made-up date 2027-01-18
+2027-01-01T05:51:51Z     checked https://vintinuum.com/: completed, 145 requests
+2027-01-01T05:52:31Z     checked https://vintaclectic.com/: completed, 32 requests
+2027-01-01T05:55:45Z     checked https://api.vintaclectic.com/: completed, 124 requests
+2027-01-01T05:57:13Z  P1 week 2: report and message drafted
+2027-01-01T05:57:21Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
+2027-01-01T05:57:21Z  P2 week 2: report and message drafted
+2027-01-01T05:57:25Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
+2027-01-01T05:58:26Z  P3 week 2: report and message drafted
+2027-01-01T05:58:26Z  P4 week 2: report and message drafted
+2027-01-01T05:58:51Z  P5 week 2: report and message drafted
+2027-01-01T05:58:51Z  PASS  week 2: 5 of 5 reports and messages drafted
+2027-01-01T05:58:51Z  PASS  week 2: running it again does nothing
+2027-01-01T05:58:51Z  P5 leaves after week 2
+2027-01-01T05:58:51Z  --- week 3, made-up date 2027-01-25
+2027-01-01T06:01:45Z     checked https://vintinuum.com/: completed, 145 requests
+2027-01-01T06:02:27Z     checked https://vintaclectic.com/: completed, 32 requests
+2027-01-01T06:05:59Z     checked https://api.vintaclectic.com/: completed, 124 requests
+2027-01-01T06:07:48Z  P1 week 3: report and message drafted
+2027-01-01T06:07:58Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
+2027-01-01T06:07:58Z  P2 week 3: report and message drafted
+2027-01-01T06:08:01Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
+2027-01-01T06:08:43Z  P3 week 3: report and message drafted
+2027-01-01T06:08:43Z  P4 week 3: report and message drafted
+2027-01-01T06:08:43Z  PASS  week 3: 4 of 4 reports and messages drafted
+2027-01-01T06:08:43Z  PASS  week 3: running it again does nothing
+2027-01-01T06:08:43Z  --- week 4, made-up date 2027-02-01
+2027-01-01T06:11:41Z     checked https://vintinuum.com/: completed, 145 requests
+2027-01-01T06:12:22Z     checked https://vintaclectic.com/: completed, 32 requests
+2027-01-01T06:17:58Z     checked https://api.vintaclectic.com/: completed, 184 requests
+2027-01-01T06:18:57Z  P1 week 4: report and message drafted
+2027-01-01T06:19:05Z     checked https://vintaclectic.github.io/RepoRadar/: completed, 8 requests
+2027-01-01T06:19:05Z  P2 week 4: report and message drafted
+2027-01-01T06:19:08Z     checked https://dirrm.vintinuum.com/: unreachable, 3 requests
+2027-01-01T06:19:43Z  P3 week 4: report and message drafted
+2027-01-01T06:19:43Z  P4 week 4: report and message drafted
+2027-01-01T06:19:43Z  PASS  week 4: 4 of 4 reports and messages drafted
+2027-01-01T06:19:43Z  PASS  week 4: running it again does nothing
+2027-01-01T06:19:43Z  PASS  18 partner weeks done (4 partners x 4, 1 partner x 2); got 18
+2027-01-01T06:19:43Z  PASS  the gates give a verdict on the made-up answers: PASS
+2027-01-01T06:19:43Z  PASS  billing record: 3 made-up yeses, 0 charged
+2027-01-01T06:19:43Z  PASS  every week has a report and an unsent draft
+2027-01-01T06:19:43Z  PASS  AI wrote 111 of 111 recommendations
+2027-01-01T06:19:43Z  PASS  deleting the partner who left keeps the gate numbers
+2027-01-01T06:19:44Z  DRY RUN PASSED: 20 live checks, 1308 requests, 44 minutes

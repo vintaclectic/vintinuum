@@ -40,7 +40,7 @@ If they use it but won't pay for recommendations, we offer only the $49 report. 
 
 ## What the practice run showed
 
-All 4 weeks ran with 5 made-up partners on your own websites, and every check passed (35 minutes). It made 20 live checks, 18 reports and 18 unsent messages, and AI wrote 110 of 110 recommendations. It refused to check a business you don't own, because your go is not on record.
+All 4 weeks ran with 5 made-up partners on your own websites, and every check passed (44 minutes). It made 20 live checks, 18 reports and 18 unsent messages, and AI wrote 111 of 111 recommendations. It refused to check a business you don't own, because your go is not on record.
 
 The partners and their answers were made up, so this says nothing about demand.
 
