@@ -1,0 +1,211 @@
+{
+  "schema": "site-check/1",
+  "site": {
+    "id": "reporadar",
+    "name": "RepoRadar (GitHub Pages)",
+    "start": "https://vintaclectic.github.io/RepoRadar/",
+    "finalUrl": "https://vintaclectic.github.io/RepoRadar/"
+  },
+  "status": "completed",
+  "error": null,
+  "score": 79,
+  "summary": {
+    "high": 1,
+    "medium": 1,
+    "low": 0,
+    "unconfirmed": 0
+  },
+  "startedAt": "2027-01-01T02:21:14.581Z",
+  "finishedAt": "2027-01-01T02:21:23.532Z",
+  "durationMs": 8951,
+  "findings": [
+    {
+      "id": "input-label",
+      "category": "accessibility",
+      "severity": "high",
+      "title": "Form fields have no label",
+      "why": "People using a screen reader cannot tell what to type.",
+      "fix": "Connect a label to each field. A placeholder alone is not enough.",
+      "confidence": "confirmed",
+      "count": 2,
+      "instances": [
+        {
+          "page": "https://vintaclectic.github.io/RepoRadar/",
+          "evidence": "<input type=\"text\" id=\"searchInput\" class=\"search-input\" placeholder=\"What are y",
+          "line": 82
+        },
+        {
+          "page": "https://vintaclectic.github.io/RepoRadar/",
+          "evidence": "<input type=\"text\" id=\"languageSearch\" placeholder=\"Search languages...\" class=\"language-search-input\" onkeyup=\"filterLanguageList()\">",
+          "line": 100
+        }
+      ]
+    },
+    {
+      "id": "no-description",
+      "category": "seo",
+      "severity": "medium",
+      "title": "The page has no description",
+      "why": "Search engines pick random text for the result snippet.",
+      "fix": "Add a one or two sentence meta description.",
+      "confidence": "confirmed",
+      "count": 1,
+      "instances": [
+        {
+          "page": "https://vintaclectic.github.io/RepoRadar/",
+          "evidence": "no description tag",
+          "line": null
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://vintaclectic.github.io/RepoRadar/",
+      "status": 200,
+      "ttfbMs": 84,
+      "transferKb": 2.5,
+      "decodedKb": 9.3,
+      "truncated": false,
+      "title": "RepoRadar - Discover GitHub Repositories Intelligently",
+      "visibleTextLength": 204,
+      "inlineScriptKb": 0,
+      "jsDependent": false,
+      "images": 0,
+      "emptyAltImages": 0,
+      "headings": 1,
+      "scripts": 3
+    }
+  ],
+  "links": {
+    "internalFound": 0,
+    "assetsFound": 3,
+    "checked": 3,
+    "broken": 0,
+    "externalFound": 2,
+    "externalHosts": [
+      "fonts.googleapis.com",
+      "github.com"
+    ]
+  },
+  "redirects": [],
+  "tls": {
+    "validTo": "2027-02-26T23:45:44.000Z",
+    "issuer": "Let's Encrypt",
+    "protocol": "TLSv1.3",
+    "daysLeft": 56
+  },
+  "robots": [
+    {
+      "origin": "https://vintaclectic.github.io",
+      "status": 404,
+      "state": "none",
+      "crawlDelay": 0,
+      "note": null
+    },
+    {
+      "origin": "http://vintaclectic.github.io",
+      "status": 404,
+      "state": "none",
+      "crawlDelay": 0,
+      "note": null
+    }
+  ],
+  "notChecked": [
+    {
+      "what": "2 links or files on other websites",
+      "why": "We only visit sites you approved."
+    },
+    {
+      "what": "1 login, account or action addresses",
+      "why": "Even a plain visit could start or change something."
+    }
+  ],
+  "checker": {
+    "agent": "SiteHealthCheck",
+    "scope": [
+      {
+        "host": "vintaclectic.github.io",
+        "prefix": "/RepoRadar/"
+      }
+    ],
+    "minGapMs": 1025,
+    "maxPages": 5,
+    "maxProbes": 150,
+    "maxRequests": 300
+  },
+  "requests": [
+    {
+      "n": 1,
+      "method": "GET",
+      "url": "https://vintaclectic.github.io/robots.txt",
+      "at": "2027-01-01T02:21:15.606Z",
+      "status": 404,
+      "ms": 91,
+      "error": null
+    },
+    {
+      "n": 2,
+      "method": "GET",
+      "url": "https://vintaclectic.github.io/RepoRadar/",
+      "at": "2027-01-01T02:21:16.723Z",
+      "status": 200,
+      "ms": 92,
+      "error": null
+    },
+    {
+      "n": 3,
+      "method": "GET",
+      "url": "https://vintaclectic.github.io/RepoRadar/no-such-page-f1bf2d48e1bc",
+      "at": "2027-01-01T02:21:17.841Z",
+      "status": 404,
+      "ms": 129,
+      "error": null
+    },
+    {
+      "n": 4,
+      "method": "HEAD",
+      "url": "https://vintaclectic.github.io/RepoRadar/src/favicon.svg",
+      "at": "2027-01-01T02:21:18.996Z",
+      "status": 200,
+      "ms": 94,
+      "error": null
+    },
+    {
+      "n": 5,
+      "method": "HEAD",
+      "url": "https://vintaclectic.github.io/RepoRadar/css/style.css",
+      "at": "2027-01-01T02:21:20.118Z",
+      "status": 200,
+      "ms": 111,
+      "error": null
+    },
+    {
+      "n": 6,
+      "method": "HEAD",
+      "url": "https://vintaclectic.github.io/RepoRadar/js/app.js",
+      "at": "2027-01-01T02:21:21.255Z",
+      "status": 200,
+      "ms": 101,
+      "error": null
+    },
+    {
+      "n": 7,
+      "method": "GET",
+      "url": "http://vintaclectic.github.io/robots.txt",
+      "at": "2027-01-01T02:21:22.381Z",
+      "status": 404,
+      "ms": 53,
+      "error": null
+    },
+    {
+      "n": 8,
+      "method": "HEAD",
+      "url": "http://vintaclectic.github.io/RepoRadar/",
+      "at": "2027-01-01T02:21:23.460Z",
+      "status": 301,
+      "ms": 72,
+      "error": null
+    }
+  ]
+}

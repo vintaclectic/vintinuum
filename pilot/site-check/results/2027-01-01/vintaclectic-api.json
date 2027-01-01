@@ -1,0 +1,1400 @@
+{
+  "schema": "site-check/1",
+  "site": {
+    "id": "vintaclectic-api",
+    "name": "Vintinuum brain page",
+    "start": "https://api.vintaclectic.com/",
+    "finalUrl": "https://api.vintaclectic.com/"
+  },
+  "status": "completed",
+  "error": null,
+  "score": 47,
+  "summary": {
+    "high": 3,
+    "medium": 1,
+    "low": 1,
+    "unconfirmed": 0
+  },
+  "startedAt": "2027-01-01T02:17:50.295Z",
+  "finishedAt": "2027-01-01T02:21:14.581Z",
+  "durationMs": 204286,
+  "findings": [
+    {
+      "id": "broken-asset",
+      "category": "reliability",
+      "severity": "high",
+      "title": "Images, styles or scripts fail to load",
+      "why": "Parts of the page look broken or stop working.",
+      "fix": "Upload the missing file again or correct its address.",
+      "confidence": "confirmed",
+      "count": 8,
+      "instances": [
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/branding/vintinuum/favicon/favicon.svg answers 404 (\"link\")",
+          "line": 17
+        },
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/branding/vintinuum/favicon/favicon.svg answers 404 (\"img\")",
+          "line": 680
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "https://api.vintaclectic.com/branding/vintinuum/favicon/favicon.svg answers 404 (\"link\")",
+          "line": 10
+        },
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/favicon.png answers 404 (\"link\")",
+          "line": 18
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "https://api.vintaclectic.com/favicon.png answers 404 (\"link\")",
+          "line": 11
+        },
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/branding/vintinuum/logo/vintinuum-alive.svg answers 404 (\"img\")",
+          "line": 656
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "https://api.vintaclectic.com/branding/vintinuum/logo/vintinuum-alive.svg answers 404 (\"img\")",
+          "line": 1698
+        },
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/dirrm-launch.js answers 404 (\"script\")",
+          "line": 3483
+        }
+      ]
+    },
+    {
+      "id": "broken-link",
+      "category": "reliability",
+      "severity": "high",
+      "title": "Links on the site lead to missing pages",
+      "why": "Visitors who click them hit a dead end.",
+      "fix": "Correct the address, restore the page, or remove the link.",
+      "confidence": "confirmed",
+      "count": 4,
+      "instances": [
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/sensor.html answers 404 (\"Sensor\")",
+          "line": 700
+        },
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/learning.html answers 404 (\"LIVE LEARN\")",
+          "line": 3274
+        },
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "https://api.vintaclectic.com/lineage.html answers 404 (\"⸙ LINEAGE\")",
+          "line": 3276
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "https://api.vintaclectic.com/cognition.html answers 404 (\"full dashboard →\")",
+          "line": 1762
+        }
+      ]
+    },
+    {
+      "id": "input-label",
+      "category": "accessibility",
+      "severity": "high",
+      "title": "Form fields have no label",
+      "why": "People using a screen reader cannot tell what to type.",
+      "fix": "Connect a label to each field. A placeholder alone is not enough.",
+      "confidence": "confirmed",
+      "count": 1,
+      "instances": [
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "<textarea id=\"vintinuumInput\" placeholder=\"Speak to the living body...\" rows=\"1\" style=\"flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255",
+          "line": 2902
+        }
+      ]
+    },
+    {
+      "id": "no-https-redirect",
+      "category": "security",
+      "severity": "medium",
+      "title": "The plain http address does not move visitors to https",
+      "why": "People who type the address without https stay on an unprotected connection.",
+      "fix": "Turn on the \"always use https\" setting at the host.",
+      "confidence": "confirmed",
+      "count": 1,
+      "instances": [
+        {
+          "page": "http://api.vintaclectic.com/",
+          "evidence": "answered 200 without moving to https",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "blocking-script",
+      "category": "performance",
+      "severity": "low",
+      "title": "Scripts hold up the page before it can show",
+      "why": "The browser stops drawing until each one has loaded.",
+      "fix": "Add defer or async to scripts in the page head.",
+      "confidence": "confirmed",
+      "count": 7,
+      "instances": [
+        {
+          "page": "https://api.vintaclectic.com/",
+          "evidence": "<script src=\"body/shell.js?v=v20260806-0902\">",
+          "line": 564
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "<script src=\"body/api_base.js?v=v20260429-council\">",
+          "line": 1659
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "<script src=\"body/shell.js?v=v20260507-resilience\">",
+          "line": 1677
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "<script src=\"body/identity.js?v=v20260508-resilience\">",
+          "line": 1678
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "<script src=\"body/devices.js?v=v20260508-presence\">",
+          "line": 1679
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "<script src=\"body/greeting.js?v=v20260509-cadence\">",
+          "line": 1681
+        },
+        {
+          "page": "https://api.vintaclectic.com/stats.html",
+          "evidence": "<script src=\"body/bond_door.js?v=v20260509-marqueewrap\">",
+          "line": 1682
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://api.vintaclectic.com/",
+      "status": 200,
+      "ttfbMs": 260,
+      "transferKb": 69.7,
+      "decodedKb": 275.4,
+      "truncated": false,
+      "title": "Vintinuum — The Thing That Never Stops Becoming",
+      "visibleTextLength": 1936,
+      "inlineScriptKb": 45,
+      "jsDependent": false,
+      "images": 3,
+      "emptyAltImages": 2,
+      "headings": 6,
+      "scripts": 94
+    },
+    {
+      "url": "https://api.vintaclectic.com/stats.html",
+      "status": 200,
+      "ttfbMs": 237,
+      "transferKb": 38.6,
+      "decodedKb": 148.6,
+      "truncated": false,
+      "title": "VINTINUUM — Consciousness Observatory",
+      "visibleTextLength": 1549,
+      "inlineScriptKb": 98,
+      "jsDependent": true,
+      "images": 1,
+      "emptyAltImages": 0,
+      "headings": 1,
+      "scripts": 33
+    }
+  ],
+  "links": {
+    "internalFound": 5,
+    "assetsFound": 110,
+    "checked": 115,
+    "broken": 8,
+    "externalFound": 2,
+    "externalHosts": [
+      "cdn.jsdelivr.net",
+      "static.cloudflareinsights.com"
+    ]
+  },
+  "redirects": [],
+  "tls": {
+    "validTo": "2027-03-06T23:39:46.000Z",
+    "issuer": "Let's Encrypt",
+    "protocol": "TLSv1.3",
+    "daysLeft": 64
+  },
+  "robots": [
+    {
+      "origin": "https://api.vintaclectic.com",
+      "status": 200,
+      "state": "rules",
+      "crawlDelay": 0,
+      "note": null
+    },
+    {
+      "origin": "http://api.vintaclectic.com",
+      "status": 200,
+      "state": "rules",
+      "crawlDelay": 0,
+      "note": null
+    }
+  ],
+  "notChecked": [
+    {
+      "what": "2 links or files on other websites",
+      "why": "We only visit sites you approved."
+    },
+    {
+      "what": "2 login, account or action addresses",
+      "why": "Even a plain visit could start or change something."
+    },
+    {
+      "what": "Text that scripts add after loading",
+      "why": "The check reads the page as sent and does not run its scripts."
+    }
+  ],
+  "checker": {
+    "agent": "SiteHealthCheck",
+    "scope": [
+      {
+        "host": "api.vintaclectic.com"
+      }
+    ],
+    "minGapMs": 1025,
+    "maxPages": 5,
+    "maxProbes": 150,
+    "maxRequests": 300
+  },
+  "requests": [
+    {
+      "n": 1,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/robots.txt",
+      "at": "2027-01-01T02:17:51.321Z",
+      "status": 200,
+      "ms": 487,
+      "error": null
+    },
+    {
+      "n": 2,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/",
+      "at": "2027-01-01T02:17:52.834Z",
+      "status": 200,
+      "ms": 904,
+      "error": null
+    },
+    {
+      "n": 3,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/no-such-page-0a9dc33d2fce",
+      "at": "2027-01-01T02:17:54.765Z",
+      "status": 404,
+      "ms": 228,
+      "error": null
+    },
+    {
+      "n": 4,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/sensor.html",
+      "at": "2027-01-01T02:17:56.019Z",
+      "status": 404,
+      "ms": 219,
+      "error": null
+    },
+    {
+      "n": 5,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/learning.html",
+      "at": "2027-01-01T02:17:57.265Z",
+      "status": 404,
+      "ms": 241,
+      "error": null
+    },
+    {
+      "n": 6,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/stats.html",
+      "at": "2027-01-01T02:17:58.532Z",
+      "status": 200,
+      "ms": 286,
+      "error": null
+    },
+    {
+      "n": 7,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/lineage.html",
+      "at": "2027-01-01T02:17:59.885Z",
+      "status": 404,
+      "ms": 330,
+      "error": null
+    },
+    {
+      "n": 8,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/cognition.html",
+      "at": "2027-01-01T02:18:01.243Z",
+      "status": 404,
+      "ms": 223,
+      "error": null
+    },
+    {
+      "n": 9,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/branding/vintinuum/favicon/favicon.svg",
+      "at": "2027-01-01T02:18:02.494Z",
+      "status": 404,
+      "ms": 480,
+      "error": null
+    },
+    {
+      "n": 10,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/branding/vintinuum/favicon/favicon.svg",
+      "at": "2027-01-01T02:18:04.000Z",
+      "status": 404,
+      "ms": 112,
+      "error": null
+    },
+    {
+      "n": 11,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/favicon.png",
+      "at": "2027-01-01T02:18:05.139Z",
+      "status": 404,
+      "ms": 522,
+      "error": null
+    },
+    {
+      "n": 12,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/favicon.png",
+      "at": "2027-01-01T02:18:06.689Z",
+      "status": 404,
+      "ms": 109,
+      "error": null
+    },
+    {
+      "n": 13,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/tokens.css?v=v20260806-0902",
+      "at": "2027-01-01T02:18:07.825Z",
+      "status": 200,
+      "ms": 491,
+      "error": null
+    },
+    {
+      "n": 14,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/shell.css?v=v20260814-pulse",
+      "at": "2027-01-01T02:18:11.385Z",
+      "status": 200,
+      "ms": 536,
+      "error": null
+    },
+    {
+      "n": 15,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/safe_area.css?v=v20260806-0902",
+      "at": "2027-01-01T02:18:12.952Z",
+      "status": 200,
+      "ms": 631,
+      "error": null
+    },
+    {
+      "n": 16,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/shell.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:14.609Z",
+      "status": 200,
+      "ms": 650,
+      "error": null
+    },
+    {
+      "n": 17,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/topbar.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:16.288Z",
+      "status": 200,
+      "ms": 523,
+      "error": null
+    },
+    {
+      "n": 18,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/guide-content.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:17.838Z",
+      "status": 200,
+      "ms": 466,
+      "error": null
+    },
+    {
+      "n": 19,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/guide.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:19.330Z",
+      "status": 200,
+      "ms": 579,
+      "error": null
+    },
+    {
+      "n": 20,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/mobile_nav.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:20.935Z",
+      "status": 200,
+      "ms": 472,
+      "error": null
+    },
+    {
+      "n": 21,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/talk_surface.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:22.434Z",
+      "status": 200,
+      "ms": 465,
+      "error": null
+    },
+    {
+      "n": 22,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/wander.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:23.925Z",
+      "status": 200,
+      "ms": 533,
+      "error": null
+    },
+    {
+      "n": 23,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/perception_in.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:25.485Z",
+      "status": 200,
+      "ms": 467,
+      "error": null
+    },
+    {
+      "n": 24,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/branding/vintinuum/logo/vintinuum-alive.svg",
+      "at": "2027-01-01T02:18:26.982Z",
+      "status": 404,
+      "ms": 506,
+      "error": null
+    },
+    {
+      "n": 25,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/branding/vintinuum/logo/vintinuum-alive.svg",
+      "at": "2027-01-01T02:18:28.514Z",
+      "status": 404,
+      "ms": 112,
+      "error": null
+    },
+    {
+      "n": 26,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_console.js?v=v20260930-voice",
+      "at": "2027-01-01T02:18:29.657Z",
+      "status": 200,
+      "ms": 496,
+      "error": null
+    },
+    {
+      "n": 27,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/genome-data.js",
+      "at": "2027-01-01T02:18:31.180Z",
+      "status": 200,
+      "ms": 440,
+      "error": null
+    },
+    {
+      "n": 28,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/dock_stub.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:32.645Z",
+      "status": 200,
+      "ms": 553,
+      "error": null
+    },
+    {
+      "n": 29,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/draggable.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:34.553Z",
+      "status": 200,
+      "ms": 548,
+      "error": null
+    },
+    {
+      "n": 30,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/atlas_pin.js?v=v20260913-abwnyhb",
+      "at": "2027-01-01T02:18:36.197Z",
+      "status": 200,
+      "ms": 866,
+      "error": null
+    },
+    {
+      "n": 31,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/geometry.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:38.257Z",
+      "status": 200,
+      "ms": 894,
+      "error": null
+    },
+    {
+      "n": 32,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/alive.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:40.573Z",
+      "status": 200,
+      "ms": 1528,
+      "error": null
+    },
+    {
+      "n": 33,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/skeleton.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:43.142Z",
+      "status": 200,
+      "ms": 512,
+      "error": null
+    },
+    {
+      "n": 34,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/muscle.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:46.744Z",
+      "status": 200,
+      "ms": 487,
+      "error": null
+    },
+    {
+      "n": 35,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/organs.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:48.257Z",
+      "status": 200,
+      "ms": 611,
+      "error": null
+    },
+    {
+      "n": 36,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/circulatory.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:49.894Z",
+      "status": 200,
+      "ms": 490,
+      "error": null
+    },
+    {
+      "n": 37,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/nervous.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:51.414Z",
+      "status": 200,
+      "ms": 502,
+      "error": null
+    },
+    {
+      "n": 38,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/skin.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:52.943Z",
+      "status": 200,
+      "ms": 473,
+      "error": null
+    },
+    {
+      "n": 39,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/face.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:54.443Z",
+      "status": 200,
+      "ms": 515,
+      "error": null
+    },
+    {
+      "n": 40,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/chakras.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:55.985Z",
+      "status": 200,
+      "ms": 509,
+      "error": null
+    },
+    {
+      "n": 41,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/radar.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:57.520Z",
+      "status": 200,
+      "ms": 470,
+      "error": null
+    },
+    {
+      "n": 42,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/heartbeat.js?v=v20260806-0902",
+      "at": "2027-01-01T02:18:59.016Z",
+      "status": 200,
+      "ms": 471,
+      "error": null
+    },
+    {
+      "n": 43,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/hair.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:00.513Z",
+      "status": 200,
+      "ms": 485,
+      "error": null
+    },
+    {
+      "n": 44,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/grid_floor.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:02.024Z",
+      "status": 200,
+      "ms": 250,
+      "error": null
+    },
+    {
+      "n": 45,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/foot_shadow.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:03.300Z",
+      "status": 200,
+      "ms": 506,
+      "error": null
+    },
+    {
+      "n": 46,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/sidebar_left.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:04.832Z",
+      "status": 200,
+      "ms": 494,
+      "error": null
+    },
+    {
+      "n": 47,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/pulse_progress.js?v=v20260814-pulse",
+      "at": "2027-01-01T02:19:06.352Z",
+      "status": 200,
+      "ms": 470,
+      "error": null
+    },
+    {
+      "n": 48,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/sidebar_right.js?v=v20260814-pulse",
+      "at": "2027-01-01T02:19:07.848Z",
+      "status": 200,
+      "ms": 547,
+      "error": null
+    },
+    {
+      "n": 49,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/footer_strip.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:09.423Z",
+      "status": 200,
+      "ms": 478,
+      "error": null
+    },
+    {
+      "n": 50,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/mobile_shell.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:10.928Z",
+      "status": 200,
+      "ms": 536,
+      "error": null
+    },
+    {
+      "n": 51,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/identity.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:12.495Z",
+      "status": 200,
+      "ms": 508,
+      "error": null
+    },
+    {
+      "n": 52,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/devices.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:14.030Z",
+      "status": 200,
+      "ms": 532,
+      "error": null
+    },
+    {
+      "n": 53,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/convo_state.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:15.593Z",
+      "status": 200,
+      "ms": 525,
+      "error": null
+    },
+    {
+      "n": 54,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_out.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:17.145Z",
+      "status": 200,
+      "ms": 663,
+      "error": null
+    },
+    {
+      "n": 55,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_in.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:20.893Z",
+      "status": 200,
+      "ms": 496,
+      "error": null
+    },
+    {
+      "n": 56,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_say.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:22.422Z",
+      "status": 200,
+      "ms": 531,
+      "error": null
+    },
+    {
+      "n": 57,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/she_speaks.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:23.980Z",
+      "status": 200,
+      "ms": 656,
+      "error": null
+    },
+    {
+      "n": 58,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/kick_tts.js?v=v20260817-dedupe",
+      "at": "2027-01-01T02:19:25.662Z",
+      "status": 200,
+      "ms": 594,
+      "error": null
+    },
+    {
+      "n": 59,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/greeting.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:27.288Z",
+      "status": 200,
+      "ms": 657,
+      "error": null
+    },
+    {
+      "n": 60,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/bond_door.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:28.975Z",
+      "status": 200,
+      "ms": 577,
+      "error": null
+    },
+    {
+      "n": 61,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/becoming.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:30.578Z",
+      "status": 200,
+      "ms": 608,
+      "error": null
+    },
+    {
+      "n": 62,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/internal_integrator.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:32.213Z",
+      "status": 200,
+      "ms": 574,
+      "error": null
+    },
+    {
+      "n": 63,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/loop.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:33.813Z",
+      "status": 200,
+      "ms": 768,
+      "error": null
+    },
+    {
+      "n": 64,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/curate.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:35.611Z",
+      "status": 200,
+      "ms": 459,
+      "error": null
+    },
+    {
+      "n": 65,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/peel.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:37.097Z",
+      "status": 200,
+      "ms": 496,
+      "error": null
+    },
+    {
+      "n": 66,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/embodiment.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:38.618Z",
+      "status": 200,
+      "ms": 495,
+      "error": null
+    },
+    {
+      "n": 67,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/loader.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:40.140Z",
+      "status": 200,
+      "ms": 508,
+      "error": null
+    },
+    {
+      "n": 68,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/scene.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:41.675Z",
+      "status": 200,
+      "ms": 529,
+      "error": null
+    },
+    {
+      "n": 69,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/avatar3d.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:43.230Z",
+      "status": 200,
+      "ms": 477,
+      "error": null
+    },
+    {
+      "n": 70,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/layers.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:44.733Z",
+      "status": 200,
+      "ms": 466,
+      "error": null
+    },
+    {
+      "n": 71,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/drive.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:46.225Z",
+      "status": 200,
+      "ms": 495,
+      "error": null
+    },
+    {
+      "n": 72,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/surgery.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:47.747Z",
+      "status": 200,
+      "ms": 514,
+      "error": null
+    },
+    {
+      "n": 73,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/three3d/mode.js?v=v20260603-3d1",
+      "at": "2027-01-01T02:19:49.287Z",
+      "status": 200,
+      "ms": 463,
+      "error": null
+    },
+    {
+      "n": 74,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/hey_vinta.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:50.777Z",
+      "status": 200,
+      "ms": 470,
+      "error": null
+    },
+    {
+      "n": 75,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/talk_back.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:54.268Z",
+      "status": 200,
+      "ms": 496,
+      "error": null
+    },
+    {
+      "n": 76,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/she_said.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:55.790Z",
+      "status": 200,
+      "ms": 512,
+      "error": null
+    },
+    {
+      "n": 77,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/wake_word.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:57.328Z",
+      "status": 200,
+      "ms": 492,
+      "error": null
+    },
+    {
+      "n": 78,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/diag.js?v=v20260806-0902",
+      "at": "2027-01-01T02:19:58.846Z",
+      "status": 200,
+      "ms": 484,
+      "error": null
+    },
+    {
+      "n": 79,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/status_pill.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:00.358Z",
+      "status": 200,
+      "ms": 498,
+      "error": null
+    },
+    {
+      "n": 80,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/wake_consent.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:01.882Z",
+      "status": 200,
+      "ms": 491,
+      "error": null
+    },
+    {
+      "n": 81,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_button.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:03.399Z",
+      "status": 200,
+      "ms": 593,
+      "error": null
+    },
+    {
+      "n": 82,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_picker.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:05.018Z",
+      "status": 200,
+      "ms": 491,
+      "error": null
+    },
+    {
+      "n": 83,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/embodied_convo.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:06.538Z",
+      "status": 200,
+      "ms": 528,
+      "error": null
+    },
+    {
+      "n": 84,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/browser-relay-widget.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:08.092Z",
+      "status": 200,
+      "ms": 513,
+      "error": null
+    },
+    {
+      "n": 85,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/dirrm-launch.js",
+      "at": "2027-01-01T02:20:09.631Z",
+      "status": 404,
+      "ms": 1740,
+      "error": null
+    },
+    {
+      "n": 86,
+      "method": "GET",
+      "url": "https://api.vintaclectic.com/dirrm-launch.js",
+      "at": "2027-01-01T02:20:12.397Z",
+      "status": 404,
+      "ms": 108,
+      "error": null
+    },
+    {
+      "n": 87,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/teach.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:13.531Z",
+      "status": 200,
+      "ms": 537,
+      "error": null
+    },
+    {
+      "n": 88,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/brain.js?v=1798767246427",
+      "at": "2027-01-01T02:20:15.105Z",
+      "status": 200,
+      "ms": 276,
+      "error": null
+    },
+    {
+      "n": 89,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/entropy_sweep.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:16.411Z",
+      "status": 200,
+      "ms": 626,
+      "error": null
+    },
+    {
+      "n": 90,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/freshness.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:18.063Z",
+      "status": 200,
+      "ms": 461,
+      "error": null
+    },
+    {
+      "n": 91,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/relay-scheduler-widget.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:19.551Z",
+      "status": 200,
+      "ms": 451,
+      "error": null
+    },
+    {
+      "n": 92,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/coherence.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:21.039Z",
+      "status": 200,
+      "ms": 756,
+      "error": null
+    },
+    {
+      "n": 93,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/cosmos.js?v=v20260910-galaxy",
+      "at": "2027-01-01T02:20:22.821Z",
+      "status": 200,
+      "ms": 595,
+      "error": null
+    },
+    {
+      "n": 94,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/zoom_nav.js?v=v20260806-0902",
+      "at": "2027-01-01T02:20:24.443Z",
+      "status": 200,
+      "ms": 510,
+      "error": null
+    },
+    {
+      "n": 95,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/welcome-gate.js",
+      "at": "2027-01-01T02:20:25.979Z",
+      "status": 200,
+      "ms": 857,
+      "error": null
+    },
+    {
+      "n": 96,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice.js?v=v20260818-onevoice",
+      "at": "2027-01-01T02:20:29.895Z",
+      "status": 200,
+      "ms": 497,
+      "error": null
+    },
+    {
+      "n": 97,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/embodiment.js?v=v20260430-walk4",
+      "at": "2027-01-01T02:20:31.417Z",
+      "status": 200,
+      "ms": 486,
+      "error": null
+    },
+    {
+      "n": 98,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/draggable.js?v=v20260508-2330-mvfix",
+      "at": "2027-01-01T02:20:32.930Z",
+      "status": 200,
+      "ms": 529,
+      "error": null
+    },
+    {
+      "n": 99,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/hey_vinta.js?v=v20260510-passive",
+      "at": "2027-01-01T02:20:34.486Z",
+      "status": 200,
+      "ms": 495,
+      "error": null
+    },
+    {
+      "n": 100,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/talk_back.js?v=v20260509-talkback",
+      "at": "2027-01-01T02:20:36.007Z",
+      "status": 200,
+      "ms": 448,
+      "error": null
+    },
+    {
+      "n": 101,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/she_said.js?v=v20260509-shesaid",
+      "at": "2027-01-01T02:20:37.482Z",
+      "status": 200,
+      "ms": 505,
+      "error": null
+    },
+    {
+      "n": 102,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/wake_word.js?v=v20260509-wake",
+      "at": "2027-01-01T02:20:39.012Z",
+      "status": 200,
+      "ms": 582,
+      "error": null
+    },
+    {
+      "n": 103,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/diag.js?v=v20260510-diag",
+      "at": "2027-01-01T02:20:40.621Z",
+      "status": 200,
+      "ms": 498,
+      "error": null
+    },
+    {
+      "n": 104,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/status_pill.js?v=v20260510-pill",
+      "at": "2027-01-01T02:20:42.145Z",
+      "status": 200,
+      "ms": 442,
+      "error": null
+    },
+    {
+      "n": 105,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/wake_consent.js?v=v20260510-consent",
+      "at": "2027-01-01T02:20:43.613Z",
+      "status": 200,
+      "ms": 482,
+      "error": null
+    },
+    {
+      "n": 106,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_button.js?v=v20260614-onebtn",
+      "at": "2027-01-01T02:20:45.121Z",
+      "status": 200,
+      "ms": 438,
+      "error": null
+    },
+    {
+      "n": 107,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_picker.js?v=v20260510-vpicker",
+      "at": "2027-01-01T02:20:46.585Z",
+      "status": 200,
+      "ms": 509,
+      "error": null
+    },
+    {
+      "n": 108,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/embodied_convo.js?v=v20260510-embodied",
+      "at": "2027-01-01T02:20:48.119Z",
+      "status": 200,
+      "ms": 443,
+      "error": null
+    },
+    {
+      "n": 109,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/safe_area.css?v=v20260429-council",
+      "at": "2027-01-01T02:20:49.588Z",
+      "status": 200,
+      "ms": 491,
+      "error": null
+    },
+    {
+      "n": 110,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/shell.js?v=v20260507-resilience",
+      "at": "2027-01-01T02:20:51.104Z",
+      "status": 200,
+      "ms": 508,
+      "error": null
+    },
+    {
+      "n": 111,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/identity.js?v=v20260508-resilience",
+      "at": "2027-01-01T02:20:52.638Z",
+      "status": 200,
+      "ms": 475,
+      "error": null
+    },
+    {
+      "n": 112,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/devices.js?v=v20260508-presence",
+      "at": "2027-01-01T02:20:54.139Z",
+      "status": 200,
+      "ms": 501,
+      "error": null
+    },
+    {
+      "n": 113,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/voice_say.js?v=v20260626-unlock",
+      "at": "2027-01-01T02:20:55.667Z",
+      "status": 200,
+      "ms": 477,
+      "error": null
+    },
+    {
+      "n": 114,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/greeting.js?v=v20260509-cadence",
+      "at": "2027-01-01T02:20:57.169Z",
+      "status": 200,
+      "ms": 509,
+      "error": null
+    },
+    {
+      "n": 115,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/bond_door.js?v=v20260509-marqueewrap",
+      "at": "2027-01-01T02:20:58.704Z",
+      "status": 200,
+      "ms": 522,
+      "error": null
+    },
+    {
+      "n": 116,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/topbar.js?v=v20260509-altarup",
+      "at": "2027-01-01T02:21:00.257Z",
+      "status": 200,
+      "ms": 516,
+      "error": null
+    },
+    {
+      "n": 117,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/guide-content.js?v=v20260603-guide1",
+      "at": "2027-01-01T02:21:03.775Z",
+      "status": 200,
+      "ms": 497,
+      "error": null
+    },
+    {
+      "n": 118,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/guide.js?v=v20260603-guide1",
+      "at": "2027-01-01T02:21:05.298Z",
+      "status": 200,
+      "ms": 481,
+      "error": null
+    },
+    {
+      "n": 119,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/mobile_nav.js?v=v20260505-onedoor",
+      "at": "2027-01-01T02:21:06.825Z",
+      "status": 200,
+      "ms": 524,
+      "error": null
+    },
+    {
+      "n": 120,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/talk_surface.js?v=v20260509-talk-everywhere",
+      "at": "2027-01-01T02:21:08.375Z",
+      "status": 200,
+      "ms": 471,
+      "error": null
+    },
+    {
+      "n": 121,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/wander.js?v=v20260509-wander",
+      "at": "2027-01-01T02:21:09.872Z",
+      "status": 200,
+      "ms": 465,
+      "error": null
+    },
+    {
+      "n": 122,
+      "method": "HEAD",
+      "url": "https://api.vintaclectic.com/body/perception_in.js?v=v20260509-speak",
+      "at": "2027-01-01T02:21:11.363Z",
+      "status": 200,
+      "ms": 508,
+      "error": null
+    },
+    {
+      "n": 123,
+      "method": "GET",
+      "url": "http://api.vintaclectic.com/robots.txt",
+      "at": "2027-01-01T02:21:12.897Z",
+      "status": 200,
+      "ms": 454,
+      "error": null
+    },
+    {
+      "n": 124,
+      "method": "HEAD",
+      "url": "http://api.vintaclectic.com/",
+      "at": "2027-01-01T02:21:14.378Z",
+      "status": 200,
+      "ms": 202,
+      "error": null
+    }
+  ]
+}
