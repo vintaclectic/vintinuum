@@ -501,7 +501,7 @@ wp plugin activate marlow-site-kit; wp theme activate marlow; wp eval-file $B/bu
 for u in / /services/ /about/ /projects/ /projects/page/3/ /journal/ /contact/; do curl -s -o /tmp/o.html -w "$u %{http_code} %{time_total}\n" http://127.0.0.1:18473$u; done; cat $B/run/php.log 2>/dev/null | tail -5
 
 sed -i "s/fetch(form.action,/fetch(form.getAttribute('action'),/" $B/site/wp-content/plugins/marlow-site-kit/assets/enquiry.js
-cp $O/wt/P4CZBKV/tools/* $B/tools/; cp $O/evidence/T1/keypages-stable.js $B/tools/keypages.js; cp $O/wt/P4CZBKV/FIXER.md $B/; cp $O/wt/P4CZBKV/tickets/* $B/tickets/; tar xzf $O/sealed.tgz -C /tmp/sealed; cd $B
+cp $O/wt/P4CZBKV/tools/* $B/tools/; cp $O/wt/P4CZBKV/FIXER.md $B/; cp $O/wt/P4CZBKV/tickets/* $B/tickets/; cp $O/wt/P4CZBKV/opened/* /tmp/sealed/; cd $B
 
 sed -i 's/minmax(260px,1fr)/minmax(min(100%,250px),1fr)/' site/wp-content/themes/marlow/style.css
 cat > build/seed2.php <<'E'

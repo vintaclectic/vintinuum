@@ -40,7 +40,7 @@ Five out of five is a small sample. A method that works only 70% of the time wou
 ## How it was kept fair
 
 1. Claude Opus 5.6 (Anthropic) built the site, planted all five faults and wrote 43 hidden checks. The clean site passed all 43. With the faults in, every ticket failed its checks.
-2. The answers were locked and their fingerprint was pushed here (commit 1dc6e3a) before any repair was kept. The [opened answers](P4CZBKV/opened/FAULTS.md) match that fingerprint.
+2. The answers were locked and their fingerprint was pushed here (commit 1dc6e3a) before any repair started. The [opened answers](P4CZBKV/opened/FAULTS.md) match that fingerprint.
 3. GPT-6.2 Sol (OpenAI) did the repairs in a closed-off workspace that hid the answers, the clean site and the planter's notes. It saw only the ticket and the working copy.
 4. Grok 4.7 (xAI) then got a separate clone of the site and 13 or 14 commands per ticket to break each fix. It accepted all five.
 5. At the end, all 43 hidden checks passed, and all 16 page pictures matched the original clean site.
