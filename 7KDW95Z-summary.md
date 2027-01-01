@@ -21,14 +21,16 @@ An agency gives us one stuck ticket and a private copy of the site. We fix it th
 | Our cost, including failed tickets and card fee | $153 | $103 |
 | Left over | $146 (49%) | $196 (66%) |
 
-Most of that cost is a person's time. In a bad run, where we fail on almost half, we lose about $145 a ticket on new sites.
+Most of that cost is a person's time. If jobs go badly (we fail on almost half, take twice as long and use more AI), we lose about $145 a ticket on new sites.
 
 ## The cheapest test
 
 1. **Practise:** fix 5 planted faults on a throwaway WordPress site. We need at least 4 fixed and every undo working. About $64 of AI use, and nobody is contacted.
 2. **Sell:** offer it to 10 agency owners in real conversations. It takes about 15 hours of a person's time.
 
-**Pass: at least 3 of 10 pay $299 within 4 weeks, and each ticket takes us 84 minutes or less on average, not counting first-time setup. Otherwise we stop and build nothing.**
+**Pass: at least 3 of 10 approve a working fix and pay $299 for it within 4 weeks, and we keep at least 60% of that money. Otherwise we stop and build nothing.**
+
+The 60% is after our time, AI use and card fees on every ticket we try, including the ones we fail. One-off setup is counted separately.
 
 Cold email won't get us there: writing to all 38 businesses on our list would bring about one reply at best. It needs people you know, introductions or phone calls.
 

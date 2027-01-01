@@ -130,7 +130,7 @@ Small fixes are assumed to be bought three at a time, so the 30-cent part of the
 **What this shows:**
 
 - **Our time decides everything, not AI.** In the expected stuck ticket, time is $95 and AI is $12.80. The actual cash spent is about $26 per paid ticket; the rest is somebody's hours.
-- **The time limit is 84 minutes per ticket tried**, all in. Above that we keep less than the 60% the earlier plan required. A first ticket on a new site is expected to miss that (114 minutes), and a repeat ticket to meet it (69 minutes). So this only works if agencies come back. The test therefore counts first-time setup separately.
+- **If we fix 3 of every 4 tickets, the time limit is 84 minutes per ticket tried**, all in. Above that we keep less than the 60% the earlier plan required. If we fix only 3 of 5, the limit drops to 64 minutes. A first ticket on a new site is expected to miss that (114 minutes), and a repeat ticket to meet it (69 minutes). So this only works if agencies come back. The test therefore counts first-time setup separately.
 - **The old Option C loses money.** It promised about 10 repairs for $199 a month and allowed 40 minutes of our time for all of them, which is 4 minutes each. At our expected $36.51 per small fix, 10 repairs cost $365. Don't offer it at that price.
 
 ### Recommended price to test
@@ -173,7 +173,7 @@ Our weekly check at $99 for 3 sites is $33 a site, about 15 times WP Umbrella's 
 
 - [Codeable](https://www.codeable.io/pricing/): $80 to $120 an hour plus 17.5%, with a 28-day warranty. Speed and security work starts at $420.
 - [Freelancer.com](https://www.freelancer.com/hire/wordpress): WordPress developers on the page asked $4 to $40 an hour.
-- Upwork and Fiverr blocked our reader, so we make no claim about their prices.
+- [Upwork](https://www.upwork.com/pricing/) and [Fiverr](https://www.fiverr.com/) blocked our reader, so we make no claim about their prices.
 
 ### AI tools
 
@@ -219,11 +219,11 @@ Set up a throwaway WordPress site on the PC using free software. One AI plants 5
 
 Have 10 real conversations with agency owners. Show one proof page from step 1 and say: *"Give me a ticket you've been stuck on. It's $299, and you pay only if you approve the fix."* Take on at most 5 tickets.
 
-> **PASS: at least 3 of 10 agencies pay $299 within 4 weeks.**
-> **FAIL: 2 or fewer. We stop and build nothing.**
+> **PASS: at least 3 of 10 agencies approve a working fix and pay $299 for it within 4 weeks, and we keep at least 60% of that money after the cost of every ticket we tried.**
+> **FAIL: anything less. We stop and build nothing.**
 
-- Only money received counts. "I'd pay for that" does not.
-- **A pass must also average 84 minutes or less of our time per ticket tried**, not counting first-time setup, which we record separately. If 3 pay but we go over, the price or the process is wrong, and we still don't build.
+- Only money received for an approved fix counts. "I'd pay for that" does not.
+- **The 60% counts failed tickets too**: our time at $50 an hour, AI use and card fees. First-time setup is recorded separately. With 3 paid out of 4 tried, that allows about 84 minutes per ticket. With 3 out of 5, it allows about 64. If 3 pay but we keep less than 60%, the price or the process is wrong, and we still don't build.
 - If we can't get 10 conversations in 4 weeks, that is a fail too. We would report it as "couldn't reach them", not "they don't want it".
 
 **What 3 of 10 can and can't tell us.** If only 1 agency in 10 would ever buy, we would still pass about 7% of the time by luck. If 4 in 10 would buy, we would pass about 83% of the time. It is a good filter, not proof of a market. Before any build, check that at least one of them orders again.
@@ -252,7 +252,7 @@ Have 10 real conversations with agency owners. Show one proof page from step 1 a
 ### What could sink the stuck-ticket version
 
 - **Few agencies may have such tickets**, or they may fix them in house.
-- **We may fail more often than 1 in 4.** At nearly half, a new-site ticket loses about $145.
+- **Jobs may go badly in several ways at once.** Failing on 45% of tickets would, by itself, still leave about $94 on a new-site ticket. Failing that often *and* taking twice as long *and* using more AI loses about $145. That is the bad column in section 3.
 - **We may break something.** The agency publishes, but it would still blame us. We have no cover or liability terms in place that we know of.
 - **Agencies may refuse AI on client code.** We say so up front, and those who mind drop out.
 - **Nothing stops a bigger rival from copying it.** FixRunner already has the AI, the people and the customers.
@@ -270,4 +270,4 @@ Leave 28RRHKB on hold. If this plan is approved, the free check becomes a way to
 
 ## Sources we could not read
 
-Upwork, Fiverr, Maintainn and SiteCare refused our reader. Alli AI and accessiBe don't show a price on the page. ManageWP's price table couldn't be read reliably. None of their prices are used here.
+[Upwork](https://www.upwork.com/pricing/) and [Fiverr](https://www.fiverr.com/) refused our reader. [Alli AI](https://www.alliai.com/pricing) and [accessiBe](https://www.accessibe.com/pricing) returned a page with no price we could read. [ManageWP](https://managewp.com/pricing/)'s price table came through garbled. None of their prices are used here.
