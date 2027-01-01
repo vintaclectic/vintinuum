@@ -1,68 +1,77 @@
-# Design-Partner Agreement — Vintinuum Website-Maintenance Pilot (DRAFT)
+# Design-Partner Agreement: Vintinuum website check, 4-week trial (DRAFT)
 
-**Task 3ETEXVG · Stage 6 · prepared 2026-12-09 · owner frugal-max, co-owner vintinuum-vox (copy)**
-Executes the APPROVED Stage 5 pilot (JBWN3K5): **Option B ($99/mo, report + recommendations) headline, Option A ($49/mo, report-only) downsell**, run against the §7 success gates.
+**Task 3ETEXVG, refreshed 2026-12-31 by 28RRHKB** to match the client page (TCM9SA2), the client report (6M8DX2W) and the real-site check (7VN2CYS).
+Follows the approved pilot packet (JBWN3K5): **Option B, $99 a month, report and recommendations** first; **Option A, $49 a month, report only** as the lighter choice.
 
-> **STATUS: DRAFT TEMPLATE — NOT SIGNED, NOT SENT.** This is the text a design partner would agree to *if and when* Vinta authorizes outreach to a specific real person. **Selecting or contacting any partner, stating a live price, and taking any charge remain RESERVED decisions for Lord Vinta.** No partner has been contacted. During the pilot, **billing is deferred/simulated — no card is charged.** Every bracketed `[…]` is a blank Vinta fills at signing time.
+> **STATUS: DRAFT, NOT SIGNED, NOT SENT, NOT READ BY A LAWYER.** No partner has been contacted. Choosing or contacting a partner, naming a live price and taking a charge are RESERVED for Lord Vinta. No charge is taken during the trial. Blanks in `[square brackets]` are filled in at signing. The client page shows sections 1 to 9 word for word: after any edit run `node pilot/website-check/build-page.js`.
 
 ---
 
 ## 1. Parties & term
 
-This design-partner arrangement is between **Vintinuum** ("we") and **[Partner name / agency]** ("you"), for a **4-week validation pilot** beginning **[start date]**. It is a pilot, not a subscription: either side may end it at any time, for any reason, with no fee.
+This design-partner arrangement is between **Vintinuum** ("we") and **[Partner name / agency]** ("you"), for a **4-week trial** beginning **[start date]**. It is a trial, not a subscription.
 
-## 2. What the pilot is
+## 2. What the trial is
 
-We run an automated **website-maintenance health check** on a bounded list of sites you authorize, on a **weekly cadence**, and deliver a client-ready evidence report each week. You use the output in your real maintenance work and tell us, honestly, what was useful and what was not. The pilot exists to learn whether this service is worth paying for — your candid feedback (including "no") is the whole point.
+Once a week we run an automatic check on the websites you list, and send you a report. You use it in your real work and tell us, honestly, what was useful and what was not. We want to learn whether this is worth paying for, so a "no" is a useful answer.
 
-## 3. Price during the pilot — **$0, no charge taken**
+Before week 1 you show us how you check and report on your sites today. We sell nothing in that talk.
 
-- **You are not charged anything during the 4-week pilot.** Billing is **deferred/simulated**: in weeks 3–4 we will state a test price and ask whether you *would* pay it, but **no money moves** and no payment method is collected to charge.
-- The prices under discussion are the APPROVED pilot options: **Option B — $99/month (report + recommendations, up to 3 sites)** as the primary, and **Option A — $49/month (report only, 1 site)** as the lighter alternative. These are test prices, not a bill.
-- Any real, recurring charge after the pilot is a **separate written agreement** you would have to opt into explicitly. Nothing here authorizes a charge.
+## 3. Price during the trial: $0
 
-## 4. Scope — included vs. excluded
+- **You are not charged anything during the 4 weeks.** We ask for no card and no payment details.
+- In week 3 we name a test price and ask whether you would pay it. The test prices are **$99 a month for the report and recommendations, up to 3 sites**, and **$49 a month for the report only, 1 site**. They are questions, not bills.
+- Paying after the trial needs a **separate written agreement** that you choose to sign. Nothing here allows a charge.
 
-*(This section is the pilot-packet §4 scope, verbatim, so what you get is unambiguous.)*
+## 4. What is included, and what is not
 
-**Included (every tier):** weekly automated health check (accessibility, broken-link, SEO-meta, performance-heuristic passes); a reproducible Markdown evidence report per site; issue list with location and severity; deterministic re-run (same site → same findings). **Option B adds** LLM-written recommendations per issue. **Option C adds** repair *candidates* as reviewed diffs/PRs — **never auto-applied; approval required before any change.**
+**Included:**
 
-**Explicitly excluded (all tiers):** automatic deployment of any change without approval; real-time/continuous monitoring (cadence is scheduled weekly); visual regression / pixel diffing; penetration testing or security auditing; CI/CD pipeline integration; content writing or design; uptime/SLA guarantees; work on sites or stacks outside §5; unlimited sites or unlimited repairs (hard per-tier caps); any work requiring credentials beyond the scoped read (and, for C, scoped write) access the partner explicitly grants.
+- A weekly automated health check of each listed site: broken links and files, accessibility, search details, the secure connection, and signs of a slow page.
+- One report a week as a web page file that opens in any browser. It lists each problem, where it is, how serious it is, and what changed since the week before. It also lists what we could not check.
+- A deterministic re-run: the same page gives the same findings.
+- With the report and recommendations: a written recommendation for each problem. **AI writes these, so read them before you act.** If no usable one can be written, the report uses our standard advice instead.
 
-**Review requirement:** findings are proposals; the partner reviews before acting. Vintinuum labels confidence and never claims a repair is "deployed/live" on a customer site without the partner's own confirmation (per the report's result contract).
+**Not included:**
 
-> **Pilot note:** the pilot runs **Option B (and A as downsell) only.** Option C (approved repairs with write access) is **deferred** — no repair candidates and **no write access** are part of this pilot. The C language above is included for completeness of scope, not as a pilot deliverable.
+- Fixing, writing or designing anything for you, or automatic deployment of any change.
+- Watching your site between the weekly checks, or uptime/SLA guarantees.
+- Security testing, comparing screenshots, or connecting to your build tools.
+- Pages behind a login, text that scripts add after the page loads, and other websites that you link to.
 
-## 5. Sites, stacks & access
+**You decide.** Findings are proposals. Read them before you change anything.
 
-- You list the specific sites in scope (**up to 3 for Option B, 1 for Option A**) in Appendix A. We check only those.
-- We check **rendered HTML served over HTTP** (static sites, static-site generators, WordPress/CMS front-ends, hosted-builder published pages — read-only). We confirm each site against the supported-stacks list during onboarding.
-- **Access is read-only for the pilot.** We never need, ask for, or use write credentials. (Write access would only ever arise under a future Option C, which this pilot does not run.)
+## 5. Your sites and our access
+
+- You list the sites in Appendix A: **up to 3 with recommendations, or 1 with the report only**. We check only those. You confirm that you own them or that their owner lets you have them checked.
+- The check only reads public pages. It sends no forms, signs in to nothing and changes nothing. **We never ask for a password.**
+- It makes at most one request a second and follows your site's robots.txt. Each week it reads up to 5 pages of each site in full and asks whether up to 150 more addresses work.
 
 ## 6. Your data stays yours
 
-- Reports and findings about your sites are **yours and private.** We do not publish them, resell them, or share customer names or private source outside the pilot workspace.
-- We keep only what the pilot measures (acceptance, support time, usage, your stated willingness-to-pay). You can ask us to delete your pilot data at the end; we will.
-- Aggregate, anonymized learnings (e.g. "3 of 5 partners accepted ≥80% of outputs") may inform our product decisions; nothing identifying you is used without your okay.
+- Your reports are **yours and private.** We do not publish them, sell them or share your name.
+- We keep your contact details, this agreement, the weekly check results and reports, and what you tell us: what was useful, the time our help took, and whether you would pay.
+- To write recommendations we send the list of problems to an AI company's service. That list comes from your public pages. It does not include your contact details.
+- Ask us to delete your data at any time and we will. We keep only numbers that do not name you, such as "4 of 5 partners used it every week".
 
 ## 7. What we each do
 
-- **We** run the weekly check, deliver the report (+recommendations for B), answer your questions, and track the pilot honestly.
-- **You** review each report, use what's useful in your real work, and give us straight feedback — including whether you'd pay, and if not, why not.
-- **Neither of us** is obligated beyond the 4 weeks. No auto-renewal, no lock-in, no charge.
+- **We** run the weekly check, send the report, answer your questions, and record the results honestly.
+- **You** read each report, use what helps, and tell us each week which findings you could use as they were.
+- **Neither side** owes anything after the 4 weeks. Nothing renews by itself.
 
-## 8. Honest-results promise
+## 8. Honest results
 
-We will not overstate findings or claim a fix is live on your site without your own confirmation. We label how confident we are in every recommendation. If the tool is wrong, we want to hear it — a pilot that surfaces problems is doing its job.
+We do not overstate findings, and we do not say something is fixed until a later check of the same page shows it. If the check is wrong, tell us. That is part of the trial.
 
-## 9. Ending the pilot
+## 9. Ending the trial
 
-Either side can end this at any time by saying so. On the end date (or early exit), the pilot stops, your data is deleted on request, and — because no charge was ever taken — there is nothing to refund or cancel.
+Either side can stop at any time, for any reason, by saying so. The checks stop that day. No charge was taken, so there is nothing to refund or cancel.
 
 ---
 
 ### Appendix A — sites in scope *(filled at signing)*
-| # | Site URL | Stack | Tier (A/B) |
+| # | Site address | Built with | Report and recommendations, or report only |
 |---|---|---|---|
 | 1 | [ … ] | [ … ] | [ … ] |
 | 2 | [ … ] | [ … ] | [ … ] |
@@ -74,4 +83,4 @@ Either side can end this at any time by saying so. On the end date (or early exi
 
 ---
 
-*DRAFT — no partner contacted, no price set live, no charge taken. Contact/selection, the live price, and any charge are RESERVED for Lord Vinta. Scope §4 is quoted verbatim from JBWN3K5-pilot-packet.md.*
+*DRAFT. No partner contacted, no live price, no charge taken. All three are RESERVED for Lord Vinta. The scope is the packet's §4 in plain words, without Option C, which is not part of this trial.*

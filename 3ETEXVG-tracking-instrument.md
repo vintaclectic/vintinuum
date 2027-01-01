@@ -5,6 +5,8 @@ Executes the APPROVED pilot (JBWN3K5): **Option B $99/mo headline, Option A $49/
 
 > **What this is:** the working instruments that run *if and when* Vinta authorizes outreach. They record pilot measurements and simulate billing locally. **They contact no one and charge nothing** — partner contact, the live price, and any charge are RESERVED for Lord Vinta.
 
+> **Since 28RRHKB (2026-12-31) use `pilot/trial/trial.js` to run the trial.** It does steps 4 to 11 below and feeds this tracker and billing record, which still hold the gates. See `pilot/trial/README.md`. The commands below still work on their own; set `PILOT_STATE_DIR` to a folder outside this public repo before using them with a real partner.
+
 ---
 
 ## Files in the kit

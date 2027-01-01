@@ -33,7 +33,8 @@ const fs = require('fs');
 const path = require('path');
 const { computeContribution, breakEvenSupportMinutes, GATE_MIN_CONTRIBUTION_PCT } = require('./lib/contribution');
 
-const STATE_PATH = path.join(__dirname, 'state', 'pilot-tracking.json');
+// PILOT_STATE_DIR moves it: real partners' results must stay out of this public repo (28RRHKB).
+const statePath = () => path.join(process.env.PILOT_STATE_DIR || path.join(__dirname, 'state'), 'pilot-tracking.json');
 
 // ── Gate thresholds (§7) — pre-committed, do not tune after the pilot ────────
 const GATES = {
@@ -46,12 +47,12 @@ const GATES = {
 };
 
 function loadState() {
-  try { return JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')); }
-  catch (_) { return { pilot: 'website-maintenance', cohort_target: GATES.COHORT_SIZE, partners: {} }; }
+  try { return JSON.parse(fs.readFileSync(statePath(), 'utf8')); }
+  catch (e) { if (e.code !== 'ENOENT') throw e; return { pilot: 'website-maintenance', cohort_target: GATES.COHORT_SIZE, partners: {} }; }
 }
 function saveState(s) {
-  fs.mkdirSync(path.dirname(STATE_PATH), { recursive: true });
-  fs.writeFileSync(STATE_PATH, JSON.stringify(s, null, 2) + '\n');
+  fs.mkdirSync(path.dirname(statePath()), { recursive: true });
+  fs.writeFileSync(statePath(), JSON.stringify(s, null, 2) + '\n', { mode: 0o600 });
 }
 
 function initPartner({ partner, stack = '', note = '' }) {
@@ -261,4 +262,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { GATES, initPartner, recordBaseline, logWeek, recordDecision, partnerMetrics, evaluate, STATE_PATH };
+module.exports = { GATES, initPartner, recordBaseline, logWeek, recordDecision, partnerMetrics, evaluate, loadState, saveState, get STATE_PATH() { return statePath(); } };

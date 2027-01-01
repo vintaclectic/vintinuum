@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const { OPTIONS, computeContribution, breakEvenSupportMinutes } = require('./lib/contribution');
 
-const LEDGER_PATH = path.join(__dirname, 'state', 'billing-ledger.json');
+const ledgerPath = () => path.join(process.env.PILOT_STATE_DIR || path.join(__dirname, 'state'), 'billing-ledger.json');
 
 // ── HARD SAFETY GATE ────────────────────────────────────────────────────────
 // Real charges are DISABLED. The pilot measures intent; money is a separate,
@@ -50,15 +50,16 @@ function assertNoRealCharge(context) {
 
 function loadLedger() {
   try {
-    return JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
-  } catch (_) {
+    return JSON.parse(fs.readFileSync(ledgerPath(), 'utf8'));
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
     return { mode: 'DEFERRED_SIMULATED', real_charges_taken: 0, events: [] };
   }
 }
 
 function saveLedger(ledger) {
-  fs.mkdirSync(path.dirname(LEDGER_PATH), { recursive: true });
-  fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2) + '\n');
+  fs.mkdirSync(path.dirname(ledgerPath()), { recursive: true });
+  fs.writeFileSync(ledgerPath(), JSON.stringify(ledger, null, 2) + '\n', { mode: 0o600 });
 }
 
 /**
@@ -87,6 +88,7 @@ function recordIntent({ partner, option, supportMinutes, willingToPay = true, no
     note,
   };
   const ledger = loadLedger();
+  ledger.events = ledger.events.filter(e => e.partner !== partner); // a changed answer replaces the first one
   ledger.events.push(event);
   saveLedger(ledger);
   return event;
@@ -158,4 +160,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { recordIntent, summarize, loadLedger, assertNoRealCharge, LEDGER_PATH, REAL_CHARGES_ENABLED };
+module.exports = { recordIntent, summarize, loadLedger, assertNoRealCharge, get LEDGER_PATH() { return ledgerPath(); }, REAL_CHARGES_ENABLED };

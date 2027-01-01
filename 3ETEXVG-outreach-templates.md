@@ -1,95 +1,169 @@
-# Outreach / Recruitment Templates — Website-Maintenance Pilot (DRAFT — DO NOT SEND)
+# Outreach and weekly messages: website check trial (DRAFT, DO NOT SEND)
 
-**Task 3ETEXVG · Stage 6 · prepared 2026-12-09 · drafted for vintinuum-vox voice · owner frugal-max**
+**Task 3ETEXVG, refreshed 2026-12-31 by 28RRHKB** to match the client page, the client report and the partner agreement.
 
-> **⛔ DRAFT ONLY — DO NOT SEND. CONTACTING OR SELECTING ANY REAL PERSON IS RESERVED FOR LORD VINTA.**
-> These are copy templates for *if and when* Vinta authorizes outreach. The council has sent **nothing** and selected **no one**. Sending any of these, choosing recipients, and stating a live price are approve-first reserved actions. Every `[…]` is a blank Vinta fills. Pilot billing is deferred/simulated — these drafts never ask for payment.
+> **DRAFT ONLY. DO NOT SEND. CHOOSING OR CONTACTING ANY REAL PERSON IS RESERVED FOR LORD VINTA.**
+> Nothing has been sent and nobody has been chosen. Blanks are in `[square brackets]`.
+> The trial runner reads the "Weekly message" sections of this file, so editing them here changes the drafts it writes. It writes files. It cannot send.
+
+## Who to write to
+
+Small web agencies and people who look after websites, who **already** spend time on maintenance reports.
+Research card 7MXHMGN has 38 of them, ranked, on branch `pilot/7MXHMGN-trial-partners`. Nobody on it has been contacted.
+
+## Before the first cold email
+
+- US law (CAN-SPAM) asks for a real postal address and a way to say stop in commercial email. Templates 1, 2 and 4 have a place for both. Do not remove it.
+- Write to business addresses only, one person at a time, and only once more if there is no answer.
+- Attach the sample report: `pilot/client-report/samples/option-b-week-2.pdf`. It is our own demo site, and says so.
 
 ---
 
-## Who to recruit (profile, not a list)
+## Template 1: first email, agency (report and recommendations)
 
-Per pilot-packet §6: **5 design partners who ALREADY spend time on website-maintenance reporting** — the pain must pre-exist. Best-fit: solo site maintainers (Option A, 1 flagship site) and small web/software agencies maintaining a handful of client sites (Option B, up to 3 sites). **No names are proposed here** — selecting real people is Vinta's reserved call.
-
-**The ask in one line:** "A free 4-week pilot where we run an automated weekly health-check report on a few sites you already maintain, you tell us if it's useful, and nobody's charged anything."
-
----
-
-## Template 1 — Cold email (primary, Option B framing)
-
-**Subject:** a free 4-week trial of automated site-maintenance reports — feedback for access
+**Subject:** Would a weekly website check save you time?
 
 > Hi [first name],
 >
-> I'm building a small tool that runs a weekly automated health check on websites — accessibility, broken links, SEO meta, performance heuristics — and spits out a clean, client-ready report you can hand straight to a client. Deterministic, so the same site gives the same findings each week.
+> I saw that [business] sends clients [what their plan page says, in their words]. I am building a weekly website check for people who do that work, and I am looking for 5 partners to try it free for 4 weeks.
 >
-> You already do maintenance reporting for [agency / your sites], so you're exactly who I want to learn from. I'm running a **4-week pilot with 5 partners**, and I'd love one of them to be you.
+> Each week we check up to 3 sites you pick for broken links, accessibility, search details and signs of a slow page. You get one report with every problem, where it is, and a written recommendation. A sample from our own demo site is attached.
 >
-> **What it is:** I run the weekly check on up to 3 sites you pick, deliver the report (plus written fix recommendations), and you tell me honestly what's useful and what isn't. **It's free for the 4 weeks — no charge, no card, no lock-in.** At the end I'll ask whether it'd be worth paying for; "no" is a perfectly good answer and still helps me.
+> There is no charge and no card. We only read public pages, so we need no passwords. In week 3 I will ask whether you would pay for it, and "no" is a useful answer.
 >
-> Worth a 15-minute call to see if your stack fits?
+> Would you like one of the places?
 >
-> — [Vinta]
+> [Your name], Vintinuum
+> [postal address]
+> If you would rather not hear from me, reply "stop" and I will not write again.
 
----
+## Template 2: first email, one site (report only)
 
-## Template 2 — Cold email (Option A framing, solo maintainer)
-
-**Subject:** free weekly health-check report for [site] — 4-week pilot
+**Subject:** A free weekly check of [site] for 4 weeks
 
 > Hi [first name],
 >
-> Quick one: I've built a tool that runs a weekly automated health check on a site — broken links, accessibility, SEO, performance — and produces a clean report. I'm looking for a few people who maintain a site they care about to try it **free for 4 weeks** and tell me if the report actually saves them time.
+> I am building a weekly website check and looking for 5 partners to try it free for 4 weeks. I would like to run it on [site], if you agree.
 >
-> I'd run it on **[site]** weekly, send you the report, and that's it — **no charge, no card.** If it's useful, great; if not, that's the feedback I need.
+> Each week you get one report: broken links, accessibility, search details and signs of a slow page, with where each problem is and how to fix it. A sample from our own demo site is attached.
 >
-> Open to trying it?
+> There is no charge, no card and no password. In return I ask for honest feedback each week, including whether you would pay for it.
 >
-> — [Vinta]
-
----
-
-## Template 3 — Short DM / Slack / forum reply
-
-> Building a tool that auto-runs weekly site health-check reports (a11y, broken links, SEO, perf) → clean client-ready output. Running a **free 4-week pilot** with a few folks who already do maintenance reporting. No charge, no card, just honest feedback. You in, or know someone who'd fit?
-
----
-
-## Template 4 — Follow-up (no reply after ~4 days)
-
-> Hi [first name] — circling back once in case this slipped by. Still have a spot or two in the free 4-week site-health pilot. Genuinely just want a maintainer's honest read on whether the weekly report is useful — no pitch, no charge. If it's not for you, a quick "not now" is totally fine and I'll stop bugging you. 🙂
-
----
-
-## Template 5 — Week-3 price conversation (STATED price, NO charge)
-
-*(Used in week 3 per §6 — the price is stated to measure willingness-to-pay. Still no charge, no card collected. Any real charge is reserved for Vinta and happens only after a separate opt-in post-pilot.)*
-
-> Hey [first name] — we're three weeks in, so here's the honest question the pilot's really about: **if this kept running after the pilot, would it be worth $99/month** for the weekly report + recommendations on up to 3 sites? (There's a lighter $49/month report-only option for a single site too.)
+> Would you like to try it?
 >
-> I'm **not** asking you to pay or enter a card — nothing gets charged. I just need your straight read: at what price, if any, is this a yes for you? And if it's a no, what would have to be true to make it a yes?
+> [Your name], Vintinuum
+> [postal address]
+> If you would rather not hear from me, reply "stop" and I will not write again.
+
+## Template 3: short message
+
+> I am looking for 5 people who look after websites to try a weekly website check, free for 4 weeks. You get a report of broken links, accessibility and search problems, with where each one is. No card, no passwords, just honest feedback. Would you like a place?
+
+## Template 4: one follow-up, after about 4 days
+
+**Subject:** Re: Would a weekly website check save you time?
+
+> Hi [first name],
+>
+> I wrote a few days ago about a free 4-week trial of a weekly website check. There is still a place if you want one. If not, you do not need to answer, and I will not write again.
+>
+> [Your name], Vintinuum
+> [postal address]
+
+## Template 5: they said yes
+
+**Subject:** Your place in the website check trial
+
+> Hi [first name],
+>
+> Thank you. Here is what happens next:
+>
+> 1. Read the partner agreement, attached. If you agree, sign it and list your sites at the end.
+> 2. We talk for 15 minutes about how you check and report on your sites today.
+> 3. Your first report arrives on [start date], then one each week for 4 weeks.
+>
+> Nothing is checked until you have signed, and you can stop at any time.
+>
+> [Your name], Vintinuum
 
 ---
 
-## Template 6 — Exit interview prompts (week 4)
+## Weekly message 1
 
-Record answers in the tracking instrument (`node pilot/tracking-instrument.js decide …`). Ask:
-1. Did you come back to the report each week? Why / why not?
-2. What % of the findings were usable as-is vs. needed rework before you'd show a client?
-3. At $99/mo (B) or $49/mo (A) — would you pay? Which tier? If no, what price or change makes it a yes?
-4. If you'd cancel, what's the single biggest reason?
-5. Anything the report missed that you expected, or flagged that wasted your time?
+**Subject:** Your first website check report
+
+> Hi [contact],
+>
+> Your first report is attached. Open it in any browser.
+>
+> [results]
+>
+> Two questions, and short answers are fine:
+>
+> 1. Which of the [outputs] could you use as they were, and which needed work or were wrong?
+> 2. How long did it take you to get something useful out of it?
+>
+> [Your name], Vintinuum
+
+## Weekly message 2
+
+**Subject:** Website check report, week 2
+
+> Hi [contact],
+>
+> Your second report is attached.
+>
+> [results]
+>
+> Did you use it this week? And which of the [outputs] could you use as they were? If anything is unclear, ask and I will answer.
+>
+> [Your name], Vintinuum
+
+## Weekly message 3
+
+**Subject:** Website check report, week 3, and a question about price
+
+> Hi [contact],
+>
+> Your third report is attached.
+>
+> [results]
+>
+> Did you use it this week, and which of the [outputs] could you use as they were?
+>
+> I also have a question about price. I am not asking you to pay, and nothing is charged. If this carried on after the trial, would it be worth $99 a month for the report and recommendations on up to 3 sites? There would also be a report without recommendations, for 1 site, at $49 a month. If the answer is no, what would have to change?
+>
+> [Your name], Vintinuum
+
+## Weekly message 4
+
+**Subject:** Your last website check report
+
+> Hi [contact],
+>
+> This is the last report of the trial.
+>
+> [results]
+>
+> Could we talk for 15 minutes about these?
+>
+> 1. Did you come back to the report each week? Why, or why not?
+> 2. Which of the [outputs] could you use as they were this week?
+> 3. Would you pay $99 a month for the report and recommendations, or $49 a month for the report only? If not, why?
+> 4. What did the report miss, and what wasted your time?
+>
+> The trial ends here. Nothing renews and there is nothing to cancel. If you want your data deleted, tell me and I will do it.
+>
+> [Your name], Vintinuum
 
 ---
 
-## Guardrails baked into every message (do not remove)
+## Rules for every message
 
-- **Free for the pilot. No charge. No card collected.** (Deferred/simulated billing only.)
-- **No lock-in, no auto-renewal.** The pilot ends after 4 weeks unless Vinta separately authorizes a real offer.
-- **Honest framing:** "no" is explicitly welcomed; we're buying truth, not conversions.
-- **Read-only access only.** We never ask for write credentials in the pilot.
-- **Option C is not offered** in the pilot — no repair/write promises in any message.
+- **Free for the 4 weeks. No charge, no card.** Nothing renews by itself.
+- **"No" is a welcome answer.** We want the truth, not a sale.
+- **Public pages only.** Never ask for a password.
+- **Never offer repairs.** Option C is not part of this trial.
+- **Say that AI writes the recommendations** if anyone asks who does.
 
----
-
-*DRAFT — nothing sent, no recipient chosen, no price set live, no charge taken. Recipient selection, sending, and the live price are RESERVED for Lord Vinta.*
+*DRAFT. Nothing sent, nobody chosen, no live price, no charge taken. All RESERVED for Lord Vinta.*

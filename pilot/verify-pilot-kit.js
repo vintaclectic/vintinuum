@@ -121,9 +121,9 @@ ok('outreach templates exist', fs.existsSync(outreach));
 ok('tracking-instrument doc exists', fs.existsSync(trackingDoc));
 if (fs.existsSync(agreement)) {
   const t = fs.readFileSync(agreement, 'utf8');
-  // §4 verbatim anchors
-  ok('agreement carries §4 included scope verbatim', t.includes('weekly automated health check') && t.includes('deterministic re-run'));
-  ok('agreement carries §4 excluded scope verbatim', t.includes('automatic deployment of any change without approval') && t.includes('uptime/SLA guarantees'));
+  // the scope of packet §4, in plain words since 28RRHKB
+  ok('agreement carries the included scope', t.includes('weekly automated health check') && t.includes('deterministic re-run'));
+  ok('agreement carries the excluded scope', t.includes('automatic deployment of any change') && t.includes('uptime/SLA guarantees'));
   ok('agreement states NO charge during pilot', /no charge|not charged|deferred|simulated/i.test(t));
 }
 if (fs.existsSync(outreach)) {
