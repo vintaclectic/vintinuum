@@ -10,7 +10,7 @@
 const path = require('path');
 const net = require('net');
 const { spawn } = require('child_process');
-const puppeteer = require('/home/vinta/vintinuum-api/node_modules/puppeteer');
+const puppeteer = require(process.env.PUPPETEER || '/home/vinta/vintinuum-api/node_modules/puppeteer');
 
 const ROOT = path.resolve(__dirname, '..');
 const WIDTHS = (process.env.VERIFY_WIDTHS || '320,375,768,1280,1920').split(',').map(s => parseInt(s, 10)).filter(Boolean);
@@ -156,7 +156,7 @@ async function runWidth(browser, base, width) {
   // ── B2 guest lane: honest copy, every raid control disabled ──
   const guest = await page.evaluate(() => ({ g: !!window.VintinuumWorld._guest, soil: document.getElementById('sgSoil').textContent,
     dis: ['sgHit', 'sgCourt', 'sgMend'].map(id => document.getElementById(id).disabled) }));
-  check(width, 'B2 guest sees why and cannot wage a siege', !guest.g || (/sign in/.test(guest.soil) && guest.dis.every(Boolean)), JSON.stringify(guest));
+  check(width, 'B2 guest sees why and cannot wage a siege', guest.g && (/sign in/.test(guest.soil) && guest.dis.every(Boolean)), JSON.stringify(guest));
 
   // ── become a signed-in raider on blood ground ──
   await page.evaluate(() => {
@@ -216,20 +216,53 @@ async function runWidth(browser, base, width) {
   const refused = await page.evaluate(() => { window.dispatchEvent(new CustomEvent('vint:world-err', { detail: { t: 'world:err', code: 'piece_on_safe_ground', op: 'siege' } })); return document.getElementById('sgStat').textContent; });
   check(width, 'B6 refusal reason shown (piece_on_safe_ground)', /safe ground/.test(refused), refused);
 
+  // ── B8 travel with the sheet open: the last world's blood ground must not follow you ──
+  // A stand-in socket delivers server frames, so B8 and B7 run through world-client's
+  // real message handler instead of repeating what it is supposed to do.
+  const trip = await page.evaluate(async () => {
+    const W = window.VintinuumWorld, S = window.WorldSiege, me = W._me, realFetch = window.fetch;
+    window.fetch = (u, o) => /\/api\/world\/hello/.test(String(u)) ? Promise.reject(new Error('offline')) : realFetch(u, o);
+    localStorage.setItem('vint_access_token', 'verifier');
+    window.WebSocket = class { constructor() { this.readyState = 1; window.__ws = this; } send() {} close() {} };
+    window.__sent = [];
+    W.travelTo('verifier-b');
+    const put = (id, owner, dx) => W._renderStruct({ id, owner_id: owner, kind: owner === 5 ? 'floor' : 'wall', x: me.x + dx, y: 0, z: me.z, rot: 0, meta: { piece: owner === 5 ? 'foundation' : 'wall', mat: 'steel' } });
+    put(90003, 999, 4.7);
+    const far = S.target();                    // 4.7m: the server refuses anything past 4.5m
+    W.removeStruct(90003);
+    put(90001, 999, 1.5); put(90002, 5, -1.5);
+    await new Promise(r => setTimeout(r, 400));
+    const off = ['sgHit', 'sgCourt'].map(id => document.getElementById(id).disabled), text = document.getElementById('sgSoil').textContent, near = S.target();
+    for (let i = 0; i < 60 && !(window.__ws && window.__sent.some(m => m.t === 'world:soil')); i++) await new Promise(r => setTimeout(r, 100));
+    return { far, near, off, text, asked: window.__sent.some(m => m.t === 'world:soil'), socket: !!(window.__ws && window.__ws.onmessage) };
+  });
+  check(width, 'B8 after travel, strike and court stay off until the new ground is known', !!trip.near && trip.off.every(Boolean) && !/march/.test(trip.text), JSON.stringify(trip));
+  check(width, 'B8 after travel, the open sheet asks what the new ground is', trip.asked && trip.socket);
+  check(width, 'B8 a piece past the server reach is never a target', trip.far === null, JSON.stringify(trip.far));
+  const shake = await page.evaluate(async () => {
+    const W = window.VintinuumWorld, say = m => window.__ws.onmessage({ data: JSON.stringify(m) });
+    const mesh = W.structList().find(s => String(s.id) === '90001').mesh, x = mesh.position.x, z = mesh.position.z;
+    const hit = hp => say({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp, max: 180, dmg: 1, by: 'you', byUser: '5' });
+    for (const hp of [179, 178, 177, 176]) { hit(hp); await new Promise(r => setTimeout(r, 90)); }
+    await new Promise(r => { const end = Date.now() + 8000; (function w() { if (Date.now() > end || !mesh._sgShake && Date.now() > end - 7000) r(); else setTimeout(w, 50); })(); });
+    return { dx: mesh.position.x - x, dz: mesh.position.z - z };
+  });
+  check(width, 'B8 a piece struck four times fast ends exactly where it stood', shake.dx === 0 && shake.dz === 0, JSON.stringify(shake));
+
   // ── B7 hit → bar appears; wreck → piece leaves the scene, bar freed, shards burst ──
   const flow = await page.evaluate(async (control) => {
-    const S = window.WorldSiege, W = window.VintinuumWorld;
-    S._inject({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp: 168, max: 180, dmg: 12, by: 'you', byUser: '5' });
+    const S = window.WorldSiege, W = window.VintinuumWorld, say = m => window.__ws.onmessage({ data: JSON.stringify(m) });
+    say({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp: 168, max: 180, dmg: 12, by: 'you', byUser: '5' });
     const afterHit = S.bars().slice().sort();
     let shardsBefore = 0; W._scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry' && o.geometry.parameters && o.geometry.parameters.width === 0.18) shardsBefore++; });
-    S._inject({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp: 0, max: 180, dmg: 12, by: 'you', byUser: '5', wrecked: true });
-    if (!control) W.removeStruct(90001);      // what world-client does on world:struct:gone
-    S._inject({ t: 'world:struct:gone', id: 90001, by: 'you' });
+    say({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp: 0, max: 180, dmg: 12, by: 'you', byUser: '5', wrecked: true });
+    if (control) W.removeStruct = () => {};   // the real handler must be what removes it
+    say({ t: 'world:struct:gone', id: 90001, by: 'you' });
     // counted in the same task as the burst: one slow software frame outlives a shard
     let shards = 0; W._scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry' && o.geometry.parameters && o.geometry.parameters.width === 0.18) shards++; });
     const inScene = W.structList().some(s => String(s.id) === '90001');
     const fd = window.WorldFoundry ? window.WorldFoundry.pieces().some(p => String(p.id) === '90001') : false;
-    S._inject({ t: 'world:siege:loot', id: 90001, kind: 'wall', drop: 1, carry: { strand: 1 }, atRisk: true });
+    say({ t: 'world:siege:loot', id: 90001, kind: 'wall', drop: 1, carry: { strand: 1 }, atRisk: true });
     await new Promise(r => setTimeout(r, 350));
     return { afterHit, bars: S.bars(), inScene, fd, shards: shards - shardsBefore, carry: document.getElementById('sgCarry').textContent, log: document.getElementById('sgLog').textContent };
   }, CONTROL);

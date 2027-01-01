@@ -90,7 +90,7 @@
       if (mine !== own) return;
       if (mine && !HP[s.id]) return;              // mending targets only scarred pieces
       var d = dist(p, s);
-      if (d <= reach + 0.25 && d < bd) { bd = d; best = s; }
+      if (d <= reach && d < bd) { bd = d; best = s; }
     });
     return best ? Object.assign({ d: bd }, best) : null;
   }
@@ -145,10 +145,13 @@
   // a struck piece shudders for ~260ms — cheap: position jitter only, no material swap
   function shudder(id) {
     var mesh = meshFor(id); if (!mesh) return;
-    var ox = mesh.position.x, oz = mesh.position.z, t0 = performance.now();
+    var k = mesh._sgShake;
+    if (k) { k.t0 = performance.now(); return; }   // already shaking: extend it, never re-read a moved origin
+    var ox = mesh.position.x, oz = mesh.position.z;
+    k = mesh._sgShake = { t0: performance.now() };
     (function step() {
-      var t = performance.now() - t0;
-      if (t > 260) { mesh.position.x = ox; mesh.position.z = oz; return; }
+      var t = performance.now() - k.t0;
+      if (t > 260) { mesh.position.x = ox; mesh.position.z = oz; mesh._sgShake = null; return; }
       var a = 0.06 * (1 - t / 260);
       mesh.position.x = ox + (Math.random() - 0.5) * a; mesh.position.z = oz + (Math.random() - 0.5) * a;
       requestAnimationFrame(step);
@@ -194,7 +197,9 @@
     paint();
   });
   W.addEventListener('vint:world-soil', function (e) { _soil = e.detail || null; if (_soil && _soil.carry) _carry = _soil.carry; paint(); });
-  W.addEventListener('vint:world-travel', function () { Object.keys(_bars).forEach(dropBar); HP = {}; _log = []; paint(); });
+  W.addEventListener('vint:world-travel', function () { Object.keys(_bars).forEach(dropBar); HP = {}; _log = []; _soil = null; paint();
+    setTimeout(function () { if (isOpen()) send({ t: 'world:soil' }); }, 900);   // new ground: ask once the new socket is up
+  });
   W.addEventListener('vint:world-siege', function (e) {
     var m = e.detail || {};
     if (m.t === 'world:siege:hit') {
@@ -332,6 +337,7 @@
     var violent = !!(_soil && (_soil.violence || (_soil.here && _soil.here.violence)));
     _sheet.querySelector('#sgSoil').textContent = guest ? 'guests can watch a siege, not wage one — sign in to raid.'
       : !RULES.on ? 'raids are paused in this world.'
+      : !_soil ? 'reading the ground…'
       : violent ? 'you stand in the march — blood ground. pieces here can fall, including yours.'
       : 'you stand on ' + (soil || 'safe ground') + '. nothing here can be raided — find a march.';
     var t = nearest(false), m = nearest(true);
