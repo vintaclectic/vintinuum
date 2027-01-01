@@ -533,6 +533,8 @@ function scheduleReconnect() {
 let hydrated = false;
 let sseFailures = 0;
 let pollTimer = null;
+const seen = new Set();   // shared, so polling never repeats a thought hydrate() already showed
+const eventKey = ev => ev.occurred_at + '|' + (ev.content || '').slice(0, 40);
 
 async function hydrate() {
   if (hydrated) return;
@@ -543,20 +545,19 @@ async function hydrate() {
     if (!j || !Array.isArray(j.events) || !j.events.length) return;
     hydrated = true;
     // oldest first so the newest ends up nearest the bottom
-    j.events.slice().reverse().forEach(ev => { if (ev && ev.content) addBubble(ev); });
+    j.events.slice().reverse().forEach(ev => { if (ev && ev.content) { seen.add(eventKey(ev)); addBubble(ev); } });
   } catch (_) {}
 }
 
 function startPolling() {
   if (pollTimer) return;
-  const seen = new Set();
   pollTimer = setInterval(async () => {
     try {
       const r = await fetch(API_BASE + '/api/aquarium/recent?limit=4', { cache: 'no-store' });
       if (!r.ok) return;
       const j = await r.json();
       (j.events || []).slice().reverse().forEach(ev => {
-        const key = ev.occurred_at + '|' + (ev.content || '').slice(0, 40);
+        const key = eventKey(ev);
         if (seen.has(key) || !ev.content) return;
         seen.add(key);
         addBubble(ev);
@@ -575,6 +576,7 @@ function stopPolling() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (es) { es.close(); es = null; }
+    clearTimeout(reconnectTimer);   // a retry already waiting would reopen the stream unseen
     stopPolling();
   } else if (!es) {
     connect();

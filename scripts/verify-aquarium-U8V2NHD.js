@@ -12,7 +12,8 @@ const FILE = process.env.AQUARIUM_FILE || path.resolve(__dirname, '..', 'aquariu
 const HTML = fs.readFileSync(FILE, 'utf8');
 const SIZES = [[320, 568], [375, 812], [768, 1024], [1280, 800], [1920, 1080]];
 const LONG = 'A thought that keeps going long enough to wrap over several lines on a narrow phone, so the box has to hold it. ';
-const ev = i => ({ type: 'subconscious_thought', content: `${i} ${LONG.repeat(1 + (i % 2))}`, emotion_tags: ['serotonin'], intensity: 0.6, occurred_at: Date.now() - i * 1000 });
+const T0 = Date.now();   // one thought keeps one timestamp across replies, as stored rows do
+const ev = i => ({ type: 'subconscious_thought', content: `${i} ${LONG.repeat(1 + (i % 2))}`, emotion_tags: ['serotonin'], intensity: 0.6, occurred_at: T0 - i * 1000 });
 let pass = 0, fail = 0;
 const check = (w, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok ? 'PASS' : 'FAIL'} ${w} ${name}${why ? ': ' + why : ''}`); };
 const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('page frozen for ' + ms + 'ms')), ms))]);
@@ -53,6 +54,23 @@ const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() =
       check(w, 'no bubble off the sides, no sideways scroll', g.out === 0 && g.sx <= 0);
       check(w, 'no bubble touches the caption', g.hitCaption === 0, `${g.hitCaption}`);
       check(w, 'empty state hidden over live bubbles while reconnecting', !g.empty);
+      // hidden tab: a retry already waiting must not reopen the stream. Timers are real, so this waits one out.
+      const quiet = await page.evaluate(async () => {
+        let opened = 0; const Real = window.EventSource; window.EventSource = class { constructor() { opened++; } addEventListener() {} close() {} };
+        scheduleReconnect();
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'));
+        await new Promise(r => setTimeout(r, RECONNECT_DELAY_MS + 800));
+        const whileHidden = opened;
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange'));
+        const back = opened; window.EventSource = Real; return { whileHidden, back };
+      });
+      check(w, 'hidden tab opens no stream, coming back opens one', quiet.whileHidden === 0 && quiet.back === 1, JSON.stringify(quiet));
+      const again = await page.evaluate(async () => {   // one fallback poll, run at once instead of after 12s
+        let n = 0; const add = window.addBubble, every = window.setInterval; window.addBubble = e => { n++; add(e); };
+        let tick = null; window.setInterval = f => { tick = f; return 1; }; stopPolling(); startPolling(); window.setInterval = every;
+        await tick(); window.addBubble = add; pollTimer = null; return n;
+      });
+      check(w, 'the fallback poll does not repeat thoughts already shown', again === 0, `${again} repeated`);
       check(w, 'no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
     } finally { await browser.close().catch(() => {}); }
   }
