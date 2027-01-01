@@ -1,0 +1,10 @@
+{
+  "note": "Only sites Vinta owns. The checker refuses every host that is not listed in a site's scope.",
+  "sites": [
+    { "id": "vintinuum", "name": "Vintinuum", "start": "https://vintinuum.com/", "scope": [{ "host": "vintinuum.com" }] },
+    { "id": "vintaclectic-blog", "name": "Vintaclectic blog", "start": "https://vintaclectic.com/", "scope": [{ "host": "vintaclectic.com" }, { "host": "www.vintaclectic.com" }] },
+    { "id": "vintaclectic-api", "name": "Vintinuum brain page", "start": "https://api.vintaclectic.com/", "scope": [{ "host": "api.vintaclectic.com" }] },
+    { "id": "reporadar", "name": "RepoRadar (GitHub Pages)", "start": "https://vintaclectic.github.io/RepoRadar/", "scope": [{ "host": "vintaclectic.github.io", "prefix": "/RepoRadar/" }] },
+    { "id": "dirrm-old-address", "name": "Vintinuum, old dirrm address", "start": "https://dirrm.vintinuum.com/", "scope": [{ "host": "dirrm.vintinuum.com" }] }
+  ]
+}

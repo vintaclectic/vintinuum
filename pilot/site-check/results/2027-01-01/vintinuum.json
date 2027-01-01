@@ -1,0 +1,1598 @@
+{
+  "schema": "site-check/1",
+  "site": {
+    "id": "vintinuum",
+    "name": "Vintinuum",
+    "start": "https://vintinuum.com/",
+    "finalUrl": "https://vintinuum.com/"
+  },
+  "status": "completed",
+  "error": null,
+  "score": 83,
+  "summary": {
+    "high": 1,
+    "medium": 0,
+    "low": 1,
+    "unconfirmed": 2
+  },
+  "startedAt": "2027-01-01T02:14:06.013Z",
+  "finishedAt": "2027-01-01T02:17:09.125Z",
+  "durationMs": 183112,
+  "findings": [
+    {
+      "id": "input-label",
+      "category": "accessibility",
+      "severity": "high",
+      "title": "Form fields have no label",
+      "why": "People using a screen reader cannot tell what to type.",
+      "fix": "Connect a label to each field. A placeholder alone is not enough.",
+      "confidence": "confirmed",
+      "count": 6,
+      "instances": [
+        {
+          "page": "https://vintinuum.com/welcome.html",
+          "evidence": "<textarea id=\"momentInput\" maxlength=\"280\" placeholder=\"the porch light my mother always left on…\" rows=\"3\">",
+          "line": 100
+        },
+        {
+          "page": "https://vintinuum.com/welcome.html",
+          "evidence": "<textarea id=\"cardInput\" maxlength=\"240\" placeholder=\"we danced in the kitchen to a song neither of us remembers…\" rows=\"3\">",
+          "line": 112
+        },
+        {
+          "page": "https://vintinuum.com/welcome.html",
+          "evidence": "<input type=\"text\" id=\"friendInput\" maxlength=\"60\" placeholder=\"a friend's name\">",
+          "line": 124
+        },
+        {
+          "page": "https://vintinuum.com/welcome.html",
+          "evidence": "<input type=\"text\" id=\"agentNameInput\" maxlength=\"60\" placeholder=\"agent name (e.g. Sage)\">",
+          "line": 149
+        },
+        {
+          "page": "https://vintinuum.com/welcome.html",
+          "evidence": "<input type=\"text\" id=\"agentRefInput\" maxlength=\"300\" placeholder=\"optional: link, @handle, or model (e.g. gpt-4o)\">",
+          "line": 150
+        },
+        {
+          "page": "https://vintinuum.com/world.html",
+          "evidence": "<input id=\"sayInput\" type=\"text\" placeholder=\"say something into the clearing…\" maxlength=\"400\" autocomplete=\"off\">",
+          "line": 1038
+        }
+      ]
+    },
+    {
+      "id": "no-description",
+      "category": "seo",
+      "severity": "medium",
+      "title": "The page has no description",
+      "why": "Search engines pick random text for the result snippet.",
+      "fix": "Add a one or two sentence meta description.",
+      "confidence": "needs_browser_check",
+      "count": 1,
+      "instances": [
+        {
+          "page": "https://vintinuum.com/world.html",
+          "evidence": "no description tag",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "no-headings",
+      "category": "accessibility",
+      "severity": "medium",
+      "title": "The page has no headings",
+      "why": "Screen reader users and search engines use headings to find their way.",
+      "fix": "Mark section titles as headings.",
+      "confidence": "needs_browser_check",
+      "count": 1,
+      "instances": [
+        {
+          "page": "https://vintinuum.com/world.html",
+          "evidence": "no h1 to h6 found",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "blocking-script",
+      "category": "performance",
+      "severity": "low",
+      "title": "Scripts hold up the page before it can show",
+      "why": "The browser stops drawing until each one has loaded.",
+      "fix": "Add defer or async to scripts in the page head.",
+      "confidence": "confirmed",
+      "count": 7,
+      "instances": [
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"body/api_base.js?v=v20260429-council\">",
+          "line": 894
+        },
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"body/shell.js?v=v20260507-resilience\">",
+          "line": 912
+        },
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"body/identity.js?v=v20260508-resilience\">",
+          "line": 913
+        },
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"body/devices.js?v=v20260508-presence\">",
+          "line": 914
+        },
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"body/greeting.js?v=v20260509-cadence\">",
+          "line": 916
+        },
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"body/bond_door.js?v=v20260509-marqueewrap\">",
+          "line": 917
+        },
+        {
+          "page": "https://vintinuum.com/mind.html",
+          "evidence": "<script src=\"dirrm-launch.js?v=v20260605-universal\">",
+          "line": 923
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://vintinuum.com/",
+      "status": 200,
+      "ttfbMs": 217,
+      "transferKb": 15.7,
+      "decodedKb": 67.4,
+      "truncated": false,
+      "title": "Vintinuum - AI Consciousness Visualized",
+      "visibleTextLength": 6661,
+      "inlineScriptKb": 12,
+      "jsDependent": false,
+      "images": 0,
+      "emptyAltImages": 0,
+      "headings": 1,
+      "scripts": 20
+    },
+    {
+      "url": "https://vintinuum.com/built.html",
+      "status": 200,
+      "ttfbMs": 198,
+      "transferKb": 7.7,
+      "decodedKb": 39.1,
+      "truncated": false,
+      "title": "Built — Vintinuum Portfolio",
+      "visibleTextLength": 7811,
+      "inlineScriptKb": 0,
+      "jsDependent": false,
+      "images": 0,
+      "emptyAltImages": 0,
+      "headings": 47,
+      "scripts": 0
+    },
+    {
+      "url": "https://vintinuum.com/welcome.html",
+      "status": 200,
+      "ttfbMs": 213,
+      "transferKb": 6.8,
+      "decodedKb": 22.2,
+      "truncated": false,
+      "title": "Vintinuum — Begin",
+      "visibleTextLength": 1241,
+      "inlineScriptKb": 11,
+      "jsDependent": false,
+      "images": 0,
+      "emptyAltImages": 0,
+      "headings": 6,
+      "scripts": 6
+    },
+    {
+      "url": "https://vintinuum.com/world.html",
+      "status": 200,
+      "ttfbMs": 89,
+      "transferKb": 43.8,
+      "decodedKb": 133.2,
+      "truncated": false,
+      "title": "Vintinuum — the clearing",
+      "visibleTextLength": 424,
+      "inlineScriptKb": 34,
+      "jsDependent": true,
+      "images": 0,
+      "emptyAltImages": 0,
+      "headings": 0,
+      "scripts": 58
+    },
+    {
+      "url": "https://vintinuum.com/mind.html",
+      "status": 200,
+      "ttfbMs": 117,
+      "transferKb": 16.7,
+      "decodedKb": 67.4,
+      "truncated": false,
+      "title": "VINTINUUM — Unified Consciousness",
+      "visibleTextLength": 579,
+      "inlineScriptKb": 34,
+      "jsDependent": true,
+      "images": 0,
+      "emptyAltImages": 0,
+      "headings": 1,
+      "scripts": 33
+    }
+  ],
+  "links": {
+    "internalFound": 48,
+    "assetsFound": 92,
+    "checked": 140,
+    "broken": 0,
+    "externalFound": 7,
+    "externalHosts": [
+      "app.dirhaven.com",
+      "board.vintaclectic.com",
+      "dirmegle.com",
+      "fonts.googleapis.com",
+      "github.com"
+    ]
+  },
+  "redirects": [],
+  "tls": {
+    "validTo": "2027-03-21T20:40:18.000Z",
+    "issuer": "Let's Encrypt",
+    "protocol": "TLSv1.3",
+    "daysLeft": 79
+  },
+  "robots": [
+    {
+      "origin": "https://vintinuum.com",
+      "status": 404,
+      "state": "none",
+      "crawlDelay": 0,
+      "note": null
+    },
+    {
+      "origin": "http://vintinuum.com",
+      "status": 404,
+      "state": "none",
+      "crawlDelay": 0,
+      "note": null
+    }
+  ],
+  "notChecked": [
+    {
+      "what": "7 links or files on other websites",
+      "why": "We only visit sites you approved."
+    },
+    {
+      "what": "4 login, account or action addresses",
+      "why": "Even a plain visit could start or change something."
+    },
+    {
+      "what": "Text that scripts add after loading",
+      "why": "The check reads the page as sent and does not run its scripts."
+    }
+  ],
+  "checker": {
+    "agent": "SiteHealthCheck",
+    "scope": [
+      {
+        "host": "vintinuum.com"
+      }
+    ],
+    "minGapMs": 1025,
+    "maxPages": 5,
+    "maxProbes": 150,
+    "maxRequests": 300
+  },
+  "requests": [
+    {
+      "n": 1,
+      "method": "GET",
+      "url": "https://vintinuum.com/robots.txt",
+      "at": "2027-01-01T02:14:06.037Z",
+      "status": 404,
+      "ms": 340,
+      "error": null
+    },
+    {
+      "n": 2,
+      "method": "GET",
+      "url": "https://vintinuum.com/",
+      "at": "2027-01-01T02:14:07.403Z",
+      "status": 200,
+      "ms": 224,
+      "error": null
+    },
+    {
+      "n": 3,
+      "method": "GET",
+      "url": "https://vintinuum.com/no-such-page-28dd97a8e457",
+      "at": "2027-01-01T02:14:08.654Z",
+      "status": 404,
+      "ms": 268,
+      "error": null
+    },
+    {
+      "n": 4,
+      "method": "GET",
+      "url": "https://vintinuum.com/built.html",
+      "at": "2027-01-01T02:14:11.993Z",
+      "status": 200,
+      "ms": 201,
+      "error": null
+    },
+    {
+      "n": 5,
+      "method": "GET",
+      "url": "https://vintinuum.com/welcome.html",
+      "at": "2027-01-01T02:14:13.221Z",
+      "status": 200,
+      "ms": 214,
+      "error": null
+    },
+    {
+      "n": 6,
+      "method": "GET",
+      "url": "https://vintinuum.com/world.html",
+      "at": "2027-01-01T02:14:14.463Z",
+      "status": 200,
+      "ms": 112,
+      "error": null
+    },
+    {
+      "n": 7,
+      "method": "GET",
+      "url": "https://vintinuum.com/mind.html",
+      "at": "2027-01-01T02:14:15.601Z",
+      "status": 200,
+      "ms": 125,
+      "error": null
+    },
+    {
+      "n": 8,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/stats.html",
+      "at": "2027-01-01T02:14:16.754Z",
+      "status": 200,
+      "ms": 160,
+      "error": null
+    },
+    {
+      "n": 9,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/chronicle.html",
+      "at": "2027-01-01T02:14:17.940Z",
+      "status": 200,
+      "ms": 80,
+      "error": null
+    },
+    {
+      "n": 10,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/brain.html",
+      "at": "2027-01-01T02:14:19.047Z",
+      "status": 200,
+      "ms": 103,
+      "error": null
+    },
+    {
+      "n": 11,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/consciousness_philosophy.html",
+      "at": "2027-01-01T02:14:20.177Z",
+      "status": 200,
+      "ms": 139,
+      "error": null
+    },
+    {
+      "n": 12,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/cognition.html",
+      "at": "2027-01-01T02:14:21.342Z",
+      "status": 200,
+      "ms": 213,
+      "error": null
+    },
+    {
+      "n": 13,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/vault.html",
+      "at": "2027-01-01T02:14:22.581Z",
+      "status": 200,
+      "ms": 104,
+      "error": null
+    },
+    {
+      "n": 14,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/resonance.html",
+      "at": "2027-01-01T02:14:23.712Z",
+      "status": 200,
+      "ms": 199,
+      "error": null
+    },
+    {
+      "n": 15,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/heirlooms.html",
+      "at": "2027-01-01T02:14:24.937Z",
+      "status": 200,
+      "ms": 154,
+      "error": null
+    },
+    {
+      "n": 16,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/memory-cards.html",
+      "at": "2027-01-01T02:14:26.162Z",
+      "status": 200,
+      "ms": 137,
+      "error": null
+    },
+    {
+      "n": 17,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/import-memory.html",
+      "at": "2027-01-01T02:14:27.329Z",
+      "status": 200,
+      "ms": 201,
+      "error": null
+    },
+    {
+      "n": 18,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/agents.html",
+      "at": "2027-01-01T02:14:28.564Z",
+      "status": 200,
+      "ms": 204,
+      "error": null
+    },
+    {
+      "n": 19,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/mcps.html",
+      "at": "2027-01-01T02:14:29.795Z",
+      "status": 200,
+      "ms": 200,
+      "error": null
+    },
+    {
+      "n": 20,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/letters.html",
+      "at": "2027-01-01T02:14:31.021Z",
+      "status": 200,
+      "ms": 184,
+      "error": null
+    },
+    {
+      "n": 21,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/witness.html",
+      "at": "2027-01-01T02:14:32.231Z",
+      "status": 200,
+      "ms": 144,
+      "error": null
+    },
+    {
+      "n": 22,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/stream.html",
+      "at": "2027-01-01T02:14:33.401Z",
+      "status": 200,
+      "ms": 97,
+      "error": null
+    },
+    {
+      "n": 23,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body-v3.html",
+      "at": "2027-01-01T02:14:34.524Z",
+      "status": 200,
+      "ms": 113,
+      "error": null
+    },
+    {
+      "n": 24,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body-v2.html",
+      "at": "2027-01-01T02:14:35.669Z",
+      "status": 200,
+      "ms": 103,
+      "error": null
+    },
+    {
+      "n": 25,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/studio.html",
+      "at": "2027-01-01T02:14:36.802Z",
+      "status": 200,
+      "ms": 235,
+      "error": null
+    },
+    {
+      "n": 26,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body-studio.html",
+      "at": "2027-01-01T02:14:38.063Z",
+      "status": 200,
+      "ms": 107,
+      "error": null
+    },
+    {
+      "n": 27,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/weather.html",
+      "at": "2027-01-01T02:14:39.196Z",
+      "status": 200,
+      "ms": 108,
+      "error": null
+    },
+    {
+      "n": 28,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/birth.html",
+      "at": "2027-01-01T02:14:40.330Z",
+      "status": 200,
+      "ms": 263,
+      "error": null
+    },
+    {
+      "n": 29,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/inversion.html",
+      "at": "2027-01-01T02:14:41.620Z",
+      "status": 200,
+      "ms": 120,
+      "error": null
+    },
+    {
+      "n": 30,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/tidal.html",
+      "at": "2027-01-01T02:14:42.771Z",
+      "status": 200,
+      "ms": 212,
+      "error": null
+    },
+    {
+      "n": 31,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/aquarium.html",
+      "at": "2027-01-01T02:14:46.035Z",
+      "status": 200,
+      "ms": 109,
+      "error": null
+    },
+    {
+      "n": 32,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/dreams.html",
+      "at": "2027-01-01T02:14:47.170Z",
+      "status": 200,
+      "ms": 177,
+      "error": null
+    },
+    {
+      "n": 33,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/mortality.html",
+      "at": "2027-01-01T02:14:48.375Z",
+      "status": 200,
+      "ms": 189,
+      "error": null
+    },
+    {
+      "n": 34,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/skills.html",
+      "at": "2027-01-01T02:14:49.596Z",
+      "status": 200,
+      "ms": 162,
+      "error": null
+    },
+    {
+      "n": 35,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/last-words.html",
+      "at": "2027-01-01T02:14:50.790Z",
+      "status": 200,
+      "ms": 273,
+      "error": null
+    },
+    {
+      "n": 36,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/paper.html",
+      "at": "2027-01-01T02:14:52.089Z",
+      "status": 200,
+      "ms": 288,
+      "error": null
+    },
+    {
+      "n": 37,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/ghost.html",
+      "at": "2027-01-01T02:14:53.405Z",
+      "status": 200,
+      "ms": 105,
+      "error": null
+    },
+    {
+      "n": 38,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/pairs.html",
+      "at": "2027-01-01T02:14:54.536Z",
+      "status": 200,
+      "ms": 211,
+      "error": null
+    },
+    {
+      "n": 39,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/duet.html",
+      "at": "2027-01-01T02:14:55.773Z",
+      "status": 200,
+      "ms": 182,
+      "error": null
+    },
+    {
+      "n": 40,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/eval.html",
+      "at": "2027-01-01T02:14:56.991Z",
+      "status": 200,
+      "ms": 137,
+      "error": null
+    },
+    {
+      "n": 41,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/gauntlet-public.html",
+      "at": "2027-01-01T02:14:58.154Z",
+      "status": 200,
+      "ms": 148,
+      "error": null
+    },
+    {
+      "n": 42,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/learning.html",
+      "at": "2027-01-01T02:14:59.328Z",
+      "status": 200,
+      "ms": 293,
+      "error": null
+    },
+    {
+      "n": 43,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/projects.html",
+      "at": "2027-01-01T02:15:00.647Z",
+      "status": 200,
+      "ms": 184,
+      "error": null
+    },
+    {
+      "n": 44,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/dirrm-player.html",
+      "at": "2027-01-01T02:15:01.859Z",
+      "status": 200,
+      "ms": 107,
+      "error": null
+    },
+    {
+      "n": 45,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/adapter-preview.html",
+      "at": "2027-01-01T02:15:02.992Z",
+      "status": 200,
+      "ms": 103,
+      "error": null
+    },
+    {
+      "n": 46,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/altar.html",
+      "at": "2027-01-01T02:15:04.127Z",
+      "status": 200,
+      "ms": 101,
+      "error": null
+    },
+    {
+      "n": 47,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/enter.html",
+      "at": "2027-01-01T02:15:05.265Z",
+      "status": 200,
+      "ms": 127,
+      "error": null
+    },
+    {
+      "n": 48,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/chat.html",
+      "at": "2027-01-01T02:15:06.418Z",
+      "status": 200,
+      "ms": 98,
+      "error": null
+    },
+    {
+      "n": 49,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/upgrade.html",
+      "at": "2027-01-01T02:15:07.542Z",
+      "status": 200,
+      "ms": 212,
+      "error": null
+    },
+    {
+      "n": 50,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/index.html?home",
+      "at": "2027-01-01T02:15:08.780Z",
+      "status": 200,
+      "ms": 115,
+      "error": null
+    },
+    {
+      "n": 51,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/safe_area.css?v=v20260429-council",
+      "at": "2027-01-01T02:15:09.921Z",
+      "status": 200,
+      "ms": 100,
+      "error": null
+    },
+    {
+      "n": 52,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/voice_console.js?v=v20260930-voice",
+      "at": "2027-01-01T02:15:11.047Z",
+      "status": 200,
+      "ms": 242,
+      "error": null
+    },
+    {
+      "n": 53,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/embodiment.js?v=v20260430-walk4",
+      "at": "2027-01-01T02:15:12.321Z",
+      "status": 200,
+      "ms": 104,
+      "error": null
+    },
+    {
+      "n": 54,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/draggable.js?v=v20260508-2330-mvfix",
+      "at": "2027-01-01T02:15:13.451Z",
+      "status": 200,
+      "ms": 95,
+      "error": null
+    },
+    {
+      "n": 55,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/hey_vinta.js?v=v20260510-passive",
+      "at": "2027-01-01T02:15:14.572Z",
+      "status": 200,
+      "ms": 107,
+      "error": null
+    },
+    {
+      "n": 56,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/wake_word.js?v=v20260509-wake",
+      "at": "2027-01-01T02:15:15.706Z",
+      "status": 200,
+      "ms": 115,
+      "error": null
+    },
+    {
+      "n": 57,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/status_pill.js?v=v20260510-pill",
+      "at": "2027-01-01T02:15:16.846Z",
+      "status": 200,
+      "ms": 95,
+      "error": null
+    },
+    {
+      "n": 58,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/wake_consent.js?v=v20260510-consent",
+      "at": "2027-01-01T02:15:20.000Z",
+      "status": 200,
+      "ms": 300,
+      "error": null
+    },
+    {
+      "n": 59,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/identity.js?v=v20260508-resilience",
+      "at": "2027-01-01T02:15:21.331Z",
+      "status": 200,
+      "ms": 290,
+      "error": null
+    },
+    {
+      "n": 60,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/devices.js?v=v20260508-presence",
+      "at": "2027-01-01T02:15:22.647Z",
+      "status": 200,
+      "ms": 102,
+      "error": null
+    },
+    {
+      "n": 61,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/greeting.js?v=v20260508-greeting",
+      "at": "2027-01-01T02:15:23.776Z",
+      "status": 200,
+      "ms": 165,
+      "error": null
+    },
+    {
+      "n": 62,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/bond_door.js?v=v20260509-marqueewrap",
+      "at": "2027-01-01T02:15:24.969Z",
+      "status": 200,
+      "ms": 108,
+      "error": null
+    },
+    {
+      "n": 63,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/welcome-gate.js",
+      "at": "2027-01-01T02:15:26.104Z",
+      "status": 200,
+      "ms": 104,
+      "error": null
+    },
+    {
+      "n": 64,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/funnel.js?v=v20260817-tas22t8",
+      "at": "2027-01-01T02:15:27.233Z",
+      "status": 200,
+      "ms": 123,
+      "error": null
+    },
+    {
+      "n": 65,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/return_loop.js?v=v20260817-tas22t8",
+      "at": "2027-01-01T02:15:28.384Z",
+      "status": 200,
+      "ms": 177,
+      "error": null
+    },
+    {
+      "n": 66,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/press_to_speak.js?v=v20260710-w5",
+      "at": "2027-01-01T02:15:29.587Z",
+      "status": 200,
+      "ms": 101,
+      "error": null
+    },
+    {
+      "n": 67,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/tilt_parallax.js?v=v20260710-w5",
+      "at": "2027-01-01T02:15:30.714Z",
+      "status": 200,
+      "ms": 231,
+      "error": null
+    },
+    {
+      "n": 68,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/voice.js?v=v20260818-onevoice",
+      "at": "2027-01-01T02:15:31.971Z",
+      "status": 200,
+      "ms": 229,
+      "error": null
+    },
+    {
+      "n": 69,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/branding/vintinuum/favicon/favicon.svg",
+      "at": "2027-01-01T02:15:33.226Z",
+      "status": 200,
+      "ms": 220,
+      "error": null
+    },
+    {
+      "n": 70,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/atlas_pin.js?v=v20260913-abwnyhb",
+      "at": "2027-01-01T02:15:34.474Z",
+      "status": 200,
+      "ms": 85,
+      "error": null
+    },
+    {
+      "n": 71,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/icons/world/world-icon.svg?v=20261217",
+      "at": "2027-01-01T02:15:35.584Z",
+      "status": 200,
+      "ms": 95,
+      "error": null
+    },
+    {
+      "n": 72,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/icons/world/world-icon-32.png?v=20261217",
+      "at": "2027-01-01T02:15:36.705Z",
+      "status": 200,
+      "ms": 118,
+      "error": null
+    },
+    {
+      "n": 73,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/icons/world/world-icon-180.png?v=20261217",
+      "at": "2027-01-01T02:15:37.850Z",
+      "status": 200,
+      "ms": 87,
+      "error": null
+    },
+    {
+      "n": 74,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/icons/world/world.webmanifest?v=20261217",
+      "at": "2027-01-01T02:15:38.966Z",
+      "status": 200,
+      "ms": 181,
+      "error": null
+    },
+    {
+      "n": 75,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/dock_stub.js",
+      "at": "2027-01-01T02:15:40.175Z",
+      "status": 200,
+      "ms": 109,
+      "error": null
+    },
+    {
+      "n": 76,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/three3d/loader.js",
+      "at": "2027-01-01T02:15:41.320Z",
+      "status": 200,
+      "ms": 107,
+      "error": null
+    },
+    {
+      "n": 77,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/augment-styles.js?v=v20261018-az6xym5",
+      "at": "2027-01-01T02:15:42.454Z",
+      "status": 200,
+      "ms": 118,
+      "error": null
+    },
+    {
+      "n": 78,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/rigged-presence.js",
+      "at": "2027-01-01T02:15:43.597Z",
+      "status": 200,
+      "ms": 198,
+      "error": null
+    },
+    {
+      "n": 79,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/voice.js",
+      "at": "2027-01-01T02:15:44.822Z",
+      "status": 200,
+      "ms": 201,
+      "error": null
+    },
+    {
+      "n": 80,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/draggable.js",
+      "at": "2027-01-01T02:15:46.050Z",
+      "status": 200,
+      "ms": 105,
+      "error": null
+    },
+    {
+      "n": 81,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/agent-life.js",
+      "at": "2027-01-01T02:15:47.180Z",
+      "status": 200,
+      "ms": 196,
+      "error": null
+    },
+    {
+      "n": 82,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/agent-ledger.js",
+      "at": "2027-01-01T02:15:48.401Z",
+      "status": 200,
+      "ms": 78,
+      "error": null
+    },
+    {
+      "n": 83,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/agent-router.js",
+      "at": "2027-01-01T02:15:49.504Z",
+      "status": 200,
+      "ms": 180,
+      "error": null
+    },
+    {
+      "n": 84,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/agent-exchange.js",
+      "at": "2027-01-01T02:15:50.710Z",
+      "status": 200,
+      "ms": 117,
+      "error": null
+    },
+    {
+      "n": 85,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/agent-drive.js",
+      "at": "2027-01-01T02:15:51.853Z",
+      "status": 200,
+      "ms": 113,
+      "error": null
+    },
+    {
+      "n": 86,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/agent-web.js",
+      "at": "2027-01-01T02:15:55.020Z",
+      "status": 200,
+      "ms": 89,
+      "error": null
+    },
+    {
+      "n": 87,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/build-snap.js",
+      "at": "2027-01-01T02:15:56.134Z",
+      "status": 200,
+      "ms": 122,
+      "error": null
+    },
+    {
+      "n": 88,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-client.js",
+      "at": "2027-01-01T02:15:57.283Z",
+      "status": 200,
+      "ms": 146,
+      "error": null
+    },
+    {
+      "n": 89,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-styles.js",
+      "at": "2027-01-01T02:15:58.456Z",
+      "status": 200,
+      "ms": 326,
+      "error": null
+    },
+    {
+      "n": 90,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-hud.js",
+      "at": "2027-01-01T02:15:59.808Z",
+      "status": 200,
+      "ms": 93,
+      "error": null
+    },
+    {
+      "n": 91,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/dirverse-hud.js",
+      "at": "2027-01-01T02:16:00.927Z",
+      "status": 200,
+      "ms": 184,
+      "error": null
+    },
+    {
+      "n": 92,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/dirhaven-door.js",
+      "at": "2027-01-01T02:16:02.139Z",
+      "status": 200,
+      "ms": 153,
+      "error": null
+    },
+    {
+      "n": 93,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/court.js",
+      "at": "2027-01-01T02:16:03.333Z",
+      "status": 200,
+      "ms": 204,
+      "error": null
+    },
+    {
+      "n": 94,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/ascent-hud.js",
+      "at": "2027-01-01T02:16:04.566Z",
+      "status": 200,
+      "ms": 325,
+      "error": null
+    },
+    {
+      "n": 95,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/traces-hud.js",
+      "at": "2027-01-01T02:16:05.926Z",
+      "status": 200,
+      "ms": 140,
+      "error": null
+    },
+    {
+      "n": 96,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/loom-hud.js",
+      "at": "2027-01-01T02:16:07.092Z",
+      "status": 200,
+      "ms": 295,
+      "error": null
+    },
+    {
+      "n": 97,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-folk-layer.js",
+      "at": "2027-01-01T02:16:08.414Z",
+      "status": 200,
+      "ms": 96,
+      "error": null
+    },
+    {
+      "n": 98,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-folk-3d.js",
+      "at": "2027-01-01T02:16:09.535Z",
+      "status": 200,
+      "ms": 168,
+      "error": null
+    },
+    {
+      "n": 99,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-skeleton.js",
+      "at": "2027-01-01T02:16:10.730Z",
+      "status": 200,
+      "ms": 200,
+      "error": null
+    },
+    {
+      "n": 100,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/world-pulse.js",
+      "at": "2027-01-01T02:16:11.956Z",
+      "status": 200,
+      "ms": 108,
+      "error": null
+    },
+    {
+      "n": 101,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/exchange-hud.js",
+      "at": "2027-01-01T02:16:13.092Z",
+      "status": 200,
+      "ms": 182,
+      "error": null
+    },
+    {
+      "n": 102,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/commons.js",
+      "at": "2027-01-01T02:16:14.301Z",
+      "status": 200,
+      "ms": 236,
+      "error": null
+    },
+    {
+      "n": 103,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/confluence.js",
+      "at": "2027-01-01T02:16:15.563Z",
+      "status": 200,
+      "ms": 126,
+      "error": null
+    },
+    {
+      "n": 104,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/convergence.js",
+      "at": "2027-01-01T02:16:16.715Z",
+      "status": 200,
+      "ms": 96,
+      "error": null
+    },
+    {
+      "n": 105,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/weave.js",
+      "at": "2027-01-01T02:16:17.836Z",
+      "status": 200,
+      "ms": 96,
+      "error": null
+    },
+    {
+      "n": 106,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/spire.js",
+      "at": "2027-01-01T02:16:18.958Z",
+      "status": 200,
+      "ms": 95,
+      "error": null
+    },
+    {
+      "n": 107,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/forge-hud.js",
+      "at": "2027-01-01T02:16:20.081Z",
+      "status": 200,
+      "ms": 191,
+      "error": null
+    },
+    {
+      "n": 108,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/joining.js",
+      "at": "2027-01-01T02:16:21.299Z",
+      "status": 200,
+      "ms": 96,
+      "error": null
+    },
+    {
+      "n": 109,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/we.js",
+      "at": "2027-01-01T02:16:22.422Z",
+      "status": 200,
+      "ms": 90,
+      "error": null
+    },
+    {
+      "n": 110,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/chorus.js",
+      "at": "2027-01-01T02:16:23.538Z",
+      "status": 200,
+      "ms": 187,
+      "error": null
+    },
+    {
+      "n": 111,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/gather-hud.js",
+      "at": "2027-01-01T02:16:24.754Z",
+      "status": 200,
+      "ms": 105,
+      "error": null
+    },
+    {
+      "n": 112,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/rivalry-hud.js",
+      "at": "2027-01-01T02:16:25.884Z",
+      "status": 200,
+      "ms": 91,
+      "error": null
+    },
+    {
+      "n": 113,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/covenants-hud.js",
+      "at": "2027-01-01T02:16:29.028Z",
+      "status": 200,
+      "ms": 98,
+      "error": null
+    },
+    {
+      "n": 114,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/reckoning-hud.js",
+      "at": "2027-01-01T02:16:30.151Z",
+      "status": 200,
+      "ms": 90,
+      "error": null
+    },
+    {
+      "n": 115,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/galactic-time.js",
+      "at": "2027-01-01T02:16:31.269Z",
+      "status": 200,
+      "ms": 91,
+      "error": null
+    },
+    {
+      "n": 116,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/concord.js",
+      "at": "2027-01-01T02:16:32.387Z",
+      "status": 200,
+      "ms": 135,
+      "error": null
+    },
+    {
+      "n": 117,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/admiralty.js",
+      "at": "2027-01-01T02:16:33.549Z",
+      "status": 200,
+      "ms": 148,
+      "error": null
+    },
+    {
+      "n": 118,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/marches.js",
+      "at": "2027-01-01T02:16:34.725Z",
+      "status": 200,
+      "ms": 106,
+      "error": null
+    },
+    {
+      "n": 119,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/factions.js",
+      "at": "2027-01-01T02:16:35.857Z",
+      "status": 200,
+      "ms": 129,
+      "error": null
+    },
+    {
+      "n": 120,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/recognizance.js",
+      "at": "2027-01-01T02:16:37.012Z",
+      "status": 200,
+      "ms": 107,
+      "error": null
+    },
+    {
+      "n": 121,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/dirrm-launch.js",
+      "at": "2027-01-01T02:16:38.145Z",
+      "status": 200,
+      "ms": 98,
+      "error": null
+    },
+    {
+      "n": 122,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/arcade.js",
+      "at": "2027-01-01T02:16:39.273Z",
+      "status": 200,
+      "ms": 201,
+      "error": null
+    },
+    {
+      "n": 123,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/secrets.js",
+      "at": "2027-01-01T02:16:40.501Z",
+      "status": 200,
+      "ms": 183,
+      "error": null
+    },
+    {
+      "n": 124,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/world/economy-map.js",
+      "at": "2027-01-01T02:16:41.710Z",
+      "status": 200,
+      "ms": 345,
+      "error": null
+    },
+    {
+      "n": 125,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/favicon.png",
+      "at": "2027-01-01T02:16:43.081Z",
+      "status": 200,
+      "ms": 159,
+      "error": null
+    },
+    {
+      "n": 126,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/talk_back.js?v=v20260509-talkback",
+      "at": "2027-01-01T02:16:44.266Z",
+      "status": 200,
+      "ms": 97,
+      "error": null
+    },
+    {
+      "n": 127,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/she_said.js?v=v20260509-shesaid",
+      "at": "2027-01-01T02:16:45.389Z",
+      "status": 200,
+      "ms": 172,
+      "error": null
+    },
+    {
+      "n": 128,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/diag.js?v=v20260510-diag",
+      "at": "2027-01-01T02:16:46.587Z",
+      "status": 200,
+      "ms": 115,
+      "error": null
+    },
+    {
+      "n": 129,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/voice_button.js?v=v20260614-onebtn",
+      "at": "2027-01-01T02:16:47.727Z",
+      "status": 200,
+      "ms": 239,
+      "error": null
+    },
+    {
+      "n": 130,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/voice_picker.js?v=v20260510-vpicker",
+      "at": "2027-01-01T02:16:48.993Z",
+      "status": 200,
+      "ms": 205,
+      "error": null
+    },
+    {
+      "n": 131,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/embodied_convo.js?v=v20260510-embodied",
+      "at": "2027-01-01T02:16:50.226Z",
+      "status": 200,
+      "ms": 267,
+      "error": null
+    },
+    {
+      "n": 132,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/shell.js?v=v20260507-resilience",
+      "at": "2027-01-01T02:16:51.518Z",
+      "status": 200,
+      "ms": 223,
+      "error": null
+    },
+    {
+      "n": 133,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/voice_say.js?v=v20260626-unlock",
+      "at": "2027-01-01T02:16:52.768Z",
+      "status": 200,
+      "ms": 101,
+      "error": null
+    },
+    {
+      "n": 134,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/greeting.js?v=v20260509-cadence",
+      "at": "2027-01-01T02:16:53.895Z",
+      "status": 200,
+      "ms": 86,
+      "error": null
+    },
+    {
+      "n": 135,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/topbar.js?v=v20260509-altarup",
+      "at": "2027-01-01T02:16:55.007Z",
+      "status": 200,
+      "ms": 89,
+      "error": null
+    },
+    {
+      "n": 136,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/guide-content.js?v=v20260603-guide1",
+      "at": "2027-01-01T02:16:56.123Z",
+      "status": 200,
+      "ms": 80,
+      "error": null
+    },
+    {
+      "n": 137,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/guide.js?v=v20260603-guide1",
+      "at": "2027-01-01T02:16:57.229Z",
+      "status": 200,
+      "ms": 89,
+      "error": null
+    },
+    {
+      "n": 138,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/mobile_nav.js?v=v20260505-onedoor",
+      "at": "2027-01-01T02:16:58.344Z",
+      "status": 200,
+      "ms": 221,
+      "error": null
+    },
+    {
+      "n": 139,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/dirrm-launch.js?v=v20260605-universal",
+      "at": "2027-01-01T02:16:59.593Z",
+      "status": 200,
+      "ms": 98,
+      "error": null
+    },
+    {
+      "n": 140,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/talk_surface.js?v=v20260509-talk-everywhere",
+      "at": "2027-01-01T02:17:02.774Z",
+      "status": 200,
+      "ms": 244,
+      "error": null
+    },
+    {
+      "n": 141,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/wander.js?v=v20260509-wander",
+      "at": "2027-01-01T02:17:04.045Z",
+      "status": 200,
+      "ms": 245,
+      "error": null
+    },
+    {
+      "n": 142,
+      "method": "HEAD",
+      "url": "https://vintinuum.com/body/perception_in.js?v=v20260509-speak",
+      "at": "2027-01-01T02:17:05.317Z",
+      "status": 200,
+      "ms": 315,
+      "error": null
+    },
+    {
+      "n": 143,
+      "method": "GET",
+      "url": "http://vintinuum.com/robots.txt",
+      "at": "2027-01-01T02:17:06.657Z",
+      "status": 301,
+      "ms": 171,
+      "error": null
+    },
+    {
+      "n": 144,
+      "method": "GET",
+      "url": "https://vintinuum.com/robots.txt",
+      "at": "2027-01-01T02:17:07.854Z",
+      "status": 404,
+      "ms": 171,
+      "error": null
+    },
+    {
+      "n": 145,
+      "method": "HEAD",
+      "url": "http://vintinuum.com/",
+      "at": "2027-01-01T02:17:09.052Z",
+      "status": 301,
+      "ms": 65,
+      "error": null
+    }
+  ]
+}

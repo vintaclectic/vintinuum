@@ -1,0 +1,106 @@
+{
+  "schema": "site-check/1",
+  "site": {
+    "id": "dirrm-old-address",
+    "name": "Vintinuum, old dirrm address",
+    "start": "https://dirrm.vintinuum.com/",
+    "finalUrl": null
+  },
+  "status": "unreachable",
+  "error": {
+    "kind": "tls",
+    "code": "ERR_TLS_CERT_ALTNAME_INVALID",
+    "message": "Hostname/IP does not match certificate's altnames: Host: dirrm.vintinuum.com. is not in the cert's altnames: DNS:*.github.com, DNS:*.github.io, DNS:*.githubusercontent.com, DNS:github.com, DNS:github.io, DNS:githubusercontent.com"
+  },
+  "score": 0,
+  "summary": {
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "unconfirmed": 0
+  },
+  "startedAt": "2027-01-01T02:21:23.533Z",
+  "finishedAt": "2027-01-01T02:21:26.974Z",
+  "durationMs": 3441,
+  "findings": [
+    {
+      "id": "tls-invalid",
+      "category": "security",
+      "severity": "high",
+      "title": "The security certificate does not work for this address",
+      "why": "Browsers show a full-page warning, and most visitors leave.",
+      "fix": "Issue a certificate that covers this exact address, or retire the address.",
+      "confidence": "confirmed",
+      "count": 1,
+      "instances": [
+        {
+          "page": "https://dirrm.vintinuum.com/",
+          "evidence": "ERR_TLS_CERT_ALTNAME_INVALID: Hostname/IP does not match certificate's altnames: Host: dirrm.vintinuum.com. is not in the cert's altnames: DNS:*.github.com, DNS:*.github.io, DNS:*.githubuser",
+          "line": null
+        }
+      ]
+    }
+  ],
+  "pages": [],
+  "links": null,
+  "redirects": [],
+  "tls": null,
+  "robots": [
+    {
+      "origin": "https://dirrm.vintinuum.com",
+      "status": null,
+      "state": "unreachable",
+      "crawlDelay": 0,
+      "note": "ERR_TLS_CERT_ALTNAME_INVALID"
+    },
+    {
+      "origin": "http://dirrm.vintinuum.com",
+      "status": 404,
+      "state": "none",
+      "crawlDelay": 0,
+      "note": null
+    }
+  ],
+  "notChecked": [],
+  "checker": {
+    "agent": "SiteHealthCheck",
+    "scope": [
+      {
+        "host": "dirrm.vintinuum.com"
+      }
+    ],
+    "minGapMs": 1025,
+    "maxPages": 5,
+    "maxProbes": 150,
+    "maxRequests": 300
+  },
+  "requests": [
+    {
+      "n": 1,
+      "method": "GET",
+      "url": "https://dirrm.vintinuum.com/robots.txt",
+      "at": "2027-01-01T02:21:24.564Z",
+      "status": null,
+      "ms": 192,
+      "error": "ERR_TLS_CERT_ALTNAME_INVALID"
+    },
+    {
+      "n": 2,
+      "method": "GET",
+      "url": "http://dirrm.vintinuum.com/robots.txt",
+      "at": "2027-01-01T02:21:25.783Z",
+      "status": 404,
+      "ms": 83,
+      "error": null
+    },
+    {
+      "n": 3,
+      "method": "HEAD",
+      "url": "http://dirrm.vintinuum.com/",
+      "at": "2027-01-01T02:21:26.891Z",
+      "status": 404,
+      "ms": 83,
+      "error": null
+    }
+  ]
+}
