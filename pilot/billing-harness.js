@@ -94,6 +94,13 @@ function recordIntent({ partner, option, supportMinutes, willingToPay = true, no
   return event;
 }
 
+/** They changed their answer to no. */
+function clearIntent(partner) {
+  const ledger = loadLedger();
+  ledger.events = ledger.events.filter(e => e.partner !== partner);
+  saveLedger(ledger);
+}
+
 /**
  * Cohort summary: paid intent, projected monthly contribution, and the gate-3
  * read (how many paying partners land a tier that clears ≥60% contribution at
@@ -160,4 +167,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { recordIntent, summarize, loadLedger, assertNoRealCharge, get LEDGER_PATH() { return ledgerPath(); }, REAL_CHARGES_ENABLED };
+module.exports = { recordIntent, clearIntent, summarize, loadLedger, assertNoRealCharge, get LEDGER_PATH() { return ledgerPath(); }, REAL_CHARGES_ENABLED };

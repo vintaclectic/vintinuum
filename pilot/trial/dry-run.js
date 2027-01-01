@@ -31,8 +31,8 @@ const CAST = [
   const base = `http://127.0.0.1:${srv.address().port}/api/website-check/`;
   for (const [i, c] of CAST.entries()) { const r = await fetch(base + 'apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ business: c.name, site: c.sites[0], email: `partner${i + 1}@fake.example`, worry: 'Made up for the dry run.', consent: true, agreement: version() }) }); c.ref = (await r.json()).ref; }
   srv.close(); const rows = list(store); expect(rows.length === 5, 'five requests came in through the form');
-  let refused = ''; try { trial.enroll({ request: { ...rows[0], site: 'https://a-real-business.com/' }, option: 'A', start: START }); } catch (e) { refused = e.message; } expect(/not on record/.test(refused), `a real business is refused: ${refused}`);
-  for (const c of CAST) { c.id = trial.enroll({ request: rows.find(r => r.ref === c.ref), option: c.option, sites: c.sites, start: START, contact: c.name.split(' ').slice(1).join(' '), stack: 'made up' }).id; trial.baseline(c.id, { minutes: 45, tools: 'made up', pain: 'made up' }); }
+  let refused = ''; try { trial.enroll({ request: { ...rows[0], site: 'https://a-real-business.com/' }, option: 'A', start: START, signed: true }); } catch (e) { refused = e.message; } expect(/not on record/.test(refused), `a real business is refused: ${refused}`);
+  for (const c of CAST) { c.id = trial.enroll({ request: rows.find(r => r.ref === c.ref), option: c.option, sites: c.sites, start: START, signed: true, contact: c.name.split(' ').slice(1).join(' '), stack: 'made up' }).id; trial.baseline(c.id, { minutes: 45, tools: 'made up', pain: 'made up' }); }
   await trial.run(); expect(checks === 0, 'nothing is checked before the start date');
 
   for (let n = 1; n <= 4; n++) {

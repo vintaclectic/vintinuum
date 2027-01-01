@@ -40,19 +40,23 @@ class Trial {
   site(raw) {
     const url = siteUrl(raw); if (!url) throw new Error(`not a public website address: ${raw}`);
     const own = this.owned.find(o => siteUrl(o.start) === url);
-    if (own) return { ...own, owned: true };
+    if (own) return own;
     const u = new URL(url), twin = u.hostname.startsWith('www.') ? bare(u.hostname) : `www.${u.hostname}`;
-    // An address that ends in a folder limits the check to that folder.
-    const prefix = u.pathname !== '/' && u.pathname.endsWith('/') ? { prefix: u.pathname } : {};
-    return { id: bare(u.hostname + u.pathname).replace(/[^a-z0-9]+/gi, '-').replace(/-+$/, '').toLowerCase(), name: bare(u.hostname), start: url, scope: [{ host: u.hostname, ...prefix }, { host: twin, ...prefix }], owned: false };
+    // A folder address limits the check to that folder: other people may own the rest of the host.
+    const folder = u.pathname.slice(0, u.pathname.lastIndexOf('/') + 1), last = u.pathname.slice(folder.length);
+    if (last && !last.includes('.')) throw new Error(`${url} is unclear. End it with / to check only that folder, or give the front page of the site.`);
+    const prefix = folder !== '/' ? { prefix: folder } : {};
+    return { id: bare(u.hostname + u.pathname).replace(/[^a-z0-9]+/gi, '-').replace(/-+$/, '').toLowerCase(), name: bare(u.hostname), start: url, scope: [{ host: u.hostname, ...prefix }, { host: twin, ...prefix }] };
   }
-  mayVisit(site, s) { if (!site.owned && !s.go) throw new Error(`${site.start} is not one of Vinta's own sites, and Vinta's go is not on record`); }
+  // Asked at sign-up and again before every visit, against the list in the repo and not the partner's file.
+  mayVisit(site, s) { const own = this.owned.some(o => o.start === site.start && JSON.stringify(o.scope) === JSON.stringify(site.scope)); if (!own && !s.go) throw new Error(`${site.start} is not one of Vinta's own sites, and Vinta's go is not on record`); }
 
   /** request: a row from the intake form, or the same fields typed in from a signed agreement. */
-  enroll({ request, option, sites, start, contact = '', stack = '' }) {
+  enroll({ request, option, sites, start, signed = false, contact = '', stack = '' }) {
     const plan = OPTIONS[option];
     if (!plan || plan.approved === 'deferred') throw new Error('option must be A or B. Option C is not part of the trial.');
     if (!request || !request.business || !goodEmail(request.email)) throw new Error('a business name and a contact email are needed');
+    if (signed !== true) throw new Error('the signed agreement is missing. A tick on the form is a request, not a signature.');
     if (!request.consent || request.consent.given !== true) throw new Error('no agreement on record for this partner');
     if (request.consent.agreement !== version()) throw new Error('they agreed to an older text of the partner agreement. Ask them to read and accept the current one.');
     const begin = Date.parse(`${start}T00:00:00Z`);
@@ -110,11 +114,11 @@ class Trial {
     const before = p.sites.flatMap(site => { for (let k = n - 1; k > 0; k--) { const f = path.join(this.dir, id, `week-${k}`, `input-${site.id}.json`); if (fs.existsSync(f)) return [JSON.parse(fs.readFileSync(f, 'utf8'))]; } return []; });
     const make = recs => buildModel({ option: p.option, checks: inputs.flatMap(readChecks), previous: before.flatMap(readChecks), recs, client: p.business, sample: this.sample });
     let m = make(null), meter = null;
-    const outputs = m.sites.reduce((t, x) => t + x.groups.length, 0);
-    if (m.plan.recommendations && outputs) {
+    const outputs = m.sites.reduce((t, x) => t + (x.score === null ? 0 : x.groups.length), 0); // "we could not open it" is not a finding to accept
+    if (m.plan.recommendations && m.sites.some(x => x.groups.length)) {
       const w = await this.write(m.sites); meter = w.meter;
       if (w.recs) { put(dir, 'recommendations.json', w.recs); m = make(w.recs); }
-      if (meter.written < outputs) needs.push(`${outputs - meter.written} of ${outputs} recommendations use the standard advice, because no usable one was written.`);
+      if (meter.written < meter.asked || !meter.asked) needs.push(`${meter.asked ? `${meter.asked - meter.written} of ${meter.asked}` : 'All'} recommendations use the standard advice, because no usable one was written.`);
       if (meter.written) needs.push('AI wrote the recommendations. Read them before sending.');
     }
     needs.push(...m.warnings);
@@ -124,7 +128,7 @@ class Trial {
       const top = x.groups[0] ? ` Start with this: ${lower(x.groups[0].title)}.` : ' We found nothing to fix.';
       const moved = c ? ` Since last time: ${c.fixed.length} fixed, ${c.fresh.length} new.` : '';
       return `${name}${x.score} out of 100.${moved}${top}`; }).join('\n');
-    const msg = fill(n, { contact: p.contact, results, outputs: `${outputs} problem${outputs === 1 ? '' : 's'} in the report`, 'Your name': s.go ? s.go.name : 'Vinta' });
+    const msg = fill(n, { contact: p.contact, results, outputs: outputs > 1 ? `${outputs} problems in the report` : 'points in the report', 'Your name': s.go ? s.go.name : 'Vinta' });
     put(dir, 'message.txt', `DRAFT. NOT SENT. Attach report.html.\nTo: ${p.email}\nSubject: ${msg.subject}\n\n${msg.body}\n`);
     this.change(st => { const q = st.partners[id]; if (!q || q.status !== 'active') return; // they left while it ran
       q.weeks[n] = { draftedAt: this.iso(), outputs, scores: Object.fromEntries(m.sites.map(x => [x.name, x.score])), needs, writer: meter && { by: meter.by, asked: meter.asked, written: meter.written, tokensIn: meter.tokensIn, tokensOut: meter.tokensOut, usd: meter.usd, usdUnknown: meter.usdUnknown, problems: meter.problems }, sentAt: null, answers: null }; });
@@ -133,12 +137,18 @@ class Trial {
   /** A person sent the message by hand and says so. */
   sent(id, n) { return this.change(s => { const w = this.wk(s, id, n); if (w.sentAt) throw new Error(`${id} week ${n} is already marked as sent`); return (w.sentAt = this.iso()); }); }
   wk(s, id, n) { const w = this.partner(s, id).weeks[n]; if (!w || !w.draftedAt) throw new Error(`${id} has no report for week ${n}`); return w; }
-  answers(id, n, { used, accepted, support, ttfa, note = '', none = false }) {
+  answers(id, n, given) {
+    const out = this.record(id, n, given), d = this.partner(this.load(), id).decision;
+    if (d) this.decide(id, { ...d, pay: d.pay ? 1 : 0 }); // a corrected week must reach the money gate too
+    return out;
+  }
+  record(id, n, { used, accepted, support, ttfa, note = '', none = false }) {
     return this.change(s => {
       const w = this.wk(s, id, n); if (!w.sentAt) throw new Error(`${id} week ${n} was not sent yet, so there can be no answer to it`);
+      const quiet = support === undefined ? 0 : number('support', support);
       if (none) { // silence counts as a week they did not use it, and says nothing about the findings
-        this.kept(() => tracker.logWeek({ partner: id, n, used: 0, delivered: 0, accepted: 0, supportMinutes: 0, note: 'no answer' }));
-        return (w.answers = { used: false, accepted: null, support: 0, none: true, at: this.iso() });
+        this.kept(() => tracker.logWeek({ partner: id, n, used: 0, delivered: 0, accepted: 0, supportMinutes: quiet, note: 'no answer' }));
+        return (w.answers = { used: false, accepted: null, support: quiet, none: true, at: this.iso() });
       }
       const a = number('accepted', accepted), m = number('support', support), t = ttfa === undefined ? null : number('ttfa', ttfa);
       if (!['0', '1'].includes(String(used))) throw new Error('used must be 1 or 0');
@@ -161,7 +171,7 @@ class Trial {
       if (p.status === 'stopped' && yes) throw new Error(`${id} left the trial early, so a yes does not count`);
       const support = Object.values(p.weeks).reduce((t, w) => t + (w.answers ? w.answers.support : 0), 0);
       this.kept(() => { tracker.recordDecision({ partner: id, option: yes ? option : null, supportMinutes: support, willingToPay: yes ? 1 : 0, cancellationReason: reason });
-        if (yes) billing.recordIntent({ partner: id, option, supportMinutes: support }); });
+        if (yes) billing.recordIntent({ partner: id, option, supportMinutes: support }); else billing.clearIntent(id); });
       if (p.status === 'active') p.status = 'finished';
       return (p.decision = { pay: yes, option: yes ? option : null, support, reason });
     });
@@ -172,7 +182,7 @@ class Trial {
     this.change(s => { const p = this.partner(s, id); if (p.status !== 'active') throw new Error(`${id} is not active`); p.status = 'stopped'; p.stoppedAt = this.iso(); });
     return this.decide(id, { pay: 0, reason });
   }
-  /** Deletes everything that names them. Numbers stay, as section 6 of the agreement says. Returns the intake number to delete too. */
+  /** Deletes everything that names them. Numbers stay, as section 6 of the agreement says. The form's store is separate: trial.js clears it first. */
   forget(id) {
     const ref = this.change(s => { const p = this.partner(s, id); if (p.status === 'active') throw new Error(`${id} is still active: stop it first`); const ref = p.ref;
       const weeks = Object.fromEntries(Object.entries(p.weeks).map(([n, w]) => [n, { draftedAt: w.draftedAt, outputs: w.outputs, sentAt: w.sentAt, answers: w.answers }]));

@@ -12,12 +12,12 @@ const USE = `usage: trial.js <command>
   go --words "<Vinta's answer>" --name "<who signs>" --on 2027-01-04
   requests                                                      people who used the form
   agreement --business "..." --option B --sites a.com,b.com --start 2027-01-11 --out file.html
-  enroll --request WC-1234ABCD --option B --start 2027-01-11 [--sites a.com,b.com] [--contact Sam] [--stack WordPress]
+  enroll --request WC-1234ABCD --option B --start 2027-01-11 --signed yes [--sites a.com,b.com] [--contact Sam] [--stack WordPress]
   enroll --business "..." --email sam@a.com --sites a.com --option A --start 2027-01-11 --signed yes
   baseline P1 --minutes 45 [--tools "..."] [--pain "..."]       how they report today
   run                                                           do every check that is due; safe to start daily
   sent P1 1                                                     you sent week 1 to P1
-  answers P1 1 --used 1 --accepted 5 --support 20 [--ttfa 35] [--note "..."]   or: answers P1 1 --none
+  answers P1 1 --used 1 --accepted 5 --support 20 [--ttfa 35] [--note "..."]   or: answers P1 1 --none [--support 5]
   decide P1 --pay 1 --option B     or: decide P1 --pay 0 --reason "..."
   stop P1 --reason "..."           they want out; checks stop now
   forget P1                        delete everything that names them
@@ -43,10 +43,11 @@ async function main([cmd, ...rest]) {
   else if (cmd === 'requests') intake.list(store).forEach(r => console.log(`${r.ref}  ${r.business}  ${r.site}  ${r.email}`));
   else if (cmd === 'agreement') { if (!o.business || !sites.length || !o.start || !o.out || !['A', 'B'].includes(o.option)) throw new Error('agreement needs --business, --option A or B, --sites, --start and --out'); fs.writeFileSync(o.out, agreementPage({ ...o, sites }), { mode: 0o600 }); console.log(o.out); }
   else if (cmd === 'enroll') {
+    if (o.signed !== 'yes') throw new Error('add --signed yes once you hold the signed agreement');
     let request;
     if (o.request) { request = intake.list(store).find(r => r.ref === o.request); if (!request) throw new Error(`no request ${o.request}`); }
-    else { if (o.signed !== 'yes') throw new Error('without a form request, add --signed yes once you hold the signed agreement'); request = { business: o.business, email: o.email, site: sites[0], consent: { given: true, agreement: agreement.version() } }; }
-    show(t.enroll({ request, sites, option: o.option, start: o.start, contact: o.contact, stack: o.stack }));
+    else request = { business: o.business, email: o.email, site: sites[0], consent: { given: true, agreement: agreement.version() } };
+    show(t.enroll({ request, sites, signed: true, option: o.option, start: o.start, contact: o.contact, stack: o.stack }));
   }
   else if (cmd === 'baseline') show(t.baseline(at[0], o));
   else if (cmd === 'run') { const r = await t.run(); console.log(`${r.done.length} done, ${r.failed.length} failed`); if (r.failed.length) process.exitCode = 1; }
@@ -54,7 +55,12 @@ async function main([cmd, ...rest]) {
   else if (cmd === 'answers') show(t.answers(at[0], +at[1], o));
   else if (cmd === 'decide') show(t.decide(at[0], o));
   else if (cmd === 'stop') show(t.stop(at[0], o));
-  else if (cmd === 'forget') { const ref = t.forget(at[0]); if (ref && intake.remove(ref, store)) console.log(`form request ${ref} deleted`); console.log(`${at[0]}: everything that names them is deleted`); }
+  else if (cmd === 'forget') {
+    const p = t.partner(t.load(), at[0]); if (p.status === 'active') throw new Error(`${at[0]} is still active: stop it first`);
+    const mine = intake.list(store).filter(r => r.ref === p.ref || (p.email && r.email.toLowerCase() === p.email.toLowerCase()));
+    mine.forEach(r => { intake.remove(r.ref, store); console.log(`form request ${r.ref} deleted`); });
+    t.forget(at[0]); console.log(`${at[0]}: everything that names them is deleted`);
+  }
   else if (cmd === 'evaluate') show(t.evaluate());
   else { console.log(USE); process.exitCode = cmd ? 1 : 0; }
 }

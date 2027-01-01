@@ -80,7 +80,7 @@ Research card 7MXHMGN has 38 of them, ranked, on branch `pilot/7MXHMGN-trial-par
 >
 > 1. Read the partner agreement, attached. If you agree, sign it and list your sites at the end.
 > 2. We talk for 15 minutes about how you check and report on your sites today.
-> 3. Your first report arrives on [start date], then one each week for 4 weeks.
+> 3. Your first report arrives on [start date]. You get 4 in all, one a week.
 >
 > Nothing is checked until you have signed, and you can stop at any time.
 >

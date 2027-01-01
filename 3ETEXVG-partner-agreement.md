@@ -51,7 +51,7 @@ Before week 1 you show us how you check and report on your sites today. We sell 
 
 - Your reports are **yours and private.** We do not publish them, sell them or share your name.
 - We keep your contact details, this agreement, the weekly check results and reports, and what you tell us: what was useful, the time our help took, and whether you would pay.
-- To write recommendations we send the list of problems to an AI company's service. That list comes from your public pages. It does not include your contact details.
+- To write recommendations we send the list of problems to an AI service run by Anthropic, Google or xAI. That list comes from your public pages. It does not include your contact details.
 - Ask us to delete your data at any time and we will. We keep only numbers that do not name you, such as "4 of 5 partners used it every week".
 
 ## 7. What we each do
