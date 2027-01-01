@@ -15,9 +15,9 @@
     "low": 2,
     "unconfirmed": 0
   },
-  "startedAt": "2027-01-01T02:17:09.127Z",
-  "finishedAt": "2027-01-01T02:17:50.294Z",
-  "durationMs": 41167,
+  "startedAt": "2027-01-01T02:31:03.930Z",
+  "finishedAt": "2027-01-01T02:31:45.137Z",
+  "durationMs": 41207,
   "findings": [
     {
       "id": "control-name",
@@ -128,6 +128,221 @@
           "page": "https://www.vintaclectic.com/",
           "evidence": "<a class='pinterest' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2019/01/the-latest-by-vintaclectic-on-instragram.htm",
           "line": 3092
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='facebook' href=\"https://www.facebook.com/sharer.php?u=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram_25.html&title=The",
+          "line": 3119
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='twitter' href=\"https://twitter.com/share?url=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram_25.html&title=The Latest by",
+          "line": 3122
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='g-puls' href='https://plus.google.com/u/0/share?url=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram_25.html' rel='nofoll",
+          "line": 3125
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='pinterest' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram_25.",
+          "line": 3128
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='facebook' href=\"https://www.facebook.com/sharer.php?u=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram.html&title=The Lat",
+          "line": 3155
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='twitter' href=\"https://twitter.com/share?url=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram.html&title=The Latest by Vi",
+          "line": 3158
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='g-puls' href='https://plus.google.com/u/0/share?url=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram.html' rel='nofollow'",
+          "line": 3161
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a class='pinterest' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram.htm",
+          "line": 3164
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/pinterest-bans-all-affiliate-links-asks.html' target='_blank'>",
+          "line": 3235
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/5-incredible-uses-for-old-light-bulbs.html' target='_blank'>",
+          "line": 3254
+        },
+        {
+          "page": "https://www.vintaclectic.com/",
+          "evidence": "<a href='#'>",
+          "line": 3288
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='twitter df-share' data-hashtags='' data-sharetip='Share on Twitter!' href=\"https://twitter.com/share?url=https://www.vintaclectic.com/2019/08/the-late",
+          "line": 2790
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='facebook df-share' data-sharetip='Share on Facebook!' href=\"https://www.facebook.com/sharer.php?u=https://www.vintaclectic.com/2019/08/the-latest-by-v",
+          "line": 2795
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='google df-pluss' data-sharetip='Share on Google+!' href='https://plus.google.com/u/0/share?url=https://www.vintaclectic.com/2019/08/the-latest-by-vint",
+          "line": 2800
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='pinterest df-pinterest' data-sharetip='Pin it' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2019/08/the-late",
+          "line": 2805
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://draft.blogger.com/comment/frame/8783422139660626202?po=217394807472429793&hl=en&saa=85391&origin=https://www.vintaclectic.com' id='comment-edit",
+          "line": 2846
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/pinterest-bans-all-affiliate-links-asks.html' target='_blank'>",
+          "line": 2924
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/5-incredible-uses-for-old-light-bulbs.html' target='_blank'>",
+          "line": 2943
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='#'>",
+          "line": 2977
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a class='twitter df-share' data-hashtags='' data-sharetip='Share on Twitter!' href=\"https://twitter.com/share?url=https://www.vintaclectic.com/2019/07/the-late",
+          "line": 2790
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a class='facebook df-share' data-sharetip='Share on Facebook!' href=\"https://www.facebook.com/sharer.php?u=https://www.vintaclectic.com/2019/07/the-latest-by-v",
+          "line": 2795
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a class='google df-pluss' data-sharetip='Share on Google+!' href='https://plus.google.com/u/0/share?url=https://www.vintaclectic.com/2019/07/the-latest-by-vint",
+          "line": 2800
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a class='pinterest df-pinterest' data-sharetip='Pin it' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2019/07/the-late",
+          "line": 2805
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a href='https://www.blogger.com/comment/frame/8783422139660626202?po=1865719535038974659&hl=en&saa=85391&origin=https://www.vintaclectic.com' id='comment-edito",
+          "line": 2846
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/pinterest-bans-all-affiliate-links-asks.html' target='_blank'>",
+          "line": 2927
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/5-incredible-uses-for-old-light-bulbs.html' target='_blank'>",
+          "line": 2946
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
+          "evidence": "<a href='#'>",
+          "line": 2980
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='twitter df-share' data-hashtags='' data-sharetip='Share on Twitter!' href=\"https://twitter.com/share?url=https://www.vintaclectic.com/2019/07/the-late",
+          "line": 2790
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='facebook df-share' data-sharetip='Share on Facebook!' href=\"https://www.facebook.com/sharer.php?u=https://www.vintaclectic.com/2019/07/the-latest-by-v",
+          "line": 2795
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='google df-pluss' data-sharetip='Share on Google+!' href='https://plus.google.com/u/0/share?url=https://www.vintaclectic.com/2019/07/the-latest-by-vint",
+          "line": 2800
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='pinterest df-pinterest' data-sharetip='Pin it' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2019/07/the-late",
+          "line": 2805
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.blogger.com/comment/frame/8783422139660626202?po=7013611208795666471&hl=en&saa=85391&origin=https://www.vintaclectic.com' id='comment-edito",
+          "line": 2846
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/pinterest-bans-all-affiliate-links-asks.html' target='_blank'>",
+          "line": 2927
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/5-incredible-uses-for-old-light-bulbs.html' target='_blank'>",
+          "line": 2946
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='#'>",
+          "line": 2980
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='twitter df-share' data-hashtags='' data-sharetip='Share on Twitter!' href=\"https://twitter.com/share?url=https://www.vintaclectic.com/2019/03/the-late",
+          "line": 2790
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='facebook df-share' data-sharetip='Share on Facebook!' href=\"https://www.facebook.com/sharer.php?u=https://www.vintaclectic.com/2019/03/the-latest-by-v",
+          "line": 2795
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='google df-pluss' data-sharetip='Share on Google+!' href='https://plus.google.com/u/0/share?url=https://www.vintaclectic.com/2019/03/the-latest-by-vint",
+          "line": 2800
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a class='pinterest df-pinterest' data-sharetip='Pin it' href=\"https://pinterest.com/pin/create/button/?source_url=https://www.vintaclectic.com/2019/03/the-late",
+          "line": 2805
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.blogger.com/comment/frame/8783422139660626202?po=5818644060808877419&hl=en&saa=85391&origin=https://www.vintaclectic.com' id='comment-edito",
+          "line": 2846
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/pinterest-bans-all-affiliate-links-asks.html' target='_blank'>",
+          "line": 2927
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='https://www.vintaclectic.com/2015/11/5-incredible-uses-for-old-light-bulbs.html' target='_blank'>",
+          "line": 2946
+        },
+        {
+          "page": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
+          "evidence": "<a href='#'>",
+          "line": 2980
         }
       ]
     },
@@ -405,8 +620,8 @@
     {
       "url": "https://www.vintaclectic.com/",
       "status": 200,
-      "ttfbMs": 342,
-      "transferKb": 48.4,
+      "ttfbMs": 266,
+      "transferKb": 48.5,
       "decodedKb": 235.6,
       "truncated": false,
       "title": "Vintaclectic",
@@ -421,7 +636,7 @@
     {
       "url": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
       "status": 200,
-      "ttfbMs": 180,
+      "ttfbMs": 182,
       "transferKb": 46.5,
       "decodedKb": 221.3,
       "truncated": false,
@@ -437,7 +652,7 @@
     {
       "url": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
       "status": 200,
-      "ttfbMs": 204,
+      "ttfbMs": 378,
       "transferKb": 46.4,
       "decodedKb": 221.3,
       "truncated": false,
@@ -453,7 +668,7 @@
     {
       "url": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
       "status": 200,
-      "ttfbMs": 168,
+      "ttfbMs": 215,
       "transferKb": 46.4,
       "decodedKb": 221.3,
       "truncated": false,
@@ -469,7 +684,7 @@
     {
       "url": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
       "status": 200,
-      "ttfbMs": 160,
+      "ttfbMs": 252,
       "transferKb": 46.5,
       "decodedKb": 221.3,
       "truncated": false,
@@ -581,259 +796,259 @@
       "n": 1,
       "method": "GET",
       "url": "https://vintaclectic.com/robots.txt",
-      "at": "2027-01-01T02:17:10.142Z",
+      "at": "2027-01-01T02:31:03.933Z",
       "status": 200,
-      "ms": 165,
+      "ms": 177,
       "error": null
     },
     {
       "n": 2,
       "method": "GET",
       "url": "https://vintaclectic.com/",
-      "at": "2027-01-01T02:17:11.334Z",
+      "at": "2027-01-01T02:31:05.138Z",
       "status": 301,
-      "ms": 205,
+      "ms": 195,
       "error": null
     },
     {
       "n": 3,
       "method": "GET",
       "url": "https://www.vintaclectic.com/robots.txt",
-      "at": "2027-01-01T02:17:12.566Z",
+      "at": "2027-01-01T02:31:06.360Z",
       "status": 200,
-      "ms": 290,
+      "ms": 616,
       "error": null
     },
     {
       "n": 4,
       "method": "GET",
       "url": "https://www.vintaclectic.com/",
-      "at": "2027-01-01T02:17:13.882Z",
+      "at": "2027-01-01T02:31:08.003Z",
       "status": 200,
-      "ms": 383,
+      "ms": 303,
       "error": null
     },
     {
       "n": 5,
       "method": "GET",
-      "url": "https://www.vintaclectic.com/no-such-page-7f906edfeea4",
-      "at": "2027-01-01T02:17:15.293Z",
+      "url": "https://www.vintaclectic.com/no-such-page-63fa5363ce92",
+      "at": "2027-01-01T02:31:09.333Z",
       "status": 404,
-      "ms": 369,
+      "ms": 385,
       "error": null
     },
     {
       "n": 6,
       "method": "GET",
       "url": "https://www.vintaclectic.com/2019/08/the-latest-by-vintaclectic-on-instragram.html",
-      "at": "2027-01-01T02:17:16.688Z",
+      "at": "2027-01-01T02:31:10.745Z",
       "status": 200,
-      "ms": 200,
+      "ms": 199,
       "error": null
     },
     {
       "n": 7,
       "method": "GET",
       "url": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram_22.html",
-      "at": "2027-01-01T02:17:18.024Z",
+      "at": "2027-01-01T02:31:11.972Z",
       "status": 200,
-      "ms": 218,
+      "ms": 413,
       "error": null
     },
     {
       "n": 8,
       "method": "GET",
       "url": "https://www.vintaclectic.com/2019/07/the-latest-by-vintaclectic-on-instragram.html",
-      "at": "2027-01-01T02:17:19.269Z",
+      "at": "2027-01-01T02:31:13.414Z",
       "status": 200,
-      "ms": 178,
+      "ms": 236,
       "error": null
     },
     {
       "n": 9,
       "method": "GET",
       "url": "https://www.vintaclectic.com/2019/03/the-latest-by-vintaclectic-on-instragram.html",
-      "at": "2027-01-01T02:17:20.474Z",
+      "at": "2027-01-01T02:31:14.678Z",
       "status": 200,
-      "ms": 180,
+      "ms": 266,
       "error": null
     },
     {
       "n": 10,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/2019/01/the-latest-by-vintaclectic-on-instragram.html",
-      "at": "2027-01-01T02:17:21.681Z",
+      "at": "2027-01-01T02:31:15.976Z",
       "status": 200,
-      "ms": 150,
+      "ms": 170,
       "error": null
     },
     {
       "n": 11,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram_25.html",
-      "at": "2027-01-01T02:17:22.856Z",
+      "at": "2027-01-01T02:31:17.172Z",
       "status": 200,
-      "ms": 165,
+      "ms": 175,
       "error": null
     },
     {
       "n": 12,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/2018/12/the-latest-by-vintaclectic-on-instragram.html",
-      "at": "2027-01-01T02:17:24.047Z",
+      "at": "2027-01-01T02:31:20.404Z",
       "status": 200,
-      "ms": 174,
+      "ms": 190,
       "error": null
     },
     {
       "n": 13,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default",
-      "at": "2027-01-01T02:17:25.247Z",
+      "at": "2027-01-01T02:31:21.621Z",
       "status": 200,
-      "ms": 149,
+      "ms": 169,
       "error": null
     },
     {
       "n": 14,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/2017/05/the-latest-by-vintaclectic-on-instragram.html",
-      "at": "2027-01-01T02:17:26.422Z",
+      "at": "2027-01-01T02:31:22.816Z",
       "status": 200,
-      "ms": 137,
+      "ms": 300,
       "error": null
     },
     {
       "n": 15,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/2015/11/pinterest-bans-all-affiliate-links-asks.html",
-      "at": "2027-01-01T02:17:27.584Z",
+      "at": "2027-01-01T02:31:24.143Z",
       "status": 200,
-      "ms": 168,
+      "ms": 169,
       "error": null
     },
     {
       "n": 16,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/2015/11/5-incredible-uses-for-old-light-bulbs.html",
-      "at": "2027-01-01T02:17:28.778Z",
+      "at": "2027-01-01T02:31:25.338Z",
       "status": 200,
-      "ms": 171,
+      "ms": 169,
       "error": null
     },
     {
       "n": 17,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/217394807472429793/comments/default",
-      "at": "2027-01-01T02:17:29.976Z",
+      "at": "2027-01-01T02:31:26.532Z",
       "status": 200,
-      "ms": 153,
+      "ms": 166,
       "error": null
     },
     {
       "n": 18,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/1865719535038974659/comments/default",
-      "at": "2027-01-01T02:17:31.155Z",
+      "at": "2027-01-01T02:31:27.725Z",
       "status": 200,
-      "ms": 179,
+      "ms": 143,
       "error": null
     },
     {
       "n": 19,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/7013611208795666471/comments/default",
-      "at": "2027-01-01T02:17:32.362Z",
+      "at": "2027-01-01T02:31:28.893Z",
       "status": 200,
-      "ms": 330,
+      "ms": 167,
       "error": null
     },
     {
       "n": 20,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/5818644060808877419/comments/default",
-      "at": "2027-01-01T02:17:33.717Z",
+      "at": "2027-01-01T02:31:30.085Z",
       "status": 200,
-      "ms": 154,
+      "ms": 172,
       "error": null
     },
     {
       "n": 21,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/favicon.ico",
-      "at": "2027-01-01T02:17:36.885Z",
+      "at": "2027-01-01T02:31:31.283Z",
       "status": 200,
-      "ms": 255,
+      "ms": 376,
       "error": null
     },
     {
       "n": 22,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Antiques?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:38.166Z",
+      "at": "2027-01-01T02:31:32.686Z",
       "status": 200,
-      "ms": 144,
+      "ms": 153,
       "error": null
     },
     {
       "n": 23,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Collectible?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:39.337Z",
+      "at": "2027-01-01T02:31:33.865Z",
       "status": 200,
-      "ms": 157,
+      "ms": 254,
       "error": null
     },
     {
       "n": 24,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Family?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:40.520Z",
+      "at": "2027-01-01T02:31:35.145Z",
       "status": 200,
-      "ms": 155,
+      "ms": 163,
       "error": null
     },
     {
       "n": 25,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Instagram?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:41.701Z",
+      "at": "2027-01-01T02:31:36.334Z",
       "status": 200,
-      "ms": 170,
+      "ms": 196,
       "error": null
     },
     {
       "n": 26,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Life?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:42.898Z",
+      "at": "2027-01-01T02:31:37.557Z",
       "status": 200,
-      "ms": 174,
+      "ms": 171,
       "error": null
     },
     {
       "n": 27,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Personal?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:44.097Z",
+      "at": "2027-01-01T02:31:38.754Z",
       "status": 200,
-      "ms": 149,
+      "ms": 162,
       "error": null
     },
     {
       "n": 28,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Photo?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:45.272Z",
+      "at": "2027-01-01T02:31:39.942Z",
       "status": 200,
-      "ms": 180,
+      "ms": 308,
       "error": null
     },
     {
       "n": 29,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Resell?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:46.479Z",
+      "at": "2027-01-01T02:31:41.276Z",
       "status": 200,
       "ms": 158,
       "error": null
@@ -842,27 +1057,27 @@
       "n": 30,
       "method": "HEAD",
       "url": "https://www.vintaclectic.com/feeds/posts/default/-/Vintage?alt=json-in-script&callback=related_results_labels_thumbs&max-results=8",
-      "at": "2027-01-01T02:17:47.663Z",
+      "at": "2027-01-01T02:31:42.461Z",
       "status": 200,
-      "ms": 270,
+      "ms": 158,
       "error": null
     },
     {
       "n": 31,
       "method": "GET",
       "url": "http://www.vintaclectic.com/robots.txt",
-      "at": "2027-01-01T02:17:48.960Z",
+      "at": "2027-01-01T02:31:43.646Z",
       "status": 200,
-      "ms": 186,
+      "ms": 241,
       "error": null
     },
     {
       "n": 32,
       "method": "HEAD",
       "url": "http://www.vintaclectic.com/",
-      "at": "2027-01-01T02:17:50.171Z",
+      "at": "2027-01-01T02:31:44.913Z",
       "status": 200,
-      "ms": 123,
+      "ms": 216,
       "error": null
     }
   ]

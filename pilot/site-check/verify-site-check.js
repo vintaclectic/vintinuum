@@ -14,6 +14,7 @@ const { checkSite, SCHEMA, RULES } = require('./check');
 const { Fetcher } = require('./lib/fetcher');
 const { policyFor } = require('./lib/robots');
 const { analyzePage } = require('./lib/analyze');
+const { toReportInput, TO_REPORT } = require('./report-input');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, got) => { if (cond) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + (got === undefined ? '' : ' → ' + JSON.stringify(got))); } };
@@ -218,8 +219,23 @@ async function main() {
     ok('control: a finding without evidence is caught', spoil(r => { r.findings[0].instances = []; }));
   }
 
+  group('H. the client report can use them');
+  ok('every finding id is mapped', Object.keys(RULES).every(k => k in TO_REPORT), Object.keys(RULES).filter(k => !(k in TO_REPORT)));
+  const last = load(path.join(root, days[days.length - 1]));
+  ok('the converted findings match the confirmed ones, one for one', last.every(r => toReportInput(r).findings.length === r.findings.filter(f => f.confidence === 'confirmed').reduce((a, f) => a + f.count, 0)));
+  ok('"could not tell" is never shown as a pass', last.every(r => r.findings.filter(f => f.confidence !== 'confirmed').length === 0 || toReportInput(r).checks.some(c => c.status !== 'pass' && /structure|search/.test(c.id))));
+  const builder = path.join(__dirname, '../client-report/build-report.js');
+  if (fs.existsSync(builder)) {
+    for (const r of last) {
+      const i = path.join(tmp, r.site.id + '.in.json'), o = path.join(tmp, r.site.id + '.html');
+      fs.writeFileSync(i, JSON.stringify(toReportInput(r)));
+      const b = spawnSync(process.execPath, [builder, '--option', 'A', '--check', i, '--out', o], { encoding: 'utf8' });
+      ok(`report built: ${b.stdout.trim().split(': ').pop()}`, b.status === 0 && fs.readFileSync(o, 'utf8').includes(r.site.name), b.stderr);
+    }
+  } else console.log('  skip pilot/client-report is not on this branch');
+
   if (process.argv.includes('--live')) {
-    group('H. the real check, run now');
+    group('I. the real check, run now');
     const out = path.join(tmp, 'live');
     const p = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), '--all', '--out', out], { encoding: 'utf8' });
     console.log(p.stdout.trim().replace(/^/gm, '       '));

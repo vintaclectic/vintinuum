@@ -29,7 +29,7 @@ It reads 5 pages per site in full and asks whether up to 150 more addresses exis
 | `status` | `completed`, `unreachable`, `error_page`, `refused`, `blocked_by_robots`, `redirects_off_site`, `not_a_web_page`, `unreadable` |
 | `score` | 0 to 100. `null` means not graded: show "not checked", never 0 or 100 |
 | `summary` | number of confirmed finding types: `high`, `medium`, `low`; plus `unconfirmed` |
-| `findings[]` | sorted by impact. `id` (stable: compare weeks by it), `category`, `severity`, `title`, `why`, `fix`, `confidence`, `count`, `instances[]` (first 20: `page`, `evidence`, `line`) |
+| `findings[]` | sorted by impact. `id` (stable: compare weeks by it), `category`, `severity`, `title`, `why`, `fix`, `confidence`, `count`, `instances[]` (first 200: `page`, `evidence`, `line`) |
 | `confidence` | `confirmed`, or `needs_browser_check` when scripts may add the missing part. The second kind costs no points |
 | `pages[]` | pages read in full, with size, response time and title |
 | `links` | how many were found, checked and broken, and which other hosts are linked |
@@ -40,6 +40,16 @@ Score: 100, minus 15 per high finding type, 6 per medium, 2 per low. An unreacha
 The weights are a judgment call, in `WEIGHT` in `check.js`.
 
 **Escape `evidence`, `title` of pages and every URL before putting them in HTML.** They come from the checked site.
+
+**Making a report.** The report card was built with its own input shape. `report-input.js` converts to it:
+
+```
+node pilot/site-check/report-input.js pilot/site-check/results/2027-01-01/vintinuum.json > site.json
+node pilot/client-report/build-report.js --option A --check site.json --out report.html
+```
+
+The report computes its own score. It has no rule yet for missing files, blocked zoom or missing pages that answer 200,
+so those print our title with its generic text.
 
 ## What broke on real pages, and the fix
 

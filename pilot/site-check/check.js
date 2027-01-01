@@ -123,7 +123,7 @@ async function checkSite(site, opts = {}) {
     const fake = new URL(`no-such-page-${crypto.randomBytes(6).toString('hex')}`, home.url).href;
     try {
       const r = await f.fetch('GET', fake, { wantBody: false });
-      if (r.status < 400) { trust404 = false; add('soft-404', fake, `a made-up address answered ${r.status}`); }
+      if (r.status < 400) { trust404 = false; add('soft-404', home.url, `a made-up address answered ${r.status}`); }
     } catch (e) { if (!e.kind) throw e; }
 
     const verdict = new Map([[home.url, { ok: true, status: home.status }]]);
@@ -188,7 +188,7 @@ async function checkSite(site, opts = {}) {
 
   const findings = [...found.values()].map(({ rule, instances, unsure }) => ({
     id: rule, ...RULES[rule], confidence: unsure ? 'needs_browser_check' : 'confirmed',
-    count: instances.length, instances: instances.slice(0, 20),
+    count: instances.length, instances: instances.slice(0, 200),
   })).sort((a, b) => RANK[a.severity] - RANK[b.severity] || b.count - a.count || a.id.localeCompare(b.id));
 
   const sum = { high: 0, medium: 0, low: 0, unconfirmed: 0 };
