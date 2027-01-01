@@ -1,0 +1,21 @@
+{
+  "writtenBy": "Claude Opus 5.6",
+  "items": [
+    { "site": "https://demo-agency.example", "rule": "broken-link", "fingerprint": "e0cb20d5dcd7b4ea",
+      "text": "Three of the four are your portfolio links, so nobody can see your past work. Fix those before the photo link in the footer.",
+      "steps": ["Lines 64 to 66: link the bakery, consulting and e-commerce projects to their live sites, or to a case study on your own site.", "If a client's site is gone, keep the project name and drop the link.", "Line 73: link Photos to your real gallery, or remove it. This one is new since last week."],
+      "example": "<li><a href=\"/work/local-bakery\">Project 1 - Local Bakery</a></li>", "who": "Whoever edits your pages", "confidence": "High. All four addresses end in .test, which can never be a live site" },
+    { "site": "https://demo-agency.example", "rule": "image-alt", "fingerprint": "e8bef713167095ba",
+      "text": "You described the main picture since last week. The three left sit under Web Design, Development and Support, and each is a plain block of color.",
+      "steps": ["If these are placeholders, replace them with real pictures and describe each one.", "If they are only decoration, leave the description empty and tell us, so we stop counting them."],
+      "example": "<img src=\"bakery-site.jpg\" alt=\"Bakery website open on a phone\">", "who": "Whoever edits your pages", "confidence": "Medium. The descriptions are empty, but that is correct if the blocks are only decoration" },
+    { "site": "https://demo-agency.example", "rule": "description-missing", "fingerprint": "b77cc763e794276a",
+      "text": "Your page already says it well in the opening line. Reuse it.",
+      "steps": ["Open the page settings and find \"meta description\".", "Paste the line below and adjust it to taste."],
+      "example": "<meta name=\"description\" content=\"We create beautiful, responsive websites for small businesses. See our services and recent work.\">", "who": "Whoever edits your pages", "confidence": "High. The page has no description in its code" },
+    { "site": "https://cloudflow.example", "rule": "broken-link", "fingerprint": "dad2095c25f1c9f7",
+      "text": "You fixed Docs and Status since last week. The two left are Terms and Privacy, which people look for before they start a trial.",
+      "steps": ["Publish your terms and privacy pages on your own site if they are not up yet.", "Point both footer links on line 99 at them."],
+      "example": "<a href=\"/terms\">Terms</a> | <a href=\"/privacy\">Privacy</a>", "who": "Whoever edits your pages", "confidence": "High. Both addresses end in .test, which can never be a live site" }
+  ]
+}
