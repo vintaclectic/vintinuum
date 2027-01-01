@@ -38,6 +38,6 @@ Cold email won't get us there: writing to all 38 businesses on our list would br
 
 **May we run step 1, the practice?** I recommend yes. It is private, costs little, and tells us whether we can do the work before we offer it to anyone. Step 2 would come back to you, because it means contacting people and taking money.
 
-The other choices are to test $99 small fixes instead (easier to sell, thinner margin), or to drop the idea. The five-partner trial stays on hold either way.
+The other choices are to test $99 small fixes instead (lower price, thinner margin), or to drop the idea. The five-partner trial stays on hold either way.
 
 Full plan, with sources and sums: [7KDW95Z-finished-fixes-plan.md](7KDW95Z-finished-fixes-plan.md)
