@@ -24,22 +24,23 @@ const { execFileSync } = require('child_process');
 const VINTKEY = '/home/vinta/.claude/council-loop/bin/vintkey';
 const NS = 'test:vintinuum-e2e:';
 const TEST_USER_ID = 85;
-const TIERS = ['free', 'companion', 'theater', 'sovereign', 'estate'];   // never owner or admin
+const API = 'https://api.vintaclectic.com';
 
-// The password and tokens go to our own brain or to this machine, nowhere else.
+// Only the production brain can receive the shared test credentials.
 function apiBase(raw) {
   let u; try { u = new URL(raw); } catch { throw new Error('bad API url'); }
-  const live = u.origin === 'https://api.vintaclectic.com';
-  const local = u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname);
-  if (!live && !local) throw new Error('refusing: credentials only go to https://api.vintaclectic.com or http://localhost');
-  return u.origin;
+  if (u.origin !== API || u.protocol !== 'https:' || u.username || u.password) {
+    throw new Error('refusing: test credentials require the production API origin');
+  }
+  return API;
 }
 
 // Checked BEFORE anything is saved, so a wrong session can never replace the test one.
 function testClaims(accessToken) {
   let c = {}; try { c = JSON.parse(Buffer.from(String(accessToken).split('.')[1], 'base64url').toString()); } catch {}
-  if (Number(c.sub) !== TEST_USER_ID) throw new Error('refusing: the session is not the test account (user ' + TEST_USER_ID + ')');
-  if (!TIERS.includes(c.tier)) throw new Error('refusing: the test account has a tier it should never have');
+  if (!c || (c.sub !== TEST_USER_ID && c.sub !== String(TEST_USER_ID))) throw new Error('refusing: the session is not the test account (user ' + TEST_USER_ID + ')');
+  if (c.tier !== 'free') throw new Error('refusing: the test account has a tier it should never have');
+  if (!Number.isFinite(c.exp) || c.exp <= Date.now() / 1000) throw new Error('refusing: missing or expired test session');
   return c;
 }
 
@@ -52,13 +53,13 @@ function kset(name, value) {
 }
 
 async function post(api, path, body) {
-  const r = await fetch(api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(api + path, { redirect: 'error', method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch {}
   return { status: r.status, body: j };
 }
 
 async function getSession(opts = {}) {
-  const api = apiBase(opts.api || process.env.VINT_API || 'https://api.vintaclectic.com');
+  const api = apiBase(opts.api || process.env.VINT_API || API);
   let s = null;
   const rt = kget('refresh');
   if (rt) {
@@ -73,19 +74,22 @@ async function getSession(opts = {}) {
     s = r.body;
   }
   const claims = testClaims(s.accessToken);
-  kset('access', s.accessToken);
+  if (typeof s.refreshToken !== 'string' || !s.refreshToken.trim()) throw new Error('refusing: missing refresh token');
+  if (s.user && (String(s.user.id) !== String(TEST_USER_ID) || s.user.tier !== claims.tier)) throw new Error('refusing: inconsistent test identity');
   kset('refresh', s.refreshToken);
+  kset('access', s.accessToken);
   return { accessToken: s.accessToken, refreshToken: s.refreshToken, user: s.user || { id: claims.sub, email: claims.email, tier: claims.tier }, exp: claims.exp };
 }
 
 // Every token key the frontend reads (vint_token, vint_access_token, soul_auth_token).
 // The callback runs in every document and frame, so it writes only on our own pages.
-async function seedPage(page, s) {
-  await page.evaluateOnNewDocument((a, r) => {
-    if (!/^(https:\/\/(www\.)?vintinuum\.com|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/.test(location.origin)) return;
+async function seedPage(page, s, pageOrigin = 'https://vintinuum.com') {
+  if (!/^https:\/\/(www\.)?vintinuum\.com$/.test(pageOrigin)) throw new Error('refusing: untrusted page origin');
+  await page.evaluateOnNewDocument((a, r, origin) => {
+    if (location.origin !== origin || globalThis.top !== globalThis.self) return;
     for (const k of ['vint_token', 'vint_access_token', 'soul_auth_token']) localStorage.setItem(k, a);
     for (const k of ['vint_refresh_token', 'vint_refresh', 'soul_auth_refresh']) localStorage.setItem(k, r);
-  }, s.accessToken, s.refreshToken);
+  }, s.accessToken, s.refreshToken, pageOrigin);
 }
 
 module.exports = { getSession, seedPage };
@@ -93,6 +97,6 @@ module.exports = { getSession, seedPage };
 if (require.main === module) {
   const i = process.argv.indexOf('--api');
   getSession({ api: i > 0 ? process.argv[i + 1] : undefined }).then(s => {
-    console.log(`ok user=${s.user.id} email=${s.user.email} tier=${s.user.tier} access_exp=${new Date(s.exp * 1000).toISOString()}`);
-  }).catch(e => { console.error('e2e-session:', e.message); process.exit(1); });
+    console.log(`ok user=${s.user.id} tier=${s.user.tier} access_exp=${new Date(s.exp * 1000).toISOString()}`);
+  }).catch(e => { console.error('e2e-session: unable to obtain a valid test session'); process.exit(1); });
 }
