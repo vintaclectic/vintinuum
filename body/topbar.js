@@ -345,15 +345,15 @@
     header.appendChild(right);
     document.body.appendChild(header);
 
-    // Brand responsive behavior: hide wordmark under 720px, mark only.
+    // Brand responsive behavior: hide wordmark under 900px, mark only.
     // Vitals pill: full pill on desktop, label-hidden on tablet, ring-badge
     // (Helios-10 step 8) under 480px so the dot+ratio survives narrow phones.
     const brandResponsive = () => {
       const w = window.innerWidth;
-      if (w < 720) brandWord.style.display = 'none';
+      if (w < 900) brandWord.style.display = 'none';   // at 768 the word ran 26px into the LIVE pill (U8V2NHD)
       else { brandWord.style.display = ''; brandWord.style.letterSpacing = w < 1024 ? '0.04em' : '0.02em'; }
       const vLabel = document.getElementById('topVitalsPillLabel');
-      if (vLabel) vLabel.style.display = (w < 480) ? 'none' : '';
+      if (vLabel) vLabel.style.display = '';   // the ratio fits a 44px pill; hiding it left an empty box (U8V2NHD)
       if (refs.vitals) {
         if (w < 480) {
           refs.vitals.style.padding = '6px 10px';
@@ -399,12 +399,21 @@
       // LORE is a real action, not a readout — keep it, but icon-only on a phone
       // so the right cluster cannot outgrow its column.
       const loreLabel = document.getElementById('topLorePillLabel');
-      if (loreLabel) loreLabel.style.display = phone ? 'none' : '';
+      if (loreLabel) { loreLabel.style.display = ''; loreLabel.textContent = phone ? '✧' : 'LORE'; }
       const lorePill = document.getElementById('topLorePill');
       if (lorePill) lorePill.style.padding = phone ? '6px 10px' : '';
       // the left cluster may never exceed its own grid column
       const leftEl = document.getElementById('topLeft');
-      if (leftEl) { leftEl.style.minWidth = '0'; leftEl.style.overflow = 'hidden'; }
+      if (leftEl) {
+        leftEl.style.minWidth = '0'; leftEl.style.overflow = 'hidden'; leftEl.style.maxWidth = '100%';
+        // long names and states ("BRAIN · RECONNECTING") shorten inside their own
+        // pill instead of pushing the last pill into the brand mark (U8V2NHD)
+        Array.from(leftEl.children).forEach((c) => {
+          c.style.flexShrink = '1';
+          const lab = c.querySelector('[id$="Label"]');
+          if (lab) { lab.style.minWidth = '0'; lab.style.overflow = 'hidden'; lab.style.textOverflow = 'ellipsis'; lab.style.whiteSpace = 'nowrap'; }
+        });
+      }
     };
     brandResponsive();
     window.addEventListener('resize', brandResponsive, { passive: true });
@@ -612,7 +621,7 @@
       </div>
 
       <button id="drawerKickBtn" type="button"
-        style="display:none;width:100%;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:12px 16px;background:rgba(8,12,20,0.6);
+        style="display:none;width:100%;min-height:44px;box-sizing:border-box;align-items:center;padding:12px 16px;background:rgba(8,12,20,0.6);
         border:1px solid rgba(83,255,38,0.32);color:rgba(160,255,120,0.85);
         border-radius:12px;cursor:pointer;font-family:inherit;font-size:0.6rem;
         letter-spacing:0.18em;text-transform:uppercase;text-align:left;">Connect Kick</button>
@@ -660,7 +669,7 @@
       <div style="height:1px;background:rgba(255,255,255,0.06);margin:4px 0;"></div>
 
       <button id="drawerSignOut" type="button"
-        style="display:none;width:100%;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:12px 16px;background:rgba(255,90,90,0.06);
+        style="display:none;width:100%;min-height:44px;box-sizing:border-box;align-items:center;padding:12px 16px;background:rgba(255,90,90,0.06);
         border:1px solid rgba(255,90,90,0.22);color:rgba(255,160,160,0.9);
         border-radius:12px;cursor:pointer;font-family:inherit;font-size:0.6rem;
         letter-spacing:0.18em;text-transform:uppercase;text-align:left;">Sign Out</button>
@@ -949,13 +958,13 @@
         if (pill) {
           pill.style.padding = '5px 8px';
           pill.style.fontSize = '0.5rem';
-          pill.style.minHeight = '30px';
+          pill.style.minHeight = '44px';
           pill.style.letterSpacing = '0.10em';
         }
       });
       // Hide lore pill text on mobile, keep menu
       const lore = $('topLorePillLabel');
-      if (lore) lore.style.display = 'none';
+      if (lore) { lore.style.display = ''; lore.textContent = '✧'; }   // a glyph, never an empty pill
       // Compress brain/live pill labels even more on mobile
       const brainLabel = $('topBrainPillLabel');
       if (brainLabel) brainLabel.style.fontSize = '.42rem';
@@ -976,12 +985,12 @@
         if (pill) {
           pill.style.padding = '6px 11px';
           pill.style.fontSize = '0.55rem';
-          pill.style.minHeight = '32px';
+          pill.style.minHeight = '44px';
           pill.style.letterSpacing = '0.12em';
         }
       });
       const lore = $('topLorePillLabel');
-      if (lore) lore.style.display = '';
+      if (lore) { lore.style.display = ''; lore.textContent = 'LORE'; }
       const brainLabel = $('topBrainPillLabel');
       if (brainLabel) brainLabel.style.fontSize = '.45rem';
       const liveLabel = $('topLivePillLabel');
