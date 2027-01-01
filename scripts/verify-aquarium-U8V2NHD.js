@@ -4,10 +4,11 @@
    burst of events never freezes the page, no bubble leaves the box or touches the
    caption, and the empty state never sits on live bubbles.
    Control: AQUARIUM_FILE=<other aquarium.html> runs the same checks on that file.
+   Setup: npm install --no-save puppeteer@23.11.1 or set PUPPETEER to a module path.
    USAGE node scripts/verify-aquarium-U8V2NHD.js   EXITS 0 pass, 1 fail */
 'use strict';
 const fs = require('fs'), path = require('path');
-const puppeteer = require(process.env.PUPPETEER || '/home/vinta/vintinuum-api/node_modules/puppeteer');
+const puppeteer = require(process.env.PUPPETEER || 'puppeteer');
 const FILE = process.env.AQUARIUM_FILE || path.resolve(__dirname, '..', 'aquarium.html');
 const HTML = fs.readFileSync(FILE, 'utf8');
 const SIZES = [[320, 568], [375, 812], [768, 1024], [1280, 800], [1920, 1080]];
