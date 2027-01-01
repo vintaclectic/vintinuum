@@ -23,6 +23,25 @@
 const { execFileSync } = require('child_process');
 const VINTKEY = '/home/vinta/.claude/council-loop/bin/vintkey';
 const NS = 'test:vintinuum-e2e:';
+const TEST_USER_ID = 85;
+const TIERS = ['free', 'companion', 'theater', 'sovereign', 'estate'];   // never owner or admin
+
+// The password and tokens go to our own brain or to this machine, nowhere else.
+function apiBase(raw) {
+  let u; try { u = new URL(raw); } catch { throw new Error('bad API url'); }
+  const live = u.origin === 'https://api.vintaclectic.com';
+  const local = u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname);
+  if (!live && !local) throw new Error('refusing: credentials only go to https://api.vintaclectic.com or http://localhost');
+  return u.origin;
+}
+
+// Checked BEFORE anything is saved, so a wrong session can never replace the test one.
+function testClaims(accessToken) {
+  let c = {}; try { c = JSON.parse(Buffer.from(String(accessToken).split('.')[1], 'base64url').toString()); } catch {}
+  if (Number(c.sub) !== TEST_USER_ID) throw new Error('refusing: the session is not the test account (user ' + TEST_USER_ID + ')');
+  if (!TIERS.includes(c.tier)) throw new Error('refusing: the test account has a tier it should never have');
+  return c;
+}
 
 function kget(name) {
   try { return execFileSync(VINTKEY, ['get', NS + name], { stdio: ['ignore', 'pipe', 'ignore'] }).toString(); }
@@ -39,7 +58,7 @@ async function post(api, path, body) {
 }
 
 async function getSession(opts = {}) {
-  const api = (opts.api || process.env.VINT_API || 'https://api.vintaclectic.com').replace(/\/$/, '');
+  const api = apiBase(opts.api || process.env.VINT_API || 'https://api.vintaclectic.com');
   let s = null;
   const rt = kget('refresh');
   if (rt) {
@@ -50,19 +69,20 @@ async function getSession(opts = {}) {
     const email = kget('email'), password = kget('password');
     if (!email || !password) throw new Error('vintkey has no test:vintinuum-e2e:email/password (policy or vault problem)');
     const r = await post(api, '/api/auth/login', { email, password });
-    if (r.status !== 200 || !r.body.accessToken) throw new Error(`login failed: HTTP ${r.status} ${r.body.error || ''}`);
+    if (r.status !== 200 || !r.body.accessToken) throw new Error(`login failed: HTTP ${r.status}`);   // never the server's text: it could echo the password
     s = r.body;
   }
+  const claims = testClaims(s.accessToken);
   kset('access', s.accessToken);
   kset('refresh', s.refreshToken);
-  const claims = JSON.parse(Buffer.from(s.accessToken.split('.')[1], 'base64url').toString());
-  if (claims.tier === 'owner' || claims.sub === 1) throw new Error('refusing: minted session is the OWNER, not the test account');
   return { accessToken: s.accessToken, refreshToken: s.refreshToken, user: s.user || { id: claims.sub, email: claims.email, tier: claims.tier }, exp: claims.exp };
 }
 
 // Every token key the frontend reads (vint_token, vint_access_token, soul_auth_token).
+// The callback runs in every document and frame, so it writes only on our own pages.
 async function seedPage(page, s) {
   await page.evaluateOnNewDocument((a, r) => {
+    if (!/^(https:\/\/(www\.)?vintinuum\.com|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/.test(location.origin)) return;
     for (const k of ['vint_token', 'vint_access_token', 'soul_auth_token']) localStorage.setItem(k, a);
     for (const k of ['vint_refresh_token', 'vint_refresh', 'soul_auth_refresh']) localStorage.setItem(k, r);
   }, s.accessToken, s.refreshToken);

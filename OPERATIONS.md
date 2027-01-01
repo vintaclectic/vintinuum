@@ -190,8 +190,9 @@ load a page **signed in**, use the dedicated NON-OWNER test user:
   prints only `ok user=85 … tier=free access_exp=…`. It tries `/api/auth/refresh`
   first. Refresh ROTATES: the old refresh row is deleted when used, so the new one is
   always written back to vintkey. It falls back to password login, which is
-  rate-limited at 25 per 15 min plus lockout, so do not loop it. It refuses if the
-  minted token is ever the owner.
+  rate-limited at 25 per 15 min plus lockout, so do not loop it. It sends
+  the credentials only to the live API or localhost, and refuses, saving nothing, if
+  the session is not user 85.
 - **Puppeteer:** `const {getSession, seedPage} = require('<repo>/scripts/e2e-session.js');`
   then `await seedPage(page, await getSession())` BEFORE `page.goto()`. This seeds every
   token key the frontend reads (`vint_token`, `vint_access_token`, `soul_auth_token`
