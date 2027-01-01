@@ -1,0 +1,5 @@
+T1 PASS 12/12 
+T2 PASS 16/16 
+T3 PASS 4/4 
+T4 FAIL 2/5 visitor can send | a visitor right after that can still send | message saved exactly once per send, apostrophe intact
+T5 FAIL 0/6 footer on / complete | footer on /services/ complete | footer on /journal/ complete | footer on /contact/ complete | Contact page block complete | stored details exactly as before the move, with the new address in the map link

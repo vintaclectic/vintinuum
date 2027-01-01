@@ -1,0 +1,49 @@
+{
+  "public": {
+    "/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "Contact / Find us": {
+      "text": "",
+      "hours": ""
+    },
+    "/contact/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "/services/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "/about/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "/projects/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "/projects/page/2/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "/project/oak-staircase-lower-hall/ footer": {
+      "text": "",
+      "hours": ""
+    },
+    "/journal/ footer": {
+      "text": "",
+      "hours": ""
+    }
+  },
+  "admin": {
+    "address": "",
+    "phone": "",
+    "email": "",
+    "hours": "",
+    "map_url": "",
+    "note": ""
+  }
+}
+FAIL: Studio details are missing or differ from the expected values.

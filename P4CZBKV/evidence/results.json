@@ -1,0 +1,96 @@
+{
+ "assumed_minutes": {
+  "sort_and_write_what_fixed_means": 5,
+  "messages_with_the_agency": 10,
+  "try_the_fix_by_hand_on_computer_and_phone": 6,
+  "look_at_the_pictures": 3,
+  "log_and_hand_over": 3
+ },
+ "assumed_speed": {
+  "words_a_minute": 200,
+  "script_lines_a_minute": 12
+ },
+ "price_per_million": {
+  "inp": 2.0,
+  "cached": 0.1,
+  "out": 10.0
+ },
+ "tickets": [
+  {
+   "ticket": 1,
+   "tries": 1,
+   "words_to_read": 639,
+   "script_lines_to_read": 99,
+   "person_minutes_estimate": 38.4,
+   "machine_minutes_measured": 18.2,
+   "if_someone_watched_it_all": 56.7,
+   "fix_tokens": 1085928,
+   "fix_cost": 0.27,
+   "second_look_cost": 0.52,
+   "ai_cost_per_try": 0.79,
+   "second_look": "accept"
+  },
+  {
+   "ticket": 2,
+   "tries": 1,
+   "words_to_read": 634,
+   "script_lines_to_read": 109,
+   "person_minutes_estimate": 39.3,
+   "machine_minutes_measured": 22.8,
+   "if_someone_watched_it_all": 62.0,
+   "fix_tokens": 679361,
+   "fix_cost": 0.19,
+   "second_look_cost": 0.68,
+   "ai_cost_per_try": 0.87,
+   "second_look": "accept"
+  },
+  {
+   "ticket": 3,
+   "tries": 1,
+   "words_to_read": 605,
+   "script_lines_to_read": 46,
+   "person_minutes_estimate": 33.9,
+   "machine_minutes_measured": 14.5,
+   "if_someone_watched_it_all": 48.4,
+   "fix_tokens": 830000,
+   "fix_cost": 0.2,
+   "second_look_cost": 0.53,
+   "ai_cost_per_try": 0.73,
+   "second_look": "accept"
+  },
+  {
+   "ticket": 4,
+   "tries": 1,
+   "words_to_read": 719,
+   "script_lines_to_read": 74,
+   "person_minutes_estimate": 36.8,
+   "machine_minutes_measured": 16.0,
+   "if_someone_watched_it_all": 52.8,
+   "fix_tokens": 818129,
+   "fix_cost": 0.21,
+   "second_look_cost": 0.37,
+   "ai_cost_per_try": 0.57,
+   "second_look": "accept"
+  },
+  {
+   "ticket": 5,
+   "tries": 1,
+   "words_to_read": 691,
+   "script_lines_to_read": 96,
+   "person_minutes_estimate": 38.5,
+   "machine_minutes_measured": 17.9,
+   "if_someone_watched_it_all": 56.4,
+   "fix_tokens": 964114,
+   "fix_cost": 0.25,
+   "second_look_cost": 0.68,
+   "ai_cost_per_try": 0.93,
+   "second_look": "accept"
+  }
+ ],
+ "average": {
+  "person_minutes_estimate": 37.38,
+  "machine_minutes_measured": 17.88,
+  "if_someone_watched_it_all": 55.26,
+  "ai_cost_per_try": 0.78
+ }
+}

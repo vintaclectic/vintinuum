@@ -1,0 +1,112 @@
+{
+  "public": {
+    "/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "Contact / Find us": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/contact/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/services/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/about/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/projects/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/projects/page/2/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/project/oak-staircase-lower-hall/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    },
+    "/journal/ footer": {
+      "text": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT\n\n01632 960 417\n\nworkshop@marlowandfinch.example\n\nMonday to Thursday\n8am – 5pm\nFriday\n8am – 3.30pm\nSaturday\nBy appointment\n\nRing the bell at the blue door, the saws are loud.\n\nHow to find the workshop",
+      "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+      "phone": "01632 960 417",
+      "phoneLink": "tel:01632960417",
+      "email": "workshop@marlowandfinch.example",
+      "emailLink": "mailto:workshop@marlowandfinch.example",
+      "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+      "mapLink": "http://127.0.0.1:18473/contact/#find-us",
+      "note": "Ring the bell at the blue door, the saws are loud."
+    }
+  },
+  "admin": {
+    "address": "Marlow & Finch Joinery\nUnit 4, Tannery Yard\nHebden Vale HV7 8QT",
+    "phone": "01632 960 417",
+    "email": "workshop@marlowandfinch.example",
+    "hours": "Monday to Thursday: 8am – 5pm\nFriday: 8am – 3.30pm\nSaturday: By appointment",
+    "map_url": "http://127.0.0.1:18473/contact/#find-us",
+    "note": "Ring the bell at the blue door, the saws are loud."
+  }
+}
+PASS: Studio details match on public pages and in Settings.

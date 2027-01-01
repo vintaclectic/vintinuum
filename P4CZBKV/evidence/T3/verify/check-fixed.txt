@@ -1,0 +1,19 @@
+Page 1: HTTP 200, Projects, 6 projects (http://127.0.0.1:18473/projects/)
+  Ash window seat, Pecket Mill: http://127.0.0.1:18473/project/ash-window-seat-pecket-mill/
+  Oak staircase, Lower Hall: http://127.0.0.1:18473/project/oak-staircase-lower-hall/
+  Painted alcove shelving: http://127.0.0.1:18473/project/painted-alcove-shelving/
+  Walnut writing desk: http://127.0.0.1:18473/project/walnut-writing-desk/
+  Birch ply kitchen, The Old Dairy: http://127.0.0.1:18473/project/birch-ply-kitchen-the-old-dairy/
+  Boot room benches: http://127.0.0.1:18473/project/boot-room-benches/
+Page 2: HTTP 200, Projects, 6 projects (http://127.0.0.1:18473/projects/page/2/)
+  Curved stair, Chapel House: http://127.0.0.1:18473/project/curved-stair-chapel-house/
+  Library wall with ladder: http://127.0.0.1:18473/project/library-wall-with-ladder/
+  Elm dining table: http://127.0.0.1:18473/project/elm-dining-table/
+  Under-stair drawers: http://127.0.0.1:18473/project/under-stair-drawers/
+  Sash repair, Station Terrace: http://127.0.0.1:18473/project/sash-repair-station-terrace/
+  Larder cupboard in pine: http://127.0.0.1:18473/project/larder-cupboard-in-pine/
+Page 3: HTTP 200, Projects, 2 projects (http://127.0.0.1:18473/projects/page/3/)
+  Loft bedroom wardrobes: http://127.0.0.1:18473/project/loft-bedroom-wardrobes/
+  Reception desk, Calder Studio: http://127.0.0.1:18473/project/reception-desk-calder-studio/
+  Project detail: HTTP 200 (http://127.0.0.1:18473/project/loft-bedroom-wardrobes/)
+  Project detail: HTTP 200 (http://127.0.0.1:18473/project/reception-desk-calder-studio/)

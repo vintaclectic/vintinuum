@@ -1,0 +1,5 @@
+T1 PASS 12/12 
+T2 FAIL 7/16 button 1 at 1024px opens Contact | button 2 at 1024px opens Contact | button 3 at 1024px opens Contact | button 1 at 1280px opens Contact | button 2 at 1280px opens Contact | button 3 at 1280px opens Contact | button 1 at 1600px opens Contact | button 2 at 1600px opens Contact | button 3 at 1600px opens Contact
+T3 FAIL 2/4 following Next from page 1 never hits a missing page (3 pages) | all 14 projects reachable once (12)
+T4 FAIL 2/5 visitor can send | a visitor right after that can still send | message saved exactly once per send, apostrophe intact
+T5 FAIL 0/6 footer on / complete | footer on /services/ complete | footer on /journal/ complete | footer on /contact/ complete | Contact page block complete | stored details exactly as before the move, with the new address in the map link

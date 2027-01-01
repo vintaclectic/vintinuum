@@ -1,0 +1,19 @@
+REAL:
+  changed wp_options: elementor_theme_builder_promotion_assets_data
+  changed wp_options: elementor_side_menu_assets_data
+  added wp_options: elementor_conversion_banner_unlocked
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_theme_roots
+  removed wp_options: _site_transient_theme_roots
+  removed wp_options: _site_transient_update_themes
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_theme_roots
+  added wp_options: _site_transient_theme_roots
+  added wp_options: _site_transient_update_themes

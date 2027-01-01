@@ -1,0 +1,5 @@
+T1 PASS 12/12 
+T2 PASS 16/16 
+T3 PASS 4/4 
+T4 PASS 5/5 
+T5 FAIL 0/6 footer on / complete | footer on /services/ complete | footer on /journal/ complete | footer on /contact/ complete | Contact page block complete | stored details exactly as before the move, with the new address in the map link

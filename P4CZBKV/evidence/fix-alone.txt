@@ -1,0 +1,129 @@
+== ticket 1, the fix alone
+REAL:
+  changed wp_postmeta: _elementor_data (item 40)
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_postmeta: _elementor_css (item 40)
+  removed wp_postmeta: _elementor_element_cache (item 40)
+  removed file ./wp-content/uploads/elementor/css/post-40.css
+-- then the undo, compared with before the fix
+REAL:
+  none
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_postmeta: _elementor_css (item 40)
+  removed wp_postmeta: _elementor_element_cache (item 40)
+  removed file ./wp-content/uploads/elementor/css/post-40.css
+== ticket 2, the fix alone
+REAL:
+  changed wp_postmeta: _elementor_data (item 41)
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_postmeta: _elementor_css (item 41)
+  removed wp_postmeta: _elementor_element_cache (item 41)
+  removed file ./wp-content/uploads/elementor/css/post-41.css
+-- then the undo, compared with before the fix
+REAL:
+  none
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_postmeta: _elementor_css (item 41)
+  removed wp_postmeta: _elementor_element_cache (item 41)
+  removed file ./wp-content/uploads/elementor/css/post-41.css
+== ticket 3, the fix alone
+REAL:
+  changed wp_options: mf_projects_per_page
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+-- then the undo, compared with before the fix
+REAL:
+  none
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+== ticket 4, the fix alone
+REAL:
+  changed file ./wp-content/plugins/marlow-site-kit/inc/enquiry.php
+REBUILT BY ITSELF:
+  none
+-- then the undo, compared with before the fix
+REAL:
+  none
+REBUILT BY ITSELF:
+  none
+== ticket 5, the fix alone
+REAL:
+  changed wp_options: mf_studio_details
+REBUILT BY ITSELF:
+  none
+-- then the undo, compared with before the fix
+REAL:
+  none
+REBUILT BY ITSELF:
+  none
+control: opened admin at http://127.0.0.1:18473/wp-admin/options-general.php?page=mf-studio-details
+== control: no fix at all, one person signs in and opens the admin
+REAL:
+  added wp_e_events: row 1
+  added wp_e_events: row 2
+  removed wp_options: elementor_onboarding_pending
+  changed wp_options: elementor_theme_builder_promotion_assets_data
+  changed wp_options: elementor_side_menu_assets_data
+  changed wp_options: elementor_onboarding_redirect_event_queue
+  added wp_options: elementor_conversion_banner_unlocked
+  added wp_options: _elementor_ab_testing_data
+  added wp_options: _elementor_onboarding_account_screen_assets
+  added wp_options: _elementor_onboarding_flow_assets
+  added wp_options: elementor_onboarded
+  added wp_options: _elementor_installed_time
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  removed wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  removed wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_wp_theme_files_patterns-85148ab3da76cebefc354e6019d773bf
+  added wp_options: _site_transient_timeout_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_options: _site_transient_wp_theme_files_patterns-d242d737ed694f9611b85c27337a69b6
+  added wp_usermeta: session_tokens (item 1)

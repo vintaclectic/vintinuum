@@ -1,0 +1,17 @@
+home-375                                   same
+services-375                               same
+about-375                                  same
+projects-375                               same
+projects_page_2-375                        same
+project_oak-staircase-lower-hall-375       same
+journal-375                                same
+contact-375                                same
+home-1280                                  same
+services-1280                              CHANGED  picture: 0 px  boxes
+about-1280                                 same
+projects-1280                              same
+projects_page_2-1280                       same
+project_oak-staircase-lower-hall-1280      same
+journal-1280                               same
+contact-1280                               same
+15 of 16 views identical

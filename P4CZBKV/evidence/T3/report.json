@@ -1,0 +1,14 @@
+{
+  "fixed": true,
+  "fixed_means": "Visitors can open the Projects list, see six projects on each of the first two pages, and reach the two oldest projects on the third page.",
+  "cause": "The grid showed six projects per page, but WordPress used the saved Projects archive setting of nine. The archive query found no projects on page 3 and returned a 404 before the grid could show the last two.",
+  "change": "Changed wp_options.option_value from '9' to '6' for mf_projects_per_page, row 171 in the working copy.",
+  "files": [],
+  "database": [
+    "wp_options, mf_projects_per_page, option_value changed from '9' to '6'."
+  ],
+  "risk": "If the setting is reset to nine, the mismatch will return. A live page cache may still serve the old 404 until it is purged.",
+  "other_problems_seen": [],
+  "handover": "1. Get Dana's approval.\n2. Keep apply.sh, undo.sh, and change-projects-option.php together outside the live web root.\n3. Run WP_CLI=wp ./apply.sh --path=/path/to/live/wordpress. Use the live site's WP-CLI executable and WordPress path. If the script refuses, check the live setting before proceeding.\n4. Purge any live page cache for the Projects archive. Open Projects and follow Next twice. With the same 14 projects, confirm the page counts are six, six, and two and that both links on the last page open.",
+  "undo": "1. Run WP_CLI=wp ./undo.sh --path=/path/to/live/wordpress using the same live site and WP-CLI executable. The script restores the setting to nine and refuses any unexpected value.\n2. Purge any live page cache for the Projects archive."
+}

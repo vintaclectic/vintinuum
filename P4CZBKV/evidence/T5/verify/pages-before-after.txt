@@ -1,0 +1,17 @@
+home-375                                   CHANGED  picture: size 375x4564 -> 375x4935  text boxes
+services-375                               CHANGED  picture: size 375x3165 -> 375x3536  text boxes
+about-375                                  CHANGED  picture: size 375x1099 -> 375x1470  text boxes
+projects-375                               CHANGED  picture: size 375x3032 -> 375x3403  text boxes
+projects_page_2-375                        CHANGED  picture: size 375x3008 -> 375x3379  text boxes
+project_oak-staircase-lower-hall-375       CHANGED  picture: size 375x1129 -> 375x1500  text boxes
+journal-375                                CHANGED  picture: size 375x1747 -> 375x2118  text boxes
+contact-375                                CHANGED  picture: size 375x1313 -> 375x2055  text boxes
+home-1280                                  CHANGED  picture: size 1280x2423 -> 1280x2656  text boxes
+services-1280                              CHANGED  picture: size 1280x1782 -> 1280x2015  text boxes
+about-1280                                 CHANGED  picture: size 1280x900 -> 1280x999  text boxes
+projects-1280                              CHANGED  picture: size 1280x1204 -> 1280x1438  text boxes
+projects_page_2-1280                       CHANGED  picture: size 1280x1204 -> 1280x1438  text boxes
+project_oak-staircase-lower-hall-1280      CHANGED  picture: size 1280x1149 -> 1280x1383  text boxes
+journal-1280                               CHANGED  picture: size 1280x994 -> 1280x1227  text boxes
+contact-1280                               CHANGED  picture: size 1280x1033 -> 1280x1267  text boxes
+0 of 16 views identical

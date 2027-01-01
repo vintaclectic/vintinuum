@@ -1,0 +1,1 @@
+Success: mf_projects_per_page changed from 9 to 6.

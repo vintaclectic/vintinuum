@@ -1,0 +1,8 @@
+REAL:
+  changed wp_postmeta: _elementor_data (item 41)
+REBUILT BY ITSELF:
+  removed wp_postmeta: _elementor_css (item 41)
+  removed wp_postmeta: _elementor_element_cache (item 41)
+  added wp_postmeta: _elementor_css (item 41)
+  added wp_postmeta: _elementor_element_cache (item 41)
+  changed file ./wp-content/uploads/elementor/css/post-41.css

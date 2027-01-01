@@ -18,6 +18,10 @@ const name = (p) => p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/[^\w
       pg.on('pageerror', (e) => errors.push(String(e))); pg.on('response', (r) => { if (r.status() >= 400 && r.url() !== BASE + p) errors.push(r.status() + ' ' + r.url()); });
       const r = await pg.goto(BASE + p, { waitUntil: 'load' });
       await pg.evaluate(() => { document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); return document.fonts.ready; }); await pg.waitForLoadState('networkidle');
+      await pg.evaluate(async () => {
+        const visibleImages = [...document.images].filter(image => image.getClientRects().length);
+        await Promise.all(visibleImages.map(image => image.decode()));
+      });
       const d = await pg.evaluate(() => ({ text: document.body.innerText, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         boxes: [...document.querySelectorAll('header *,main,main *,footer,footer *')].map((e) => { const q = e.getBoundingClientRect(); return e.tagName + ':' + [q.x, q.y, q.width, q.height].map(Math.round).join(','); }) }));
       await pg.screenshot({ path: path.join(out, `${name(p)}-${width}.png`), fullPage: true });

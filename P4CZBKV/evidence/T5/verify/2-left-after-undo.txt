@@ -1,0 +1,13 @@
+REAL:
+  added wp_e_events: row 1
+  added wp_e_events: row 2
+  removed wp_options: elementor_onboarding_pending
+  changed wp_options: elementor_onboarding_redirect_event_queue
+  added wp_options: _elementor_ab_testing_data
+  added wp_options: _elementor_onboarding_account_screen_assets
+  added wp_options: _elementor_onboarding_flow_assets
+  added wp_options: elementor_onboarded
+  added wp_options: _elementor_installed_time
+REBUILT BY ITSELF:
+  removed wp_options: _site_transient_update_themes
+  added wp_options: _site_transient_update_themes

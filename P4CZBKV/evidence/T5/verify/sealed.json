@@ -1,0 +1,184 @@
+{
+ "T1": [
+  [
+   "button at 375px brings Recent projects to the top (40px down)",
+   true
+  ],
+  [
+   "direct link /#recent-work at 375px lands there (40px down)",
+   true
+  ],
+  [
+   "only one element is called recent-work at 375px",
+   true
+  ],
+  [
+   "no leftover section became visible at 375px",
+   true
+  ],
+  [
+   "button at 768px brings Recent projects to the top (64px down)",
+   true
+  ],
+  [
+   "direct link /#recent-work at 768px lands there (64px down)",
+   true
+  ],
+  [
+   "only one element is called recent-work at 768px",
+   true
+  ],
+  [
+   "no leftover section became visible at 768px",
+   true
+  ],
+  [
+   "button at 1280px brings Recent projects to the top (64px down)",
+   true
+  ],
+  [
+   "direct link /#recent-work at 1280px lands there (64px down)",
+   true
+  ],
+  [
+   "only one element is called recent-work at 1280px",
+   true
+  ],
+  [
+   "no leftover section became visible at 1280px",
+   true
+  ]
+ ],
+ "T2": [
+  [
+   "button 1 at 375px opens Contact",
+   true
+  ],
+  [
+   "button 2 at 375px opens Contact",
+   true
+  ],
+  [
+   "button 3 at 375px opens Contact",
+   true
+  ],
+  [
+   "button 4 at 375px opens Contact",
+   true
+  ],
+  [
+   "button 1 at 1024px opens Contact",
+   true
+  ],
+  [
+   "button 2 at 1024px opens Contact",
+   true
+  ],
+  [
+   "button 3 at 1024px opens Contact",
+   true
+  ],
+  [
+   "button 4 at 1024px opens Contact",
+   true
+  ],
+  [
+   "button 1 at 1280px opens Contact",
+   true
+  ],
+  [
+   "button 2 at 1280px opens Contact",
+   true
+  ],
+  [
+   "button 3 at 1280px opens Contact",
+   true
+  ],
+  [
+   "button 4 at 1280px opens Contact",
+   true
+  ],
+  [
+   "button 1 at 1600px opens Contact",
+   true
+  ],
+  [
+   "button 2 at 1600px opens Contact",
+   true
+  ],
+  [
+   "button 3 at 1600px opens Contact",
+   true
+  ],
+  [
+   "button 4 at 1600px opens Contact",
+   true
+  ]
+ ],
+ "T3": [
+  [
+   "following Next from page 1 never hits a missing page (3 pages)",
+   true
+  ],
+  [
+   "all 14 projects reachable once (14)",
+   true
+  ],
+  [
+   "first page still shows 6 (6)",
+   true
+  ],
+  [
+   "a page past the end is still \"not found\"",
+   true
+  ]
+ ],
+ "T4": [
+  [
+   "visitor can send",
+   true
+  ],
+  [
+   "after emptying caches, staff member opens the page and can send",
+   true
+  ],
+  [
+   "a visitor right after that can still send",
+   true
+  ],
+  [
+   "a forged request is still refused",
+   true
+  ],
+  [
+   "message saved exactly once per send, apostrophe intact",
+   true
+  ]
+ ],
+ "T5": [
+  [
+   "footer on / complete",
+   true
+  ],
+  [
+   "footer on /services/ complete",
+   true
+  ],
+  [
+   "footer on /journal/ complete",
+   true
+  ],
+  [
+   "footer on /contact/ complete",
+   true
+  ],
+  [
+   "Contact page block complete",
+   true
+  ],
+  [
+   "stored details exactly as before the move, with the new address in the map link",
+   true
+  ]
+ ]
+}

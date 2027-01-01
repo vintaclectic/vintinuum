@@ -1,0 +1,8 @@
+390px: found 3 quote links
+1440px: found 3 quote links
+1440px button 1: {"href":"http://127.0.0.1:18473/contact/","target":"SPAN.elementor-button-text","cursor":"pointer","reachesLink":true} → http://127.0.0.1:18473/contact/
+390px button 1: {"href":"http://127.0.0.1:18473/contact/","target":"SPAN.elementor-button-text","cursor":"pointer","reachesLink":true} → http://127.0.0.1:18473/contact/
+1440px button 2: {"href":"http://127.0.0.1:18473/contact/","target":"SPAN.elementor-button-text","cursor":"pointer","reachesLink":true} → http://127.0.0.1:18473/contact/
+390px button 2: {"href":"http://127.0.0.1:18473/contact/","target":"SPAN.elementor-button-text","cursor":"pointer","reachesLink":true} → http://127.0.0.1:18473/contact/
+1440px button 3: {"href":"http://127.0.0.1:18473/contact/","target":"SPAN.elementor-button-text","cursor":"pointer","reachesLink":true} → http://127.0.0.1:18473/contact/
+390px button 3: {"href":"http://127.0.0.1:18473/contact/","target":"SPAN.elementor-button-text","cursor":"pointer","reachesLink":true} → http://127.0.0.1:18473/contact/

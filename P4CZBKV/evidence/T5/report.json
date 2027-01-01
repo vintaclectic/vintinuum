@@ -1,0 +1,14 @@
+{
+  "fixed": true,
+  "fixed_means": "The workshop’s pre-move address, phone, email and opening hours appear in every page footer, in Contact’s Find us section, and in Settings > Studio details.",
+  "cause": "The move replaced the map URL inside the saved Studio details value. PHP still expected a 58-byte URL, but the replacement was 39 bytes. WordPress could no longer read the setting and all three locations showed blank details.",
+  "change": "In wp_options.option_value for mf_studio_details, changed the map_url byte count from s:58 to s:39. Every other byte stayed the same. The original address, phone, email, hours, map link and workshop note now display.",
+  "files": [],
+  "database": [
+    "wp_options row 172, option_name mf_studio_details. Only option_value changed."
+  ],
+  "risk": "The live row may differ from the working copy. The scripts stop if the bytes do not match. A future raw domain replacement can break the byte count again. Use a migration tool that handles PHP serialized data.",
+  "other_problems_seen": [],
+  "handover": "1. Back up the live database. Copy apply.sh, undo.sh, repair.php and expected.json to one folder outside the public web directory.\n2. From the live WordPress root, set STUDIO_MAP_URL to the exact migrated map URL in the live option. It ends in /contact/#find-us. Save this URL for undo.\n3. With that environment variable set, run apply.sh from the copied folder using its full path. The script uses wp on your PATH. If it stops, review the live option before proceeding.\n4. Open a public footer, Contact’s Find us section, and Settings > Studio details. Verify the original details. If a public page cache still serves the old page, clear that cache and check again.",
+  "undo": "From the live WordPress root, set STUDIO_MAP_URL to the same URL used for apply. Run undo.sh using its full path. It restores the original bytes and leaves later edits to the option in place by refusing to overwrite them. If the live site uses a page cache, clear it after undo."
+}

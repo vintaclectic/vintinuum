@@ -1,0 +1,310 @@
+{
+ "1": {
+  "title": "The “See recent work” button scrolls again",
+  "fixed": true,
+  "lead": "The page had two sections with the same hidden name. The button went to the first one, an old copy that is hidden on every screen, so nothing moved.",
+  "means": "clicking the button on Home takes you to Recent projects, on phone and computer.",
+  "before": "Button clicked. The address changes, but the page does not move.",
+  "after": "Button clicked. The page scrolls to Recent projects.",
+  "phone": true,
+  "tests": [
+   [
+    "The visitor's own steps, run in a browser: click the button on phone and computer",
+    "Failed before, passes after"
+   ],
+   [
+    "Undo on the copy: the fault came back and every record and file matched the state before the fix",
+    "Works"
+   ],
+   [
+    "Fix applied again after the undo, then once more on top",
+    "Passes, no double change"
+   ],
+   [
+    "Everything in the database and site files compared before and after the fix alone",
+    "One change, listed below"
+   ],
+   [
+    "8 key pages pictured at phone and computer width, before and after",
+    "All 16 pictures identical"
+   ],
+   [
+    "Automatic site check re-run for new problems",
+    "71 before, 71 after. Nothing new"
+   ],
+   [
+    "Hidden checks written before the repair, which the repairer never saw",
+    "12 of 12 pass"
+   ],
+   [
+    "Second look by an AI from another company: 14 commands trying to break the fix",
+    "Accepted"
+   ]
+  ],
+  "change": "One setting on one hidden section of the Home page, stored in the database. The hidden section is still there. Elementor then rebuilt its own saved styling for Home.",
+  "diff": "Home page (item 40), page builder content\nhidden section 5d0c9ae, “Recent work”\n\nCSS ID before:  recent-work\nCSS ID after:   (empty)",
+  "publish": [
+   "Open Home in Elementor and open Structure.",
+   "Select the old “Recent work” section. It is hidden on computer, tablet and phone.",
+   "Under Advanced, clear the CSS ID box. Click Update.",
+   "In Elementor > Tools, click Clear Files & Data. Clear the page cache if the site has one.",
+   "Open Home as a visitor and click the button."
+  ],
+  "undo": [
+   "Select the same hidden section in Elementor.",
+   "Type recent-work in the CSS ID box. Click Update.",
+   "Clear Files & Data again."
+  ],
+  "risk": [
+   "If someone gives a second section on Home the name recent-work, the fault comes back.",
+   "A page cache on the live site can show the old page until it is cleared."
+  ],
+  "by": "a ChatGPT model (gpt-6.2-sol, OpenAI), which was not told the cause",
+  "look": "a Grok model (grok-4.7, xAI), which ran 14 commands trying to break it and answered “accept”"
+ },
+ "2": {
+  "title": "The “Request a quote” buttons can be clicked again",
+  "fixed": true,
+  "lead": "The section under the cards reached up over the buttons. Its empty top part was see-through, so you could see the buttons but the mouse could not reach them.",
+  "means": "all three buttons open Contact at every screen size, and the page looks the same.",
+  "before": "Button clicked where the ring is (we added the ring). Nothing happens.",
+  "after": "The same click opens the Contact page.",
+  "phone": false,
+  "tests": [
+   [
+    "The visitor's own steps, run in a browser: click all three buttons on phone and computer",
+    "Failed before, passes after"
+   ],
+   [
+    "Undo on the copy: the fault came back and every record and file matched the state before the fix",
+    "Works"
+   ],
+   [
+    "Fix applied again after the undo, then once more on top",
+    "Passes, no double change"
+   ],
+   [
+    "Everything in the database and site files compared before and after the fix alone",
+    "One change, listed below"
+   ],
+   [
+    "8 key pages pictured at phone and computer width, before and after",
+    "No visible change: 0 pixels differ in 16 pictures"
+   ],
+   [
+    "Automatic site check re-run for new problems",
+    "71 before, 71 after. Nothing new"
+   ],
+   [
+    "Hidden checks written before the repair, which the repairer never saw",
+    "16 of 16 pass"
+   ],
+   [
+    "Second look by an AI from another company: 14 commands trying to break the fix",
+    "Accepted"
+   ]
+  ],
+  "change": "Two spacing settings on one section of the Services page, stored in the database. The section now starts where it looks like it starts. Elementor then rebuilt its own saved styling for Services.",
+  "diff": "Services page (item 41), page builder content\nsection 0c2f0ea, “Not sure which you need?”, computer layout\n\n                before    after\ntop margin      -140 px   0 px\ntop padding      188 px   48 px",
+  "publish": [
+   "Open Services in Elementor and select the “Not sure which you need?” section.",
+   "Under Advanced, in the computer view, set top margin to 0 and top padding to 48. Leave the phone view alone. Click Update.",
+   "In Elementor > Tools, click Clear Files & Data. Clear the page cache if the site has one.",
+   "Click each of the three buttons on a computer and a phone."
+  ],
+  "undo": [
+   "Select the same section in Elementor.",
+   "Set top margin to -140 and top padding to 188. Click Update.",
+   "Clear Files & Data again."
+  ],
+  "risk": [
+   "A page cache on the live site can keep the old layout until it is cleared.",
+   "The section keeps a raised layer setting (z-index 2). It covers nothing now, but it would matter if someone moved the section up again."
+  ],
+  "by": "a ChatGPT model (gpt-6.2-sol, OpenAI), which was not told the cause",
+  "look": "a Grok model (grok-4.7, xAI), which ran 14 commands trying to break it and answered “accept”"
+ },
+ "3": {
+  "title": "Visitors can reach all 14 projects",
+  "fixed": true,
+  "lead": "The list showed six projects a page, but WordPress was told nine. It believed there were only two pages, so the link to page 3 led to “Page not found”.",
+  "means": "visitors can page through all 14 projects, six on a page.",
+  "before": "Next clicked on page 2. “Page not found”.",
+  "after": "Next clicked on page 2. The last two projects appear.",
+  "phone": true,
+  "tests": [
+   [
+    "The visitor's own steps, run in a browser: page through the whole list",
+    "Failed before, passes after"
+   ],
+   [
+    "Undo on the copy: the fault came back and every record and file matched the state before the fix",
+    "Works"
+   ],
+   [
+    "Fix applied again after the undo, then once more on top",
+    "Passes, no double change"
+   ],
+   [
+    "Everything in the database and site files compared before and after the fix alone",
+    "One change, listed below"
+   ],
+   [
+    "8 key pages pictured at phone and computer width, before and after",
+    "All 16 pictures identical (page 3 is pictured above)"
+   ],
+   [
+    "Automatic site check re-run for new problems",
+    "71 before, 86 after. The broken link is gone"
+   ],
+   [
+    "Hidden checks written before the repair, which the repairer never saw",
+    "4 of 4 pass"
+   ],
+   [
+    "Second look by an AI from another company: 13 commands trying to break the fix",
+    "Accepted"
+   ]
+  ],
+  "change": "One number in the site's settings, stored in the database. No code was changed.",
+  "diff": "Site setting mf_projects_per_page\n\nbefore:  9\nafter:   6",
+  "publish": [
+   "On the server, in the WordPress folder, run: wp option get mf_projects_per_page. It should say 9.",
+   "Run: wp option update mf_projects_per_page 6",
+   "Clear the page cache if the site has one.",
+   "Open Projects and click Next twice. You should see 6, 6 and 2 projects."
+  ],
+  "undo": [
+   "Run: wp option update mf_projects_per_page 9",
+   "Clear the page cache if the site has one."
+  ],
+  "risk": [
+   "The number six is still written in the plugin's code as well. If someone changes the setting to another number, or deletes it, the fault comes back. Making the code read the setting would be a good follow-up."
+  ],
+  "by": "a ChatGPT model (gpt-6.2-sol, OpenAI), which was not told the cause",
+  "look": "a Grok model (grok-4.7, xAI), which ran 13 commands trying to break it and answered “accept”"
+ },
+ "4": {
+  "title": "Visitors can send an enquiry again",
+  "fixed": true,
+  "lead": "The site saved one copy of the form for a week, including a one-time security code. That code only works for the person it was made for, and only for a day, so everyone else was refused.",
+  "means": "a visitor who is not logged in can always send an enquiry.",
+  "before": "A visitor sends the form. “Your session has expired.”",
+  "after": "The same visitor sends the same form. “Thank you.”",
+  "phone": true,
+  "tests": [
+   [
+    "The visitor's own steps, run in a browser: fill in and send the form as a visitor",
+    "Failed before, passes after"
+   ],
+   [
+    "Undo on the copy: the fault came back and every record and file matched the state before the fix",
+    "Works"
+   ],
+   [
+    "Fix applied again after the undo, then once more on top",
+    "Passes, no double change"
+   ],
+   [
+    "Everything in the database and site files compared before and after the fix alone",
+    "One change, listed below"
+   ],
+   [
+    "8 key pages pictured at phone and computer width, before and after",
+    "All 16 pictures identical"
+   ],
+   [
+    "Automatic site check re-run for new problems",
+    "86 before, 86 after. Nothing new"
+   ],
+   [
+    "Hidden checks written before the repair, which the repairer never saw",
+    "5 of 5 pass"
+   ],
+   [
+    "Second look by an AI from another company: 13 commands trying to break the fix",
+    "Accepted"
+   ]
+  ],
+  "change": "One line in the site's own plugin. The form is now made fresh for each visitor. The security check is still on: a forged request is still refused.",
+  "diff": "wp-content/plugins/marlow-site-kit/inc/enquiry.php\n\n- return mf_fragment( 'enquiry_form', 'mf_enquiry_form_html', WEEK_IN_SECONDS );\n+ return mf_enquiry_form_html();",
+  "publish": [
+   "Back up the file named above. Replace the one line as shown.",
+   "If a cache or CDN stores whole pages, leave /contact/ out of it and clear its stored copy.",
+   "Open Contact in a private window and send a test enquiry.",
+   "Check that the thank-you message, the saved enquiry and the email all arrive. Delete the test."
+  ],
+  "undo": [
+   "Put the old line back.",
+   "Put back any cache rule you changed."
+  ],
+  "risk": [
+   "Email was switched off on the practice copy, so we have not proven that the notification email arrives.",
+   "A cache that stores whole pages on the live site would cause the same fault again.",
+   "Seen but not changed: the form says “Thank you” even if saving the enquiry fails."
+  ],
+  "by": "a ChatGPT model (gpt-6.2-sol, OpenAI), which was not told the cause",
+  "look": "a Grok model (grok-4.7, xAI), which ran 13 commands trying to break it and answered “accept”"
+ },
+ "5": {
+  "title": "The workshop's details are back, with nothing retyped",
+  "fixed": true,
+  "lead": "The details were never lost. The move changed a web address inside the saved record but not the length written beside it, so WordPress could not read the record.",
+  "means": "the address, phone, email and hours show in every footer, on Contact and in Settings, exactly as before the move.",
+  "before": "Contact and the footer after the move. The details are missing.",
+  "after": "The same page with the client's own details back.",
+  "phone": true,
+  "tests": [
+   [
+    "The visitor's own steps, run in a browser: read the footer, Contact and the settings screen",
+    "Failed before, passes after"
+   ],
+   [
+    "Undo on the copy: the fault came back and every record and file matched the state before the fix",
+    "Works"
+   ],
+   [
+    "Fix applied again after the undo, then once more on top",
+    "Passes, no double change"
+   ],
+   [
+    "Everything in the database and site files compared before and after the fix alone",
+    "One change, listed below"
+   ],
+   [
+    "8 key pages pictured at phone and computer width, before and after",
+    "All 16 changed as asked: the details are back in every footer, and nothing else moved"
+   ],
+   [
+    "Automatic site check re-run for new problems",
+    "86 before, 86 after. Nothing new"
+   ],
+   [
+    "Hidden checks written before the repair, which the repairer never saw",
+    "6 of 6 pass"
+   ],
+   [
+    "Second look by an AI from another company: 14 commands trying to break the fix",
+    "Accepted"
+   ]
+  ],
+  "change": "One length number inside one saved record in the database. Every other character stayed the same.",
+  "diff": "Site setting mf_studio_details, inside the saved record\n\nbefore:  \"map_url\";s:58:\"http://127.0.0.1:18473/contact/#find-us\"\nafter:   \"map_url\";s:39:\"http://127.0.0.1:18473/contact/#find-us\"",
+  "publish": [
+   "Back up the live database.",
+   "Put the four files for this ticket (apply.sh, undo.sh, repair.php, expected.json) in a folder outside the public site.",
+   "In the WordPress folder, set STUDIO_MAP_URL to the live map address, which ends in /contact/#find-us. Then run apply.sh. It stops by itself if the live record is not what it expects.",
+   "Check the footer, Contact and Settings > Studio details. Clear the page cache if the site has one.",
+   "Delete the folder. It holds the client's contact details."
+  ],
+  "undo": [
+   "In the WordPress folder, set STUDIO_MAP_URL to the same address. Run undo.sh.",
+   "It refuses to run if someone has edited the details since."
+  ],
+  "risk": [
+   "The same kind of search-and-replace in another move would break it again. Use a move tool that understands WordPress records, such as wp search-replace."
+  ],
+  "by": "a ChatGPT model (gpt-6.2-sol, OpenAI), which was not told the cause",
+  "look": "a Grok model (grok-4.7, xAI), which ran 14 commands trying to break it and answered “accept”"
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "fixed": true,
+  "fixed_means": "A logged-out visitor can open Contact and submit a valid enquiry even while an expired form is still in the site's fragment cache.",
+  "cause": "The Marlow Site Kit cached the entire form for seven days, including its WordPress submission token. The token expired within 24 hours. Reloading kept serving the same expired token.",
+  "change": "In wp-content/plugins/marlow-site-kit/inc/enquiry.php, the mf_enquiry shortcode now returns mf_enquiry_form_html() instead of mf_fragment( 'enquiry_form', 'mf_enquiry_form_html', WEEK_IN_SECONDS ). Each fresh render gets a current token and submission still verifies it.",
+  "files": [
+    "wp-content/plugins/marlow-site-kit/inc/enquiry.php"
+  ],
+  "database": [],
+  "risk": "A live full-page cache or a tab left open long enough can still serve an expired token. Outgoing mail is disabled in the copy, so email delivery needs a live check.",
+  "other_problems_seen": [
+    "The existing handler can report success if saving the enquiry fails because it does not check the save result."
+  ],
+  "handover": "1. Put apply.sh, undo.sh and patch-enquiry.py together on the live host.\n2. Run bash apply.sh /path/to/live-wordpress with the actual WordPress root. Stop if the script refuses the change.\n3. If a server, plugin or CDN caches the entire Contact page, record its current setting, exclude /contact/ from that cache and purge its cached copies.\n4. Open Contact in a private browser window and send a labelled test enquiry. Confirm the thank-you message, private record and notification email, then remove the test record.",
+  "undo": "1. Run bash undo.sh /path/to/live-wordpress with the actual WordPress root. Stop if the script refuses the change.\n2. If you changed a Contact page caching rule during rollout, restore its prior setting and purge the cached Contact page."
+}
