@@ -130,7 +130,7 @@ Small fixes are assumed to be bought three at a time, so the 30-cent part of the
 **What this shows:**
 
 - **Our time decides everything, not AI.** In the expected stuck ticket, time is $95 and AI is $12.80. The actual cash spent is about $26 per paid ticket; the rest is somebody's hours.
-- **If we fix 3 of every 4 tickets, the time limit is 84 minutes per ticket tried**, all in. Above that we keep less than the 60% the earlier plan required. If we fix only 3 of 5, the limit drops to 64 minutes. A first ticket on a new site is expected to miss that (114 minutes), and a repeat ticket to meet it (69 minutes). So this only works if agencies come back. The test therefore counts first-time setup separately.
+- **If we fix 3 of every 4 tickets, the time limit is 84 minutes per ticket tried**, all in. Above that we keep less than the 60% the earlier plan required. If we fix only 3 of 5, the limit drops to 64 minutes. A first ticket on a new site is expected to take 114 minutes, which misses both limits. A repeat ticket is expected to take 69 minutes, which meets the first limit but not the second. So this only works if agencies come back. The test therefore counts first-time setup separately.
 - **The old Option C loses money.** It promised about 10 repairs for $199 a month and allowed 40 minutes of our time for all of them, which is 4 minutes each. At our expected $36.51 per small fix, 10 repairs cost $365. Don't offer it at that price.
 
 ### Recommended price to test
@@ -226,7 +226,7 @@ Have 10 real conversations with agency owners. Show one proof page from step 1 a
 - **The 60% counts failed tickets too**: our time at $50 an hour, AI use and card fees. First-time setup is recorded separately. With 3 paid out of 4 tried, that allows about 84 minutes per ticket. With 3 out of 5, it allows about 64. If 3 pay but we keep less than 60%, the price or the process is wrong, and we still don't build.
 - If we can't get 10 conversations in 4 weeks, that is a fail too. We would report it as "couldn't reach them", not "they don't want it".
 
-**What 3 of 10 can and can't tell us.** If only 1 agency in 10 would ever buy, we would still pass about 7% of the time by luck. If 4 in 10 would buy, we would pass about 83% of the time. It is a good filter, not proof of a market. Before any build, check that at least one of them orders again.
+**What 3 of 10 can and can't tell us.** These odds cover the 3 sales only, not the 60% rule, which makes a full pass harder. If only 1 agency in 10 would ever buy, we would still get 3 sales about 7% of the time by luck. If 4 in 10 would buy, we would get them about 83% of the time. It is a good filter, not proof of a market. Before any build, check that at least one of them orders again.
 
 **Cold email alone won't do it.** One 2026 study found [0.45% of cold emails got a reply](https://belkins.io/blog/cold-email-response-rates), and another [3.43%](https://mailshake.com/blog/cold-email-response-rate/). At those rates, writing to all 38 on our list would bring about 0 or 1 reply. Start with people Vinta knows and introductions, then phone calls.
 
