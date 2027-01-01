@@ -265,6 +265,18 @@
   #hint { position: fixed; left: max(16px, env(safe-area-inset-left, 16px)); top: calc(var(--vint-hud-bottom, 274px) + 12px); z-index: 4; font-size: 13px; color: rgba(245,235,220,0.5); max-width: min(228px, calc(100vw - 32px)); }
   #leave { /* Leave remains in its established top-left slot. */ position: fixed; left: max(16px, env(safe-area-inset-left, 16px)); top: max(14px, env(safe-area-inset-top, 14px)); z-index: 1600; font-size: 14px; color: rgba(245,235,220,0.6); text-decoration: none; min-height: 44px; display: flex; align-items: center; padding: 0 4px; }
   @media (pointer: coarse) { #hint { display: none; } }
+  /* A dismissed sheet normally slides out for 380ms. When switching to or
+     from siege, remove the outgoing sheet from view on the same frame. */
+  body.sg-open .dv-sheet:not(.open), body.dv-sheeting #sgSheet:not(.open) {
+    visibility: hidden; transition: none; pointer-events: none;
+  }
+  /* Reserve the clock column even when the live HUD grows tall. Its 126px
+     box, the two outer margins (12 + 16) and a 12px gutter need 166px. */
+  @media (max-width: 520px) {
+    #vintWorldHud { --vint-hud-right-reserve: 166px; }
+    #hint { max-width: min(228px, calc(100vw - 170px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); }
+    #worldClock { box-sizing: border-box; max-width: 126px; overflow-wrap: anywhere; }
+  }
   /* run/jump controls — clear above the say bar, right side (mobile-first, no overflow) */
   #movectl { position: fixed; right: max(16px, env(safe-area-inset-right, 16px)); bottom: calc(72px + max(16px, env(safe-area-inset-bottom, 16px))); z-index: 6; display: none; flex-direction: column; gap: 10px; }
   #movectl button { width: 64px; height: 64px; border-radius: 50%; font-family: inherit; font-size: 14px; color: rgba(245,235,220,0.92); background: rgba(20,14,10,0.55); border: 1px solid rgba(244,199,154,0.35); backdrop-filter: blur(6px); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

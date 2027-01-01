@@ -273,6 +273,22 @@ async function runWidth(browser, base, width) {
   check(width, 'B7 the wreck bursts into 14 shards', flow.shards === 14, String(flow.shards));
   check(width, 'B7 loot is named AT RISK until banked', /at risk/i.test(flow.carry) && /wrecked a wall/.test(flow.log), flow.carry + ' | ' + flow.log);
 
+  // Change sheets while the outgoing panel is still on screen. A closed
+  // sheet must neither paint over the next one nor intercept its clicks.
+  const swap = await page.evaluate(() => {
+    const arcade = document.getElementById('arBtn');
+    if (!arcade) return { missing: 'arBtn' };
+    const siege = document.getElementById('sgSheet');
+    arcade.click();
+    const panel = document.getElementById('arSheet');
+    if (!panel) return { missing: 'arSheet' };
+    const first = panel.classList.contains('open') && !siege.classList.contains('open') && !window.__geo.vis(siege);
+    window.WorldSiege.open();
+    const second = siege.classList.contains('open') && !panel.classList.contains('open') && !window.__geo.vis(panel);
+    return { first, second };
+  });
+  check(width, 'C4 arcade and siege never paint over one another on switch', swap.first && swap.second, JSON.stringify(swap));
+
   const mine = errs.filter(e => OURS.test(e));
   check(width, 'A3 no page errors from touched files', mine.length === 0, mine.length ? mine.slice(0, 3).join(' | ').slice(0, 500) : `clean (${errs.length} unrelated)`);
   await page.close();
