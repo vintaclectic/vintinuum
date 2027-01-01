@@ -219,14 +219,16 @@ Set up a throwaway WordPress site on the PC using free software. One AI plants 5
 
 Have 10 real conversations with agency owners. Show one proof page from step 1 and say: *"Give me a ticket you've been stuck on. It's $299, and you pay only if you approve the fix."* Take on at most 5 tickets.
 
-> **PASS: at least 3 of 10 agencies approve a working fix and pay $299 for it within 4 weeks, and we keep at least 60% of that money after the cost of every ticket we tried.**
+> **PASS: at least 3 of 10 agencies approve a working fix and pay $299 for it within 4 weeks, and we keep at least 60% of that money after the cost of every ticket we tried, leaving out first-time setup.**
 > **FAIL: anything less. We stop and build nothing.**
 
 - Only money received for an approved fix counts. "I'd pay for that" does not.
-- **The 60% counts failed tickets too**: our time at $50 an hour, AI use and card fees. First-time setup is recorded separately. With 3 paid out of 4 tried, that allows about 84 minutes per ticket. With 3 out of 5, it allows about 64. If 3 pay but we keep less than 60%, the price or the process is wrong, and we still don't build.
+- **The 60% counts failed tickets too**: our time at $50 an hour, AI use and card fees. **It leaves out first-time setup**, because that is paid once per site. We report the result with setup beside it: 45 minutes of setup per ticket would turn a 60% result into about 43%. With 3 paid out of 4 tried, that allows about 84 minutes per ticket. With 3 out of 5, it allows about 64. If 3 pay but we keep less than 60%, the price or the process is wrong, and we still don't build.
 - If we can't get 10 conversations in 4 weeks, that is a fail too. We would report it as "couldn't reach them", not "they don't want it".
 
-**What 3 of 10 can and can't tell us.** These odds cover the 3 sales only, not the 60% rule, which makes a full pass harder. If only 1 agency in 10 would ever buy, we would still get 3 sales about 7% of the time by luck. If 4 in 10 would buy, we would get them about 83% of the time. It is a good filter, not proof of a market. Before any build, check that at least one of them orders again.
+**What 3 of 10 can and can't tell us.** These odds cover the 3 sales only, not the 60% rule, which makes a full pass harder. If only 1 agency in 10 would ever buy, we would still get 3 sales about 7% of the time by luck. If 4 in 10 would buy, we would get them about 83% of the time. It is a good filter, not proof of a market.
+
+**Before we build anything, two more things must be true.** At least one of those agencies has ordered again, since setup only pays off on repeat work. And the 28-day warranty on the paid fixes has ended, with any free repeat work added to our costs and the 60% still met.
 
 **Cold email alone won't do it.** One 2026 study found [0.45% of cold emails got a reply](https://belkins.io/blog/cold-email-response-rates), and another [3.43%](https://mailshake.com/blog/cold-email-response-rate/). At those rates, writing to all 38 on our list would bring about 0 or 1 reply. Start with people Vinta knows and introductions, then phone calls.
 

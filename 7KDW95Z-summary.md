@@ -30,7 +30,7 @@ Most of that cost is a person's time. If jobs go badly (we fail on almost half, 
 
 **Pass: at least 3 of 10 approve a working fix and pay $299 for it within 4 weeks, and we keep at least 60% of that money. Otherwise we stop and build nothing.**
 
-The 60% is after our time, AI use and card fees on every ticket we try, including the ones we fail. One-off setup is counted separately.
+The 60% is after our time, AI use and card fees on every ticket we try, including the ones we fail. It leaves out one-off setup, which we report beside it. Even after a pass, we wait for a repeat order and for the 28-day warranty to end before building.
 
 Cold email won't get us there: writing to all 38 businesses on our list would bring about one reply at best. It needs people you know, introductions or phone calls.
 
