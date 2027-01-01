@@ -185,7 +185,8 @@ load a page **signed in**, use the dedicated NON-OWNER test user:
   `~/.claude/council-loop/config/cred-policy.json`, allowed for every agent):**
   `test:vintinuum-e2e:email`, `:password` (login pair, 32-char random, never printed),
   `:access`, `:refresh` (the most recent session, written back on every mint).
-- **Mint a session:** `node scripts/e2e-session.js [--api http://localhost:8767]`
+- **Mint a session:** `node scripts/e2e-session.js [--api <base url>]`
+  (default `https://api.vintaclectic.com`; the brain runs on brain-srv)
   prints only `ok user=85 … tier=free access_exp=…`. It tries `/api/auth/refresh`
   first. Refresh ROTATES: the old refresh row is deleted when used, so the new one is
   always written back to vintkey. It falls back to password login, which is
@@ -195,7 +196,7 @@ load a page **signed in**, use the dedicated NON-OWNER test user:
   then `await seedPage(page, await getSession())` BEFORE `page.goto()`. This seeds every
   token key the frontend reads (`vint_token`, `vint_access_token`, `soul_auth_token`
   + refresh keys). Puppeteer lives at `~/vintinuum-api/node_modules/puppeteer`.
-- **curl:** `vintkey exec test:vintinuum-e2e:access=T -- sh -c 'curl -H "Authorization: Bearer $T" localhost:8767/api/auth/me'`
+- **curl:** `vintkey exec test:vintinuum-e2e:access=T -- sh -c 'curl -H "Authorization: Bearer $T" https://api.vintaclectic.com/api/auth/me'`
   → `200 {"id":85,…,"tier":"free"}`.
 - Need a paid tier for a gate test? Raise THIS user's tier in a throwaway step and
   restore it to `free` afterwards. Never borrow the owner session.

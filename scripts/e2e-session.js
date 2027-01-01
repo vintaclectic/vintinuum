@@ -17,7 +17,7 @@
  * Module:  const { getSession, seedPage } = require('./scripts/e2e-session.js');
  *          const s = await getSession();            // { accessToken, refreshToken, user }
  *          await seedPage(page, s);                 // before page.goto(): sets every token key
- * CLI:     node scripts/e2e-session.js [--api http://localhost:8767]   → prints user/tier/exp only
+ * CLI:     node scripts/e2e-session.js [--api <base url>]   → prints user/tier/exp only
  */
 'use strict';
 const { execFileSync } = require('child_process');
@@ -39,7 +39,7 @@ async function post(api, path, body) {
 }
 
 async function getSession(opts = {}) {
-  const api = (opts.api || process.env.VINT_API || 'http://localhost:8767').replace(/\/$/, '');
+  const api = (opts.api || process.env.VINT_API || 'https://api.vintaclectic.com').replace(/\/$/, '');
   let s = null;
   const rt = kget('refresh');
   if (rt) {
