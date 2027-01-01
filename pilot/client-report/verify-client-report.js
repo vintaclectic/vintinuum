@@ -99,6 +99,7 @@ function collisions() {
     const el = n.parentElement, st = getComputedStyle(el); if (st.visibility === 'hidden' || st.display === 'none') continue;
     const r = document.createRange(); r.selectNodeContents(n);
     // Line boxes are taller than the letters; trim each rect to roughly the glyphs.
+    if (!el.checkVisibility()) continue; // inside a closed "show more" list; the open state is measured too
     for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) { const t = q.height * 0.2; boxes.push({ el, n, l: q.left, r: q.right, t: q.top + t, b: q.bottom - t, s: n.data.trim().slice(0, 40) }); }
   }
   for (const s of document.querySelectorAll('.eye,.brand svg')) { const q = s.getBoundingClientRect(); boxes.push({ el: s, n: s, svg: true, l: q.left, r: q.right, t: q.top, b: q.bottom, s: 'svg' }); }
@@ -137,6 +138,7 @@ async function screens() {
         await pg.setViewport({ width: w, height: 900 }); await pg.goto('file://' + f); await pg.evaluate(() => document.fonts.ready);
         const hits = await pg.evaluate(collisions);
         ok(!hits.length, `${n} at ${w}: nothing touches`, hits.slice(0, 4).join(' | '));
+        if (await pg.evaluate(() => { const d = [...document.querySelectorAll('details')]; d.forEach(x => { x.open = true; }); return d.length; })) { const more = await pg.evaluate(collisions); ok(!more.length, `${n} at ${w}, every list open: nothing touches`, more.slice(0, 4).join(' | ')); await pg.evaluate(() => document.querySelectorAll('details').forEach(x => { x.open = false; })); }
         if (process.argv.includes('--shots') && !n.startsWith('stress') && (w === 375 || w === 1280)) await pg.screenshot({ path: path.join(S, 'screenshots', n.replace('.html', `-${w}.png`)), fullPage: true });
       }
       await pg.emulateMediaType('print'); await pg.setViewport({ width: 688, height: 1000 });

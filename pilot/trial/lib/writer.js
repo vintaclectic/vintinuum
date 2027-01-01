@@ -31,7 +31,7 @@ ${places}
 Answer with JSON only: {"text": "...", "steps": ["...", "..."]}
 text: one or two plain sentences that say what to do first on this site, naming a real page or file from the list.
 steps: 1 to 4 short actions, each under 200 characters. Use only facts from the list. Do not invent names, numbers, addresses or tools. Do not promise results.
-The reader cannot run the checker. We check again next week, so do not tell them to run, re-run or read the checker.`;
+The reader cannot run the checker. We check again next week, so do not tell them to run, re-run or read the checker. Do not write about the report or about us, and do not ask them to tell us anything.`;
 }
 
 /** Returns a clean answer or throws with the reason. */
@@ -46,6 +46,7 @@ function accept(raw, group, site) {
   const known = [site.url, ...group.items.flatMap(f => [f.page, f.evidence, f.where, f.message])].join(' ').toLowerCase();
   for (const m of `${text} ${steps.join(' ')}`.match(/https?:\/\/[^\s"'<>)]+/gi) || []) if (!known.includes(m.toLowerCase().replace(/^https?:\/\//, '').replace(/[.,;:]+$/, ''))) throw new Error(`names an address the check did not see: ${m.slice(0, 80)}`);
   if (/\b(re-?)?(run|check with) (the |our )?(checker|check again)\b/i.test(text + ' ' + steps.join(' '))) throw new Error('tells them to run the checker');
+  if (/\b(tell|ask|let|contact|email|message) us\b|\b(stop|keep) reporting\b|\breport (only )?(lists?|shows?)\b/i.test(text + ' ' + steps.join(' '))) throw new Error('speaks for us or about the report');
   if (/\b(guarantee[ds]?|we (have )?fixed|has been fixed|rank(s|ing)? (first|higher))\b/i.test(text + steps.join(' '))) throw new Error('makes a promise');
   return { text, steps };
 }

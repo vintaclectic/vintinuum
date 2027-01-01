@@ -1,0 +1,465 @@
+{
+  "note": "Partners, dates and answers are made up. Checks, reports and AI writing are real. The verdict says the machinery works, nothing about demand.",
+  "ranAt": "2027-01-01T04:36:14.959Z",
+  "minutes": 35,
+  "liveChecks": 20,
+  "requestsToOwnSites": 1248,
+  "ai": {
+    "asked": 110,
+    "written": 110,
+    "writers": {
+      "claude-haiku-5-5": 110
+    },
+    "tokensIn": 243810,
+    "tokensOut": 36986,
+    "listPriceUsd": 0.0402,
+    "answersWithNoPrice": 0,
+    "seconds": 384,
+    "p1FourWeeksUsd": 0.0313,
+    "problems": []
+  },
+  "weeks": [
+    {
+      "id": "P1",
+      "option": "B",
+      "week": 1,
+      "outputs": 15,
+      "scores": {
+        "Vintinuum": 72,
+        "Vintaclectic blog": 4,
+        "Vintinuum brain page": 33
+      },
+      "needs": [
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 14,
+        "support": 12,
+        "at": "2027-01-11T09:01:00.000Z"
+      }
+    },
+    {
+      "id": "P1",
+      "option": "B",
+      "week": 2,
+      "outputs": 15,
+      "scores": {
+        "Vintinuum": 72,
+        "Vintaclectic blog": 4,
+        "Vintinuum brain page": 33
+      },
+      "needs": [
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 14,
+        "support": 9,
+        "at": "2027-01-18T09:01:00.000Z"
+      }
+    },
+    {
+      "id": "P1",
+      "option": "B",
+      "week": 3,
+      "outputs": 15,
+      "scores": {
+        "Vintinuum": 72,
+        "Vintaclectic blog": 4,
+        "Vintinuum brain page": 33
+      },
+      "needs": [
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 14,
+        "support": 7,
+        "at": "2027-01-25T09:01:00.000Z"
+      }
+    },
+    {
+      "id": "P1",
+      "option": "B",
+      "week": 4,
+      "outputs": 15,
+      "scores": {
+        "Vintinuum": 72,
+        "Vintaclectic blog": 4,
+        "Vintinuum brain page": 33
+      },
+      "needs": [
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 14,
+        "support": 6,
+        "at": "2027-02-01T09:01:00.000Z"
+      }
+    },
+    {
+      "id": "P2",
+      "option": "A",
+      "week": 1,
+      "outputs": 2,
+      "scores": {
+        "RepoRadar (GitHub Pages)": 79
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 6,
+        "at": "2027-01-11T09:02:00.000Z"
+      }
+    },
+    {
+      "id": "P2",
+      "option": "A",
+      "week": 2,
+      "outputs": 2,
+      "scores": {
+        "RepoRadar (GitHub Pages)": 79
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 4,
+        "at": "2027-01-18T09:02:00.000Z"
+      }
+    },
+    {
+      "id": "P2",
+      "option": "A",
+      "week": 3,
+      "outputs": 2,
+      "scores": {
+        "RepoRadar (GitHub Pages)": 79
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 3,
+        "at": "2027-01-25T09:02:00.000Z"
+      }
+    },
+    {
+      "id": "P2",
+      "option": "A",
+      "week": 4,
+      "outputs": 2,
+      "scores": {
+        "RepoRadar (GitHub Pages)": 79
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 3,
+        "at": "2027-02-01T09:02:00.000Z"
+      }
+    },
+    {
+      "id": "P3",
+      "option": "B",
+      "week": 1,
+      "outputs": 8,
+      "scores": {
+        "Vintaclectic blog": 4,
+        "Vintinuum, old dirrm address": null
+      },
+      "needs": [
+        "Vintinuum, old dirrm address: could not be checked (unreachable). Read the report before sending it.",
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 7,
+        "support": 14,
+        "at": "2027-01-11T09:03:00.000Z"
+      }
+    },
+    {
+      "id": "P3",
+      "option": "B",
+      "week": 2,
+      "outputs": 8,
+      "scores": {
+        "Vintaclectic blog": 4,
+        "Vintinuum, old dirrm address": null
+      },
+      "needs": [
+        "Vintinuum, old dirrm address: could not be checked (unreachable). Read the report before sending it.",
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 7,
+        "support": 10,
+        "at": "2027-01-18T09:03:00.000Z"
+      }
+    },
+    {
+      "id": "P3",
+      "option": "B",
+      "week": 3,
+      "outputs": 8,
+      "scores": {
+        "Vintaclectic blog": 4,
+        "Vintinuum, old dirrm address": null
+      },
+      "needs": [
+        "Vintinuum, old dirrm address: could not be checked (unreachable). Read the report before sending it.",
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 7,
+        "support": 6,
+        "at": "2027-01-25T09:03:00.000Z"
+      }
+    },
+    {
+      "id": "P3",
+      "option": "B",
+      "week": 4,
+      "outputs": 8,
+      "scores": {
+        "Vintaclectic blog": 4,
+        "Vintinuum, old dirrm address": null
+      },
+      "needs": [
+        "Vintinuum, old dirrm address: could not be checked (unreachable). Read the report before sending it.",
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 7,
+        "support": 5,
+        "at": "2027-02-01T09:03:00.000Z"
+      }
+    },
+    {
+      "id": "P4",
+      "option": "A",
+      "week": 1,
+      "outputs": 2,
+      "scores": {
+        "Vintinuum": 72
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 5,
+        "at": "2027-01-11T09:04:00.000Z"
+      }
+    },
+    {
+      "id": "P4",
+      "option": "A",
+      "week": 2,
+      "outputs": 2,
+      "scores": {
+        "Vintinuum": 72
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": false,
+        "accepted": null,
+        "support": 0,
+        "none": true,
+        "at": "2027-01-18T09:04:00.000Z"
+      }
+    },
+    {
+      "id": "P4",
+      "option": "A",
+      "week": 3,
+      "outputs": 2,
+      "scores": {
+        "Vintinuum": 72
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 4,
+        "at": "2027-01-25T09:04:00.000Z"
+      }
+    },
+    {
+      "id": "P4",
+      "option": "A",
+      "week": 4,
+      "outputs": 2,
+      "scores": {
+        "Vintinuum": 72
+      },
+      "needs": [],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 2,
+        "support": 2,
+        "at": "2027-02-01T09:04:00.000Z"
+      }
+    },
+    {
+      "id": "P5",
+      "option": "B",
+      "week": 1,
+      "outputs": 7,
+      "scores": {
+        "Vintinuum brain page": 33,
+        "RepoRadar (GitHub Pages)": 79
+      },
+      "needs": [
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 6,
+        "support": 10,
+        "at": "2027-01-11T09:05:00.000Z"
+      }
+    },
+    {
+      "id": "P5",
+      "option": "B",
+      "week": 2,
+      "outputs": 7,
+      "scores": {
+        "Vintinuum brain page": 33,
+        "RepoRadar (GitHub Pages)": 79
+      },
+      "needs": [
+        "AI wrote the recommendations. Read them before sending."
+      ],
+      "madeUpAnswers": {
+        "used": true,
+        "accepted": 6,
+        "support": 8,
+        "at": "2027-01-18T09:05:00.000Z"
+      }
+    }
+  ],
+  "evaluation": {
+    "final": true,
+    "waitingFor": [],
+    "verdict": "PASS",
+    "action": "Recommend a bounded, authorized paid launch of the winning tier — still a SEPARATE Vinta approval, now backed by evidence.",
+    "gates": {
+      "gate1_repeat_use": {
+        "pass": true,
+        "repeat_users": 4,
+        "threshold": ">= 3 of 5 partners used in >= 3 of 4 weeks"
+      },
+      "gate2_acceptance": {
+        "pass": true,
+        "avg_acceptance_rate": 0.933,
+        "threshold": "avg >= 0.8"
+      },
+      "gate3_contribution": {
+        "pass": true,
+        "payers": 3,
+        "payers_clearing_60pct": 3,
+        "threshold": "all paying partners' chosen tier leaves >= 60% contribution at measured support",
+        "break_even_support_minutes": {
+          "A": 20.9,
+          "B": 37.7
+        }
+      }
+    },
+    "perPartner": [
+      {
+        "partner": "P1",
+        "weeks_used": 4,
+        "repeat_use": true,
+        "outputs_delivered": 60,
+        "outputs_accepted": 56,
+        "acceptance_rate": 0.933,
+        "first_accepted_result_min": 30,
+        "willing_to_pay": true,
+        "chosen_option": "B",
+        "contribution_pct": 0.631,
+        "meets_contribution_gate": true,
+        "cancellation_reason": ""
+      },
+      {
+        "partner": "P2",
+        "weeks_used": 4,
+        "repeat_use": true,
+        "outputs_delivered": 8,
+        "outputs_accepted": 8,
+        "acceptance_rate": 1,
+        "first_accepted_result_min": 30,
+        "willing_to_pay": true,
+        "chosen_option": "A",
+        "contribution_pct": 0.683,
+        "meets_contribution_gate": true,
+        "cancellation_reason": ""
+      },
+      {
+        "partner": "P3",
+        "weeks_used": 4,
+        "repeat_use": true,
+        "outputs_delivered": 32,
+        "outputs_accepted": 28,
+        "acceptance_rate": 0.875,
+        "first_accepted_result_min": 30,
+        "willing_to_pay": false,
+        "chosen_option": null,
+        "contribution_pct": null,
+        "meets_contribution_gate": null,
+        "cancellation_reason": "made up: already has a tool"
+      },
+      {
+        "partner": "P4",
+        "weeks_used": 3,
+        "repeat_use": true,
+        "outputs_delivered": 6,
+        "outputs_accepted": 6,
+        "acceptance_rate": 1,
+        "first_accepted_result_min": 30,
+        "willing_to_pay": true,
+        "chosen_option": "B",
+        "contribution_pct": 0.825,
+        "meets_contribution_gate": true,
+        "cancellation_reason": ""
+      },
+      {
+        "partner": "P5",
+        "weeks_used": 2,
+        "repeat_use": false,
+        "outputs_delivered": 14,
+        "outputs_accepted": 12,
+        "acceptance_rate": 0.857,
+        "first_accepted_result_min": 30,
+        "willing_to_pay": false,
+        "chosen_option": null,
+        "contribution_pct": null,
+        "meets_contribution_gate": null,
+        "cancellation_reason": "made up: too busy"
+      }
+    ],
+    "billing": {
+      "mode": "DEFERRED_SIMULATED",
+      "real_charges_taken": 0,
+      "total_intents": 3,
+      "willing_to_pay": 3,
+      "paying_and_clearing_60pct_contribution": 3,
+      "projected_monthly_revenue_usd": 247,
+      "projected_monthly_contribution_usd": 177.61,
+      "by_tier": {
+        "A": 1,
+        "B": 2,
+        "C": 0
+      }
+    }
+  },
+  "failures": 0
+}
