@@ -228,7 +228,7 @@ Have 10 real conversations with agency owners. Show one proof page from step 1 a
 
 **What 3 of 10 can and can't tell us.** These odds cover the 3 sales only, not the 60% rule, which makes a full pass harder. If only 1 agency in 10 would ever buy, we would still get 3 sales about 7% of the time by luck. If 4 in 10 would buy, we would get them about 83% of the time. It is a good filter, not proof of a market.
 
-**Before we build anything, two more things must be true.** At least one of those agencies has ordered again, since setup only pays off on repeat work. And the 28-day warranty on the paid fixes has ended, with any free repeat work added to our costs and the 60% still met.
+**Before we build anything, two more things must be true.** At least one of those agencies has paid for another fix on a site we had already set up, since setup only pays off on repeat work. And the 28-day warranty on the paid fixes has ended, with any free repeat work added to our costs and the 60% still met.
 
 **Cold email alone won't do it.** One 2026 study found [0.45% of cold emails got a reply](https://belkins.io/blog/cold-email-response-rates), and another [3.43%](https://mailshake.com/blog/cold-email-response-rate/). At those rates, writing to all 38 on our list would bring about 0 or 1 reply. Start with people Vinta knows and introductions, then phone calls.
 
