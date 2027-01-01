@@ -48,8 +48,7 @@ node pilot/site-check/report-input.js pilot/site-check/results/2027-01-01/vintin
 node pilot/client-report/build-report.js --option A --check site.json --out report.html
 ```
 
-The report computes its own score. It has no rule yet for missing files, blocked zoom or missing pages that answer 200,
-so those print our title with its generic text.
+The report computes its own score. Every finding has its own advice in the report's rulebook (28RRHKB).
 
 ## What broke on real pages, and the fix
 

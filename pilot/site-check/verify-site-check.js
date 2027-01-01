@@ -220,6 +220,7 @@ async function main() {
   }
 
   group('H. the client report can use them');
+  { const known = new Set(require('../client-report/lib/rules').RULES.map(x => x.id)); ok('every finding has its own advice in the report', Object.values(TO_REPORT).every(v => known.has(v)), Object.entries(TO_REPORT).filter(([, v]) => !known.has(v))); }
   ok('every finding id is mapped', Object.keys(RULES).every(k => k in TO_REPORT), Object.keys(RULES).filter(k => !(k in TO_REPORT)));
   const last = load(path.join(root, days[days.length - 1]));
   ok('the converted findings match the confirmed ones, one for one', last.every(r => toReportInput(r).findings.length === r.findings.filter(f => f.confidence === 'confirmed').reduce((a, f) => a + f.count, 0)));

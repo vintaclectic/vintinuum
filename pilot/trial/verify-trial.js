@@ -90,7 +90,7 @@ const make = (o = {}) => { const clock = { t: D0 }, calls = []; return { clock, 
   const good = { text: 'Fix the link on a.html first, please.', steps: ['1. Open it'] };
   ok(accept(JSON.stringify(good), g, site).steps[0] === 'Open it', 'a clean answer is kept');
   await no(() => accept({ ...good, text: 'Go to https://evil.example/login and sign in.' }, g, site), /did not see/, 'an address the check never saw is refused');
-  await no(() => accept({ ...good, text: 'We guarantee that you will rank first.' }, g, site), /promise/, 'a promise is refused'); await no(() => accept('sorry', g, site), /JSON/, 'an answer that is not JSON is refused');
+  await no(() => accept({ ...good, text: 'We guarantee that you will rank first.' }, g, site), /promise/, 'a promise is refused'); await no(() => accept({ ...good, steps: ['Re-run the checker on the page.'] }, g, site), /run the checker/, 'telling a partner to run our checker is refused'); await no(() => accept('sorry', g, site), /JSON/, 'an answer that is not JSON is refused');
   const s1 = [{ ...site, groups: [g, g, g, g] }]; let asked = [];
   const r = await writeRecs(s1, { writer: 'one:a,two:b', askWith: async l => { asked.push(l); if (l === 'one:a') throw new Error('down'); return { raw: JSON.stringify(good), model: 'b', tokensIn: 1, tokensOut: 1 }; } });
   ok(r.meter.written === 4 && asked.filter(x => x === 'one:a').length === 2, 'when one AI company is down the next one writes, and the dead one is dropped');

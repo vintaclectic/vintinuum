@@ -9,15 +9,15 @@
  */
 const fs = require('fs');
 
-// our finding id → the report's rule id. null: the report has no rule for it yet,
-// so it prints our own title.
+// our finding id → the report's rule id. Every one needs a rule in
+// client-report/lib/rules.js, or the report can only print our title.
 const TO_REPORT = {
   'site-unreachable': 'unreachable', 'site-error': 'page-error', 'redirect-broken': 'unreachable', 'page-unreadable': 'unreachable',
   'redirect-off-site': 'redirects', 'redirect-chain': 'redirects',
-  'tls-invalid': 'certificate', 'tls-expiring': 'certificate', 'no-https-redirect': 'certificate', 'mixed-content': 'mixed-content',
-  'broken-link': 'broken-link', 'bad-link': 'broken-link', 'broken-asset': null, 'soft-404': null,
-  'img-alt': 'image-alt', 'input-label': 'form-label', 'control-name': 'form-label', 'html-lang': 'language-missing',
-  'no-headings': 'headings', 'no-h1': 'headings', 'no-viewport': 'viewport-missing', 'zoom-blocked': null,
+  'tls-invalid': 'certificate', 'tls-expiring': 'certificate', 'no-https-redirect': 'no-https-redirect', 'mixed-content': 'mixed-content',
+  'broken-link': 'broken-link', 'bad-link': 'broken-link', 'broken-asset': 'missing-file', 'soft-404': 'soft-404',
+  'img-alt': 'image-alt', 'input-label': 'form-label', 'control-name': 'control-name', 'html-lang': 'language-missing',
+  'no-headings': 'headings', 'no-h1': 'headings', 'no-viewport': 'viewport-missing', 'zoom-blocked': 'zoom-blocked',
   'no-title': 'title-missing', 'no-description': 'description-missing', noindex: 'noindex',
   'heavy-html': 'page-heavy', 'no-compression': 'page-heavy', 'heavy-asset': 'page-heavy', 'page-too-large': 'page-heavy',
   'slow-response': 'slow', 'blocking-script': 'scripts-blocking',
