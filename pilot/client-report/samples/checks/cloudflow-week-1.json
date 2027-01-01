@@ -1,0 +1,106 @@
+{
+  "schema": "vintinuum.site-check/1",
+  "engine": "E52KKCS fixture check",
+  "site": {
+    "url": "https://cloudflow.example",
+    "name": "CloudFlow"
+  },
+  "checkedAt": "2026-12-24T14:05:00Z",
+  "pages": [
+    {
+      "url": "https://cloudflow.example",
+      "status": 200,
+      "bytes": 4592,
+      "ms": 2.136
+    }
+  ],
+  "checks": [
+    {
+      "id": "images",
+      "label": "Images have descriptions",
+      "covers": [
+        "image-alt"
+      ],
+      "note": "",
+      "status": "pass"
+    },
+    {
+      "id": "links",
+      "label": "Links lead somewhere",
+      "covers": [
+        "broken-link"
+      ],
+      "note": "On these demo pages we look for known dead addresses in the page code. We do not click each link.",
+      "status": "fail"
+    },
+    {
+      "id": "search",
+      "label": "Title and summary for search results",
+      "covers": [
+        "title-missing",
+        "description-missing"
+      ],
+      "note": "",
+      "status": "fail"
+    },
+    {
+      "id": "structure",
+      "label": "The page has headings",
+      "covers": [
+        "headings"
+      ],
+      "note": "",
+      "status": "pass"
+    },
+    {
+      "id": "speed",
+      "label": "Page size and scripts that hold it up",
+      "covers": [
+        "page-heavy",
+        "scripts-blocking"
+      ],
+      "note": "Read from the page code. Loading time was not measured.",
+      "status": "pass"
+    }
+  ],
+  "findings": [
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://docs.example.test",
+      "page": "https://cloudflow.example",
+      "where": "line 28",
+      "evidence": "https://docs.example.test"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://broken-status.test/status",
+      "page": "https://cloudflow.example",
+      "where": "line 29",
+      "evidence": "https://broken-status.test/status"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://terms.example.test",
+      "page": "https://cloudflow.example",
+      "where": "line 98",
+      "evidence": "https://terms.example.test"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://privacy.example.test",
+      "page": "https://cloudflow.example",
+      "where": "line 98",
+      "evidence": "https://privacy.example.test"
+    },
+    {
+      "type": "seo",
+      "severity": "medium",
+      "message": "Missing meta description",
+      "page": "https://cloudflow.example"
+    }
+  ]
+}

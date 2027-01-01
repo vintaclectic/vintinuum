@@ -1,0 +1,146 @@
+{
+  "schema": "vintinuum.site-check/1",
+  "engine": "E52KKCS fixture check",
+  "site": {
+    "url": "https://demo-agency.example",
+    "name": "Demo Agency"
+  },
+  "checkedAt": "2026-12-24T14:00:00Z",
+  "pages": [
+    {
+      "url": "https://demo-agency.example",
+      "status": 200,
+      "bytes": 3956,
+      "ms": 2.486
+    }
+  ],
+  "checks": [
+    {
+      "id": "images",
+      "label": "Images have descriptions",
+      "covers": [
+        "image-alt"
+      ],
+      "note": "",
+      "status": "fail"
+    },
+    {
+      "id": "links",
+      "label": "Links lead somewhere",
+      "covers": [
+        "broken-link"
+      ],
+      "note": "On these demo pages we look for known dead addresses in the page code. We do not click each link.",
+      "status": "fail"
+    },
+    {
+      "id": "search",
+      "label": "Title and summary for search results",
+      "covers": [
+        "title-missing",
+        "description-missing"
+      ],
+      "note": "",
+      "status": "fail"
+    },
+    {
+      "id": "structure",
+      "label": "The page has headings",
+      "covers": [
+        "headings"
+      ],
+      "note": "",
+      "status": "pass"
+    },
+    {
+      "id": "speed",
+      "label": "Page size and scripts that hold it up",
+      "covers": [
+        "page-heavy",
+        "scripts-blocking"
+      ],
+      "note": "Read from the page code. Loading time was not measured.",
+      "status": "pass"
+    }
+  ],
+  "findings": [
+    {
+      "type": "accessibility",
+      "severity": "high",
+      "message": "Image 1 missing alt text",
+      "page": "https://demo-agency.example",
+      "where": "image 1, line 36",
+      "evidence": "<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect fill='%23ccc' width='200' height='150'/%3E%3Ctext x='50%' y='50%' font-size='14' fill='%23999' text-anchor='middle' dy='.3em'%3EHero Image%3C/text%3E%3C/svg%3E\" alt=\"\">"
+    },
+    {
+      "type": "accessibility",
+      "severity": "high",
+      "message": "Image 2 missing alt text",
+      "page": "https://demo-agency.example",
+      "where": "image 2, line 46",
+      "evidence": "<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23e74c3c' width='100' height='100'/%3E%3C/svg%3E\" alt=\"\">"
+    },
+    {
+      "type": "accessibility",
+      "severity": "high",
+      "message": "Image 3 missing alt text",
+      "page": "https://demo-agency.example",
+      "where": "image 3, line 51",
+      "evidence": "<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%233498db' width='100' height='100'/%3E%3C/svg%3E\" alt=\"\">"
+    },
+    {
+      "type": "accessibility",
+      "severity": "high",
+      "message": "Image 4 missing alt text",
+      "page": "https://demo-agency.example",
+      "where": "image 4, line 56",
+      "evidence": "<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%232ecc71' width='100' height='100'/%3E%3C/svg%3E\" alt=\"\">"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://example-broken-link.test/contact",
+      "page": "https://demo-agency.example",
+      "where": "line 28",
+      "evidence": "https://example-broken-link.test/contact"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://example.test/project-1",
+      "page": "https://demo-agency.example",
+      "where": "line 65",
+      "evidence": "https://example.test/project-1"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://example.test/project-2",
+      "page": "https://demo-agency.example",
+      "where": "line 66",
+      "evidence": "https://example.test/project-2"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://does-not-exist-anywhere.test/project-3",
+      "page": "https://demo-agency.example",
+      "where": "line 67",
+      "evidence": "https://does-not-exist-anywhere.test/project-3"
+    },
+    {
+      "type": "broken-link",
+      "severity": "high",
+      "message": "Broken or unresolvable link: https://privacy.example.test",
+      "page": "https://demo-agency.example",
+      "where": "line 74",
+      "evidence": "https://privacy.example.test"
+    },
+    {
+      "type": "seo",
+      "severity": "medium",
+      "message": "Missing meta description",
+      "page": "https://demo-agency.example"
+    }
+  ]
+}
