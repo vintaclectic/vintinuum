@@ -278,7 +278,10 @@
     brand.href = 'brain.html';
     brand.title = 'Vintinuum — return to brain';
     brand.setAttribute('aria-label', 'Vintinuum home');
-    brand.style.cssText = 'justify-self:center;display:flex;align-items:center;gap:10px;pointer-events:auto;flex-shrink:0;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;';
+    // 44px floor: on phones the wordmark hides and this collapses to a 24px icon,
+    // which is far too small to tap. min-w/h keeps the HIT AREA at 44 while the
+    // glyph stays 24 — the bar is 56px tall so it still cannot collide.
+    brand.style.cssText = 'justify-self:center;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:auto;flex-shrink:0;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:44px;min-height:44px;';
     // If we're already on brain.html, the link is a no-op anchor — but
     // we still allow click for the visual feedback. data-draggable=false
     // so the global draggable system doesn't hijack the click.
@@ -342,23 +345,74 @@
     header.appendChild(right);
     document.body.appendChild(header);
 
-    // Brand responsive behavior: hide wordmark under 720px, mark only.
+    // Brand responsive behavior: hide wordmark under 900px, mark only.
     // Vitals pill: full pill on desktop, label-hidden on tablet, ring-badge
     // (Helios-10 step 8) under 480px so the dot+ratio survives narrow phones.
     const brandResponsive = () => {
       const w = window.innerWidth;
-      if (w < 720) brandWord.style.display = 'none';
+      if (w < 900) brandWord.style.display = 'none';   // at 768 the word ran 26px into the LIVE pill (U8V2NHD)
       else { brandWord.style.display = ''; brandWord.style.letterSpacing = w < 1024 ? '0.04em' : '0.02em'; }
       const vLabel = document.getElementById('topVitalsPillLabel');
-      if (vLabel) vLabel.style.display = (w < 480) ? 'none' : '';
+      if (vLabel) vLabel.style.display = '';   // the ratio fits a 44px pill; hiding it left an empty box (U8V2NHD)
       if (refs.vitals) {
         if (w < 480) {
           refs.vitals.style.padding = '6px 10px';
-          refs.vitals.style.minWidth = '36px';
+          // never below the 44px touch floor, even in the compressed phone layout
+          refs.vitals.style.minWidth = '44px';
         } else {
           refs.vitals.style.padding = '';
           refs.vitals.style.minWidth = '';
         }
+      }
+
+      /* ── NO-COLLISION: the phone bar must FIT, not just look small ──────────
+         Vinta, on mobile: "buttons over everywhere shit sucks."
+
+         Measured at 375px the left cluster alone was 389px wide and ran to
+         x=397 — WIDER THAN THE SCREEN — so it drove straight through the centre
+         brand and the right-hand pills. Seven real overlaps in a 375px viewport:
+           topLeft><topBrand, topLeft><topLorePill, topLeft><topMenuPill,
+           topBrand><topBrainPill, topBrainPill><topLorePill,
+           topLivePill><topLorePill, topLivePill><topMenuPill
+
+         Root cause: a 3-column grid whose columns never shrink, holding five
+         full-width pills. Shrinking them all would just make five illegible,
+         sub-44px targets fighting for the same strip.
+
+         The honest fix is EDITORIAL, not cosmetic: on a phone the bar keeps only
+         what a thumb actually needs — identity (sign-in), home, and the menu.
+         BRAIN and LIVE are passive STATUS readouts, and every one of them is
+         still available (larger and legible) inside the drawer the ☰ opens, so
+         nothing is lost — it stops competing for 375px of width.
+         Restored verbatim at >=560px where the room genuinely exists. */
+      const phone = w < 560;
+      const setShown = (el, shown) => {
+        if (!el) return;
+        if (shown) { el.style.display = el.dataset.vtnDisp || 'flex'; el.removeAttribute('aria-hidden'); }
+        else {
+          if (!el.dataset.vtnDisp) el.dataset.vtnDisp = getComputedStyle(el).display;
+          el.style.display = 'none'; el.setAttribute('aria-hidden', 'true');
+        }
+      };
+      setShown(refs.brain || document.getElementById('topBrainPill'), !phone);
+      setShown(refs.live  || document.getElementById('topLivePill'),  !phone);
+      // LORE is a real action, not a readout — keep it, but icon-only on a phone
+      // so the right cluster cannot outgrow its column.
+      const loreLabel = document.getElementById('topLorePillLabel');
+      if (loreLabel) { loreLabel.style.display = ''; loreLabel.textContent = phone ? '✧' : 'LORE'; }
+      const lorePill = document.getElementById('topLorePill');
+      if (lorePill) lorePill.style.padding = phone ? '6px 10px' : '';
+      // the left cluster may never exceed its own grid column
+      const leftEl = document.getElementById('topLeft');
+      if (leftEl) {
+        leftEl.style.minWidth = '0'; leftEl.style.overflow = 'hidden'; leftEl.style.maxWidth = '100%';
+        // long names and states ("BRAIN · RECONNECTING") shorten inside their own
+        // pill instead of pushing the last pill into the brand mark (U8V2NHD)
+        Array.from(leftEl.children).forEach((c) => {
+          c.style.flexShrink = '1';
+          const lab = c.querySelector('[id$="Label"]');
+          if (lab) { lab.style.minWidth = '0'; lab.style.overflow = 'hidden'; lab.style.textOverflow = 'ellipsis'; lab.style.whiteSpace = 'nowrap'; }
+        });
       }
     };
     brandResponsive();
@@ -468,7 +522,13 @@
       font-family: 'Space Mono', monospace;
       text-transform: uppercase;
       transition: all 180ms cubic-bezier(0.16,1,0.3,1);
-      min-height: 32px;
+      /* MOBILE MANDATE: every pill is a real finger target (>=44x44). The bar is
+         56px tall, so 44px sits inside it with 6px of breathing room top/bottom —
+         no reflow, no collision with the bar edge. Icon-only pills were 30-32px
+         wide, the worst offenders on a phone. */
+      min-height: 44px;
+      min-width: 44px;
+      justify-content: center;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -544,8 +604,8 @@
         <div style="font-size:0.55rem;letter-spacing:0.3em;color:#7ccfff;font-weight:700;">VINTINUUM</div>
         <button id="topDrawerClose" type="button" aria-label="Close"
           style="background:none;border:1px solid rgba(255,255,255,0.10);color:rgba(255,255,255,0.55);
-          width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;
-          display:flex;align-items:center;justify-content:center;">×</button>
+          width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;cursor:pointer;font-size:14px;
+          display:flex;align-items:center;justify-content:center;flex:0 0 auto;">×</button>
       </div>
 
       <div id="drawerIdentity" style="
@@ -561,13 +621,13 @@
       </div>
 
       <button id="drawerKickBtn" type="button"
-        style="display:none;width:100%;padding:12px 16px;background:rgba(8,12,20,0.6);
+        style="display:none;width:100%;min-height:44px;box-sizing:border-box;align-items:center;padding:12px 16px;background:rgba(8,12,20,0.6);
         border:1px solid rgba(83,255,38,0.32);color:rgba(160,255,120,0.85);
         border-radius:12px;cursor:pointer;font-family:inherit;font-size:0.6rem;
         letter-spacing:0.18em;text-transform:uppercase;text-align:left;">Connect Kick</button>
 
       <button id="drawerLoreBtn" type="button"
-        style="width:100%;padding:12px 16px;background:rgba(8,12,20,0.6);
+        style="width:100%;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:12px 16px;background:rgba(8,12,20,0.6);
         border:1px solid rgba(255,255,255,0.10);color:rgba(218,228,255,0.85);
         border-radius:12px;cursor:pointer;font-family:inherit;font-size:0.6rem;
         letter-spacing:0.18em;text-transform:uppercase;text-align:left;">Open Lore</button>
@@ -609,7 +669,7 @@
       <div style="height:1px;background:rgba(255,255,255,0.06);margin:4px 0;"></div>
 
       <button id="drawerSignOut" type="button"
-        style="display:none;width:100%;padding:12px 16px;background:rgba(255,90,90,0.06);
+        style="display:none;width:100%;min-height:44px;box-sizing:border-box;align-items:center;padding:12px 16px;background:rgba(255,90,90,0.06);
         border:1px solid rgba(255,90,90,0.22);color:rgba(255,160,160,0.9);
         border-radius:12px;cursor:pointer;font-family:inherit;font-size:0.6rem;
         letter-spacing:0.18em;text-transform:uppercase;text-align:left;">Sign Out</button>
@@ -627,7 +687,13 @@
       css.id = 'topDrawerLinkCSS';
       css.textContent = `
         .drawer-link {
-          display: block;
+          /* This drawer IS the mobile navigation — these links are the main way a
+             phone user moves through Vintinuum, so they get the full 44px target.
+             flex+align-items keeps the label optically centred as height grows. */
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+          box-sizing: border-box;
           padding: 11px 14px;
           background: rgba(8,12,20,0.55);
           border: 1px solid rgba(255,255,255,0.08);
@@ -768,8 +834,10 @@
     if (auth.signedIn && auth.user) {
       nameEl.textContent = auth.user.name || auth.user.email || 'Friend';
       tierEl.textContent = 'tier · ' + (auth.user.tier || auth.tier || 'free');
-      signOutEl.style.display = 'block';
-      kickEl.style.display = 'block';
+      // 'flex' not 'block': these buttons use flex centring to hold the 44px touch
+      // floor. Re-showing them as block would drop the vertical centring.
+      signOutEl.style.display = 'flex';
+      kickEl.style.display = 'flex';
     } else {
       nameEl.textContent = 'Not signed in';
       tierEl.textContent = 'tier · guest';
@@ -890,13 +958,13 @@
         if (pill) {
           pill.style.padding = '5px 8px';
           pill.style.fontSize = '0.5rem';
-          pill.style.minHeight = '30px';
+          pill.style.minHeight = '44px';
           pill.style.letterSpacing = '0.10em';
         }
       });
       // Hide lore pill text on mobile, keep menu
       const lore = $('topLorePillLabel');
-      if (lore) lore.style.display = 'none';
+      if (lore) { lore.style.display = ''; lore.textContent = '✧'; }   // a glyph, never an empty pill
       // Compress brain/live pill labels even more on mobile
       const brainLabel = $('topBrainPillLabel');
       if (brainLabel) brainLabel.style.fontSize = '.42rem';
@@ -917,12 +985,12 @@
         if (pill) {
           pill.style.padding = '6px 11px';
           pill.style.fontSize = '0.55rem';
-          pill.style.minHeight = '32px';
+          pill.style.minHeight = '44px';
           pill.style.letterSpacing = '0.12em';
         }
       });
       const lore = $('topLorePillLabel');
-      if (lore) lore.style.display = '';
+      if (lore) { lore.style.display = ''; lore.textContent = 'LORE'; }
       const brainLabel = $('topBrainPillLabel');
       if (brainLabel) brainLabel.style.fontSize = '.45rem';
       const liveLabel = $('topLivePillLabel');
