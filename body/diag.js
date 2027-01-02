@@ -244,6 +244,8 @@
       '  background:rgba(18,18,28,.86);',
       '  border:1px solid rgba(180,150,240,.34);',
       '  border-radius:10px;padding:7px 10px;',
+      // The guest Begin control shares this row on the opposite side.
+      '  box-sizing:border-box;max-width:calc(100vw - 152px);overflow-wrap:anywhere;',
       '  box-shadow:0 6px 18px rgba(0,0,0,.4);',
       '  pointer-events:none;opacity:0;',
       '  transform:translateY(8px);',

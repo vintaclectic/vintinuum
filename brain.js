@@ -6724,7 +6724,11 @@ window.MIC = (() => {
   const btn = document.createElement('button');
   btn.id = 'micBtn';
   btn.title = 'Voice — click to activate. Say anything to your agent.';
-  btn.style.cssText = 'position:fixed;bottom:24px;left:108px;z-index:1000;background:rgba(6,10,18,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;color:rgba(218,228,255,0.7);transition:all .2s;padding:0;';
+  // 44px touch floor (mobile mandate): this is a primary voice control and was a
+  // 36px target on phones. VintDock derives the bottom-left stack from each
+  // element's real measured size, so growing it stays collision-managed — the
+  // neighbours re-flow around it rather than being overlapped.
+  btn.style.cssText = 'position:fixed;bottom:24px;left:108px;z-index:1000;background:rgba(6,10,18,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:rgba(218,228,255,0.7);transition:background .2s,box-shadow .2s,color .2s;padding:0;';
   btn.innerHTML = '🎤';
   document.body.appendChild(btn);
   // NO-COLLISION LAW (Vinta 2026-08-02): this sat at a hardcoded bottom:24/left:108.
@@ -47779,6 +47783,9 @@ const VINT_EXECUTE = (function() {
 
   document.addEventListener('click', function(e) {
     var el = e.target;
+    // The top bar closes by transform and resets its overlay in its own
+    // listener. Hiding this drawer here would prevent the next open.
+    if (el.id === 'topDrawerClose') return;
     if (!isCloseBtn(el)) return;
     e.stopPropagation();
 
@@ -50225,19 +50232,30 @@ const CONSCIOUSNESS_BRAIN = (() => {
     // Toggle button — top right
     _btn = document.createElement('div');
     _btn.id = 'consciousness-brain-btn';
-    _btn.style.cssText = 'position:fixed;top:14px;right:14px;z-index:99998;' +
+    _btn.style.cssText = 'position:fixed;top:74px;right:14px;z-index:99998;' +
       'width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;' +
-      'cursor:pointer;transition:all 0.3s ease;' +
+      'cursor:pointer;transition:background 0.3s ease,box-shadow 0.3s ease;' +
       'background:rgba(80,200,255,0.08);border:1px solid rgba(80,200,255,0.2);' +
       'font-size:18px;color:rgba(180,220,255,0.8);user-select:none;' +
       'box-shadow:0 0 20px rgba(80,200,255,0.08);';
     _btn.textContent = '◉';
     _btn.title = 'Consciousness — view the living mind';
-    // NO-COLLISION LAW (Vinta 2026-08-02): the hardcoded top:14/right:14 above is
-    // the exact corner mobile_shell.js's MIND pill claims (right:12, top:+10) on
+    // NO-COLLISION LAW (Vinta 2026-08-02): the hardcoded right:14 above is the
+    // exact corner mobile_shell.js's MIND pill claims (right:12, top:+10) on
     // coarse pointers — the two sat on top of each other at 320/375/768px. Hand
     // the corner to VintDock and let it stack them. Priority 20 puts this behind
     // the MIND pill (10), which is the page's primary navigation affordance.
+    //
+    // PRE-DOCK FALLBACK MUST BE COLLISION-SAFE (seat-2, task R44P7AU 2026-10-03):
+    // this UI is built on a setTimeout(…,3000) delay, so the node is appended to
+    // the DOM AFTER the dock's initial drain. VintDock.register() reflows it to
+    // ~74px (clear of #topShell's 56px bar + #topShellSeam) on the next frame,
+    // but for the frame between appendChild and that reflow the node renders at
+    // its own inline top. The old top:14 put that frame straight on top of
+    // #topShell — a flash in production and a race that made verify-no-collision
+    // flap (its own comment: "passed and failed on alternating runs"). top:74 is
+    // the dock's own answer, so the fallback position already clears the topbar;
+    // the dock still owns the final placement and overwrites this on reflow.
     try {
       if (window.VintDock) window.VintDock.register(_btn, { corner: 'tr', priority: 20, id: 'consciousness-brain-btn' });
     } catch (_) {}
@@ -51569,7 +51587,15 @@ const CONSCIOUSNESS_HUD = (() => {
     el.id = 'consciousness-hud';
     el.style.cssText = [
       'position:fixed',
-      'bottom:8px',
+      // PRE-DOCK FALLBACK MUST CLEAR THE BOTTOM STACK (seat-2, task R44P7AU
+      // 2026-10-03): this HUD mounts late and registers 'bc', so for the frame
+      // between appendChild and VintDock's coalesced reflow it renders at its own
+      // inline bottom. A bare bottom:8px put that frame in the same band as the
+      // bottom-left diag pill (a 34x6 flash that made verify-no-collision flap).
+      // Start it above the bottom columns using the dock's own published reach
+      // (default 56px before the first reflow publishes it); the dock still owns
+      // the final placement and overwrites this on reflow.
+      'bottom:calc(8px + var(--vint-dock-reach-bottom, 56px))',
       'left:50%',
       'transform:translateX(-50%)',
       'z-index:99990',
