@@ -5,7 +5,7 @@
      node dirrm-engine/build.mjs --check   exit 1 when DirHaven's player has moved on since the build
    DIRHAVEN_REPO (default ~/dirhaven) needs client/node_modules installed. */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
@@ -18,14 +18,30 @@ const REF = process.env.DIRHAVEN_REF || 'origin/main';
 const STAMP = join(HERE, 'dist', 'build.json');
 const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { maxBuffer: 1 << 30 });
 const sha = String(git('rev-parse', REF)).trim();
+// This checkout can be behind GitHub: ask GitHub, and never call an old player the latest.
+const branch = /^origin\/(.+)$/.exec(REF)?.[1];
+const newest = branch ? String(git('ls-remote', 'origin', `refs/heads/${branch}`)).split(/\s/)[0] : sha;
+if (newest !== sha) {
+  console.error(`${REPO} has ${REF} at ${sha.slice(0, 8)}, GitHub has ${newest.slice(0, 8) || 'no such branch'}. Run: git -C ${REPO} fetch origin`);
+  process.exit(2);
+}
 const tree = String(git('rev-parse', `${REF}:client/src/player`)).trim();
 
 if (process.argv.includes('--check')) {
   const have = existsSync(STAMP) ? JSON.parse(readFileSync(STAMP, 'utf8')) : {};
   const same = have.playerTree === tree;
+  if (same && contentOf() !== have.v) { console.log('BROKEN: dist is missing files or was edited by hand. Run: node dirrm-engine/build.mjs'); process.exit(1); }
   console.log(same ? `current: DirHaven's player is unchanged since ${have.dirhaven.slice(0, 8)}`
     : `STALE: built from ${String(have.dirhaven).slice(0, 8)}, DirHaven ${REF} is ${sha.slice(0, 8)} with a newer player. Run: node dirrm-engine/build.mjs`);
   process.exit(same ? 0 : 1);
+}
+
+/** One fingerprint for everything the page downloads, the lazy chunks included. */
+function contentOf() {
+  const h = createHash('sha256');
+  for (const f of ['dirrm-engine.js', 'dirrm-engine.css']) if (!existsSync(join(HERE, 'dist', f))) return null;
+  for (const f of readdirSync(join(HERE, 'dist')).filter((n) => n !== 'build.json').sort()) h.update(f).update(readFileSync(join(HERE, 'dist', f)));
+  return h.digest('hex').slice(0, 10);
 }
 
 const work = mkdtempSync(join(tmpdir(), 'dirrm-engine-'));
@@ -69,8 +85,7 @@ try {
   });
   if (!swapped) throw new Error("DirHaven's player no longer uses window.location.origin: check src/net.js before shipping this build");
   const js = readFileSync(join(HERE, 'dist/dirrm-engine.js'));
-  const css = readFileSync(join(HERE, 'dist/dirrm-engine.css'));
-  const v = createHash('sha256').update(js).update(css).digest('hex').slice(0, 10);
+  const v = contentOf();
   writeFileSync(STAMP, JSON.stringify({ dirhaven: sha, playerTree: tree, v }, null, 2) + '\n');
   // The page asks for the engine by its content, so a new build is never hidden by a cached one.
   const page = join(HERE, '..', 'dirrm-player.html');

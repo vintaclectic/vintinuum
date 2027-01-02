@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>DirRM Player</title>
-  <link rel="stylesheet" id="dirrm-engine-css" href="dirrm-engine/dist/dirrm-engine.css?v=2530928dbc" media="not all">
+  <link rel="stylesheet" id="dirrm-engine-css" href="dirrm-engine/dist/dirrm-engine.css?v=6e0ce7d48f" media="not all">
   <style id="dirrm-shell-css">
     :root {
       --dirrm-gold: #F5A623;
@@ -2806,7 +2806,7 @@
          player has no surface for: provider embeds, live calls and channels, DASH and 3D. */
       async _engine() {
         if (!this._engineLoad) {
-          this._engineLoad = import('./dirrm-engine/dist/dirrm-engine.js?v=2530928dbc').then(() => {
+          this._engineLoad = import('./dirrm-engine/dist/dirrm-engine.js?v=6e0ce7d48f').then(() => {
             const E = window.DirRMEngine;
             E.on((what, data) => this._onEngine(what, data));
             return E;

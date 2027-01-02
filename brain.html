@@ -3506,13 +3506,13 @@ window.addEventListener('message', function(e) {
         f.style.borderRadius = '16px';
         break;
       case 'mini':
-        f.style.width = 'min(380px, calc(100vw - 16px))'; f.style.height = '320px';
+        f.style.width = 'min(380px, calc(100vw - 16px))'; f.style.height = 'min(320px, calc(100svh - 28px))';
         f.style.bottom = '20px'; f.style.right = 'max(8px, min(20px, calc(100vw - 388px)))';
         f.style.top = 'auto'; f.style.left = 'auto';
         f.style.borderRadius = '16px';
         break;
       case 'pip':
-        f.style.width = 'min(320px, calc(100vw - 16px))'; f.style.height = '214px';
+        f.style.width = 'min(320px, calc(100vw - 16px))'; f.style.height = 'min(214px, calc(100svh - 28px))';
         f.style.bottom = '20px'; f.style.right = 'max(8px, min(20px, calc(100vw - 328px)))';
         f.style.top = 'auto'; f.style.left = 'auto';
         f.style.borderRadius = '12px';

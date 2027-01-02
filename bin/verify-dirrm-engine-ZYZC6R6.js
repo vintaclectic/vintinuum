@@ -135,13 +135,13 @@ function pdf(n) {
       await until(async () => { const s = await st(); return s && s.resolved !== null && s.type && s.pb !== 'loading'; }, 8000); await sleep(900);
       const c = await clash(); ok(`${file} at ${size.join('×')}`, !c.length, c.slice(0, 4).join(' | ') || undefined); await shot(`fit-${file}-${size[0]}`);
     }
-  for (const file of ['movie.mp4', 'song.mp3']) for (const [mode, w, h] of [['mini', 380, 320], ['mini', 304, 320], ['pip', 320, 214]]) {
+  for (const file of ['movie.mp4', 'song.mp3']) for (const [mode, w, h] of [['mini', 380, 320], ['mini', 304, 320], ['mini', 380, 292], ['pip', 320, 214]]) {
     await open(file, {}, [w, h]); await until(async () => (await st())?.t > 0.3); await page.evaluate((m) => window.DirRM.setMode(m), mode); await sleep(700);
     const c = await clash(), full = await page.evaluate(() => { const r = document.querySelector('.dirrm-mini-player, .dirrm-pip-player').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight; });
     ok(`${file}, ${mode} card fills a ${w}×${h} frame`, full && !c.length, c.slice(0, 4).join(' | ') || undefined);
   }
   console.log('\nThe floating player other pages open (dirrm-launch.js)');
-  for (const [w, h] of [[320, 568], [375, 667], [768, 1024], [1280, 800], [1920, 1080]]) {
+  for (const [w, h] of [[320, 568], [375, 667], [568, 320], [768, 1024], [1280, 800], [1920, 1080]]) {
     await page.setViewport({ width: w, height: h }); await page.goto(BASE + 'host');
     await page.evaluate((u) => window.dirrmLaunch.open({ url: u, title: 'Movie' }).then((x) => { window.H = x; }), BASE + 'local/movie.mp4');
     const inner = await until(() => page.frames().find((x) => /dirrm-player/.test(x.url())));
