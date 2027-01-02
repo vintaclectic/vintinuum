@@ -31,7 +31,8 @@
 // The Arcade is not only Agentis gaming. It is the HALL: the one diegetic place
 // in the world from which every side-engine is reachable, so that "walk to it"
 // is literal and there is exactly ONE such place instead of a launcher per
-// engine sprouting on the rail forever. It holds three doors today:
+// engine sprouting on the rail forever. It holds four doors today
+// (the fourth, THE TOWN, opens town.html: K7D2DBZ):
 //
 //   · AGENTIS GAMING — the cabinets, above. Native. Zero network.
 //   · THE DIRHAVEN APP — hands off to body/world/dirhaven-door.js, which
@@ -764,6 +765,18 @@
     rl.appendChild(rlt);
     rl.onclick = function () { playReel(); };
     doors.appendChild(rl);
+
+    // The town the citizens are building: a page of its own, so it gets the whole screen.
+    var tw = el('button', 'ar-door');
+    tw.type = 'button';
+    tw.id = 'arDoorTown';
+    tw.appendChild(el('span', 'ar-dg', '⌂'));
+    var twt = el('div', 'ar-dt');
+    twt.appendChild(el('div', 'ar-dn', 'the town'));
+    twt.appendChild(el('div', 'ar-ds', 'what the citizens are building'));
+    tw.appendChild(twt);
+    tw.onclick = function () { location.href = 'town.html'; };
+    doors.appendChild(tw);
 
     _body.appendChild(doors);
 

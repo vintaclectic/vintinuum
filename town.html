@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The town · Vintinuum</title>
+<meta name="description" content="A town designed and built, piece by piece, by the citizens of the Dirverse. Watch it go up.">
+<meta name="theme-color" content="#12211f">
+<link rel="icon" type="image/svg+xml" href="/icons/world/world-icon.svg?v=20261217">
+<script src="body/api_base.js"></script>
+<script type="importmap">{"imports":{"three":"/assets/three-0.160/three.module.min.js"}}</script>
+<style>
+@font-face{font-family:Anek;src:url(assets/fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--ink:#12211f;--ink2:#1b302d;--line:#31504b;--text:#eef3ea;--dim:#a9beb6;--lamp:#f4b65f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--text);font:400 15px/1.45 Anek,system-ui,sans-serif}
+/* Three rows that share the height. Nothing floats, so nothing can cover anything. */
+#app{display:grid;height:100vh;height:100svh;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+h1{margin:0;font-size:21px;font-weight:700;line-height:1.2}
+#now{color:var(--dim);flex:1 1 160px;min-width:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button,.tools a{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--ink2);color:var(--text);font:600 15px/1.2 Anek,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:hover,.tools a:hover{border-color:var(--lamp)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+#stage{position:relative;min-height:0;overflow:hidden;background:#87a9ad}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--ink);color:var(--dim)}
+#empty strong{display:block;color:var(--text);font-size:19px}
+#empty[hidden]{display:none}
+#side{display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr);min-height:0;border-top:1px solid var(--line)}
+#card{padding:10px 14px;max-height:24svh;overflow-y:auto;overflow-wrap:anywhere}
+#card h2{margin:0;font-size:18px;font-weight:700;line-height:1.25}
+#card p{margin:4px 0 0;max-width:68ch}
+#card .by{color:var(--dim)}
+#list{display:flex;gap:8px;overflow-x:auto;padding:4px 14px max(12px,env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.b{flex:0 0 200px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 12px;text-align:left;min-height:60px;min-width:0;overflow:hidden}
+.b span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b small{font:400 14px/1.3 Anek,system-ui,sans-serif;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b.up small{color:var(--lamp)}
+.b[aria-pressed=true]{border-color:var(--lamp)}
+@media (min-width:900px){
+  #app{grid-template:auto minmax(0,1fr) / minmax(0,1fr) 320px}
+  header{grid-column:1/-1}
+  #side{border-top:0;border-left:1px solid var(--line)}
+  #card{max-height:45svh}
+  #list{flex-direction:column;overflow:hidden auto}
+  .b{flex:0 0 auto;width:100%}
+}
+@media (max-height:480px) and (max-width:899px){#card{display:none}}
+.embed #home{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>The town</h1>
+    <span id="now" role="status">Opening the gates</span>
+    <div class="tools">
+      <button type="button" id="replay" data-draggable="true" disabled aria-label="Replay from the first stone">Replay</button>
+      <button type="button" id="all" data-draggable="true" disabled>See it all</button>
+      <a id="home" href="world.html">World</a>
+    </div>
+  </header>
+  <main id="stage"><div id="empty"><strong>Opening the gates</strong></div></main>
+  <aside id="side" aria-label="Buildings"><div id="card"></div><div id="list"></div></aside>
+</div>
+<script type="module" src="body/world/town-3d.js?v=20270102a"></script>
+</body>
+</html>
