@@ -324,15 +324,33 @@
       height: 100%;
       background: #000;
       display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
     .dirrm-embed iframe {
       width: 100%;
-      height: 100%;
+      flex: 1 1 0;
+      min-height: 0;
       border: 0;
       display: block;
     }
+
+    /* Sits under the frame, in its own row, only while the frame is slow */
+    .dirrm-embed-slow {
+      flex: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--dirrm-text-muted);
+      background: #0d0b08;
+    }
+
+    .dirrm-embed-slow a { color: #f5a623; padding: 6px 0; }
 
     /* 3D model viewer */
     .dirrm-model-wrap {
@@ -3541,13 +3559,25 @@
           if (!usable) return framingRefused();
           settled = true;
           clearGuard();
+          wrap.querySelector('.dirrm-embed-slow')?.remove();
         });
         iframe.addEventListener('error', framingRefused);
 
-        // Bounded: if the frame never loads at all, stop waiting and be honest.
+        // A slow frame is not a refused one: a blocked frame fires `load` too, so
+        // time alone proves nothing. Show whatever has painted, and if it is still
+        // going later, add a way out under the frame. Never throw the frame away.
         clearGuard();
         this._embedGuard = setTimeout(() => {
-          if (!settled) framingRefused();
+          if (settled) return;
+          this.loading.style.display = 'none';
+          this._embedGuard = setTimeout(() => {
+            if (settled) return;
+            const bar = document.createElement('div');
+            bar.className = 'dirrm-embed-slow';
+            bar.innerHTML = `<span>${this.escapeHtml(embed.kind)} is taking a while to load.</span>
+              <a href="${this.escapeHtml(url)}" target="_blank" rel="noopener">Open on ${this.escapeHtml(embed.kind)}</a>`;
+            wrap.appendChild(bar);
+          }, 10000);
         }, 4500);
 
         wrap.appendChild(iframe);

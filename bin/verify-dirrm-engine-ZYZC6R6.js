@@ -64,6 +64,7 @@ function pdf(n) {
   require(process.env.LANES || API_REPO + '/dirrm-lanes.js')(api);
   const files = express(); files.use(express.static(TMP, { setHeaders: (r, p) => { if (/noext$/.test(p)) r.type('video/mp4'); } }));
   const site = express(); site.use(express.static(ROOT)); site.use('/local', express.static(TMP));
+  site.get('/slow-embed', (q, r) => setTimeout(() => r.send('<body>here now'), 19000));
   site.get('/host', (q, r) => r.send('<!doctype html><meta name=viewport content="width=device-width"><body><script>window.__VINTINUUM_API_BASE=' + JSON.stringify(API) + '</script><script src="/dirrm-launch.js"></script>'));
   const S = await listen(site), P = await listen(api), FP = await listen(files);
   const BASE = `http://127.0.0.1:${S}/`, API = `http://127.0.0.1:${P}`, FILES = `http://files.test:${FP}/`;
@@ -113,6 +114,13 @@ function pdf(n) {
   await page.evaluate(() => window.DirRM.load('https://www.youtube.com/watch?v=aqz-KE-bpKQ', 'YT')); await sleep(800);
   ok('a YouTube link still gets the embed, and the file stops', await page.evaluate(() => !!document.querySelector('.dirrm-embed iframe') && !window.DirRMEngine.store.get().item && getComputedStyle(document.getElementById('dirrm-player')).display !== 'none'));
   await shot('youtube');
+  // A provider that answers slowly is not a refusal: hold the frame back past every timer, then let it through.
+  await page.evaluate(() => { window.__detect = player.detectEmbed; player.detectEmbed = () => ({ kind: 'YouTube', embedUrl: '/slow-embed' }); });
+  await page.evaluate(() => window.DirRM.load('https://www.youtube.com/watch?v=slow0000000', 'Slow'));
+  await sleep(16000);
+  ok('a slow embed is kept, with a way out under it', await page.evaluate(() => { const i = document.querySelector('.dirrm-embed iframe'), b = document.querySelector('.dirrm-embed-slow'); return !!i && !!b && i.getBoundingClientRect().height > 50 && b.getBoundingClientRect().top >= i.getBoundingClientRect().bottom - 1 && !document.querySelector('.dirrm-info-card'); }));
+  ok('once it arrives the notice goes and it stays', await until(() => page.evaluate(() => !!document.querySelector('.dirrm-embed iframe') && !document.querySelector('.dirrm-embed-slow')), 15000));
+  await page.evaluate(() => { player.detectEmbed = window.__detect; });
   await page.evaluate((u) => window.DirRM.load(u + 'movie.mp4'), FILES);
   ok('and back to a file', await until(async () => (await st())?.t > 0.5));
   console.log('\nLinks and the queue');
