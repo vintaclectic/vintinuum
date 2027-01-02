@@ -1202,20 +1202,20 @@ window.addEventListener('message', function(e) {
         f.style.borderRadius = '0';
         break;
       case 'main':
-        f.style.width = '860px'; f.style.height = '520px';
-        f.style.top = '60px'; f.style.right = '20px';
+        f.style.width = 'min(860px, calc(100vw - 16px))'; f.style.height = 'min(520px, calc(100svh - 76px))';
+        f.style.top = '60px'; f.style.right = 'max(8px, min(20px, calc((100vw - 860px) / 2)))';
         f.style.left = 'auto'; f.style.bottom = 'auto';
         f.style.borderRadius = '16px';
         break;
       case 'mini':
-        f.style.width = '380px'; f.style.height = '180px';
-        f.style.bottom = '20px'; f.style.right = '20px';
+        f.style.width = 'min(380px, calc(100vw - 16px))'; f.style.height = 'min(320px, calc(100svh - 28px))';
+        f.style.bottom = '20px'; f.style.right = 'max(8px, min(20px, calc(100vw - 388px)))';
         f.style.top = 'auto'; f.style.left = 'auto';
         f.style.borderRadius = '16px';
         break;
       case 'pip':
-        f.style.width = '320px'; f.style.height = '180px';
-        f.style.bottom = '20px'; f.style.right = '20px';
+        f.style.width = 'min(320px, calc(100vw - 16px))'; f.style.height = 'min(214px, calc(100svh - 28px))';
+        f.style.bottom = '20px'; f.style.right = 'max(8px, min(20px, calc(100vw - 328px)))';
         f.style.top = 'auto'; f.style.left = 'auto';
         f.style.borderRadius = '12px';
         break;

@@ -292,11 +292,14 @@ updated in dirhaven app all across and everywhere media is played in
 vintinuum across all its mediums extensions and all"**
 
 ### The canonical player
-- Source of truth: `~/vintinuum/dirrm-player.html` (105 KB, version with 5 visualizers + 4 modes + full mediatype coverage)
-- Live URL: `https://vintinuum.com/dirrm-player.html`
-- Modes: `main` (860×520), `mini` (380px), `pip` (corner overlay), `theater` (fullscreen)
-- Visualizers (audio): `bars`, `wave`, `radial`, `mirror`, `particles`
-- Mediatypes: video, audio, image, pdf, ebook, stream (HLS/DASH), 3d-model, document, iframe-embed, text — every type DirHaven's open-directory crawler can encounter.
+- **The player is DirHaven's own** (`~/dirhaven/client/src/player`), built into `dirrm-engine/dist/` and loaded by `dirrm-player.html` (task ZYZC6R6). Never edit `dist/` or copy the player's code by hand: change it in DirHaven, then rebuild.
+- **Update to the latest DirHaven player:** `node dirrm-engine/build.mjs` (add `--check` to only ask whether the build is stale), then `node bin/verify-dirrm-engine-ZYZC6R6.js`, commit `dirrm-engine/dist` and `dirrm-player.html`. `dirrm-engine/dist/build.json` names the DirHaven commit that is live.
+- `dirrm-engine/src/` holds only what DirHaven's app does around its player: where files are fetched, favorites on this device, the window fit.
+- `dirrm-player.html` itself still shows what that player has no surface for: provider embeds (YouTube, Twitch…), live calls, Kick and TikTok live, yt-dlp links, DASH, 3D models. It is also the fallback if the build fails to load.
+- **Lanes on the brain** (`vintinuum-api/dirrm-lanes.js`): `/api/proxy-media` (file with CORS and Range, playlists, `fixed=1` video conversion, `convert=audio`), `/api/dirrm/probe`, `/api/dumps/qualities`. Conversion tops out at 720p and answers 429 when the box is busy. Checked by `bin/verify-dirrm-lanes-ZYZC6R6.js` there.
+- Live URL: `https://vintinuum.com/dirrm-player.html` (drop-a-file page: `/dirrm.html`)
+- Modes: `main` (860×520), `mini` (380×320), `pip` (320×214), `theater` (fullscreen); mini and pip fill a frame of that size.
+- Torrents and magnets play only in the DirRm desktop app; the extension hands them over.
 
 ### The standing order
 **Anywhere in Vintinuum that plays or could play media → route through DirRM.** No `<video>` or `<audio>` tag should appear in any new UI surface. No second player implementation should exist anywhere. The canonical player handles everything.
@@ -327,7 +330,7 @@ Inbound events from player: `ready`, `playStarted`, `progress`, `mediaEnded`, `m
 ### Already-routed surfaces (do not duplicate)
 - `~/vintinuum/brain.html` → iframe + postMessage
 - `~/vintinuum/jarvis.html` → iframe + postMessage
-- `~/vintinuum-extension/background.js` (context menus) → `cmdPlayInDirRM` → popup window
+- `~/vintinuum-extension/background.js` (context menus) → `cmdPlayInDirRM` → popup window on vintinuum.com (magnets → desktop app)
 - `~/vintinuum-extension/sidepanel/panel.js` (media grab list) → `VINTINUUM_CMD: PLAY_IN_DIRRM`
 
 ### Surfaces to add to (todo or in progress)

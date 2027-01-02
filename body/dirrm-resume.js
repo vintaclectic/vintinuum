@@ -36,11 +36,15 @@
 
   let T = null, first = true, closed = false;
 
+  // DirHaven's player (ZYZC6R6) keeps its own clock: a converted stream starts at 0 wherever it was asked to
+  // begin, and only the player can seek it. Its book, comic and PDF readers remember their own page.
+  const eng = () => p._engineOn && window.DirRMEngine;
   const fresh = sel => [...p.mediaContainer.querySelectorAll(sel)].find(n => !T.stale.has(n)) || null;
   function find() {
     let el = p.mediaElement;
     if (!el || !el.isConnected || T.stale.has(el)) el = fresh('video,audio');
     if (el) return { kind: 'media', el };
+    if (eng()) return (el = document.querySelector('#dirrm-engine [data-dirrm-text]')) ? { kind: 'text', el } : null;
     if ((el = fresh('.dirrm-embed iframe'))) return { kind: 'embed', el };
     if ((el = fresh('.dirrm-document-viewer iframe'))) return { kind: 'pdf', el };
     if ((el = fresh('.dirrm-text-body'))) return { kind: 'text', el };
@@ -120,6 +124,10 @@
     if (f.kind === 'media') {
       const el = f.el;
       if (el.readyState < 1) return null;
+      if (eng()) {
+        const s = eng().store.get();
+        return s.durationSec > 0 ? { kind: 'media', t: s.timeSec, paused: T.wantPlay ? false : el.paused, rate: el.playbackRate, ended: el.ended } : null;
+      }
       const hls = p._hls, lv = hls && hls.media === el && hls.levels && hls.levels[hls.currentLevel];
       if (!isFinite(el.duration) || (lv && lv.details && lv.details.live)) return null;
       return { kind: 'media', t: el.currentTime, paused: T.wantPlay ? false : el.paused, rate: el.playbackRate, ended: el.ended };
@@ -162,6 +170,9 @@
     }
     if (el.readyState < 1) return false;
     if (!T.m.sought) {
+      if (eng() && eng().store.get().resolved && eng().store.get().resolved.transcodeStartSec !== undefined) {
+        T.m.sought = Date.now(); eng().seekTo(pos.t); return false;
+      }
       const s = el.seekable, end = s.length ? s.end(s.length - 1) : 0;
       if (end < pos.t - 1 && !late) return false;     // not reachable yet (buffering, no ranges)
       el.currentTime = Math.min(pos.t, Math.max(0, el.duration - 0.05));
@@ -172,7 +183,7 @@
     if (pos.paused) {
       if (el.readyState >= 3) T.m.hold();
       if (!T.m.free && (!el.paused || Date.now() - (T.m.held || T.m.sought + 2000) < 1000)) return false;
-      if (!T.m.free) el.currentTime = Math.min(pos.t, Math.max(0, el.duration - 0.05));
+      if (!T.m.free && !eng()) el.currentTime = Math.min(pos.t, Math.max(0, el.duration - 0.05));
       el.muted = !!p.isMuted; el.volume = p.volume;
       return true;
     }
@@ -218,6 +229,7 @@
       if (typeof T.vol === 'number') {
         p.volume = T.vol; if (p.volumeFill) p.volumeFill.style.width = (T.vol * 100) + '%';
         if (f.kind === 'media') f.el.volume = T.vol;
+        if (eng()) eng().store.set({ volume: T.vol });
       }
       if (f.kind === 'embed') embedAttach(f, pos);
       if (f.kind === 'pdf') pdfAttach(f, pos);

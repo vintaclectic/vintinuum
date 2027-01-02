@@ -330,9 +330,13 @@
         // Filter: only accept messages that look like they came from a dirrm player.
         const data = event.data || {};
         if (!data || typeof data !== 'object' || !data.action) return;
+        if (surface === 'iframe' && iframe && event.source !== iframe.contentWindow) return;
         // Inbound events from player: modeChanged, playerClosed, mediaEnded, ready
         if (data.action === 'modeChanged') emit('modeChanged', data.mode);
-        else if (data.action === 'playerClosed') { emit('playerClosed'); closed = true; }
+        else if (data.action === 'playerClosed') {
+          closed = true; emit('playerClosed');
+          (listeners.get('__cleanup') || []).forEach((fn) => fn());
+        }
         else if (data.action === 'mediaEnded') emit('mediaEnded', data);
         else if (data.action === 'queued') emit('queued', data);
         else if (data.action === 'ready') emit('ready', data);
@@ -615,13 +619,36 @@
                  + 'clipboard-write; accelerometer; gyroscope; web-share';
     iframe.style.cssText = embedIn && embedIn.appendChild
       ? 'width:100%;height:100%;border:none;border-radius:14px;background:transparent;'
-      : 'position:fixed;bottom:20px;right:20px;width:520px;height:340px;border:none;z-index:9998;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 1px rgba(245,166,35,0.3);pointer-events:auto;background:transparent;';
+      : 'position:fixed;border:none;z-index:9998;box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 1px rgba(245,166,35,0.3);pointer-events:auto;background:transparent;';
+    const floating = !(embedIn && embedIn.appendChild);
+    if (floating) fitFloating(iframe, mode);
     const parent = (embedIn && embedIn.appendChild) ? embedIn : document.body;
     parent.appendChild(iframe);
 
     const handle = createHandle({ surface, iframe, popupWin: null, target: iframe });
     activePlayers.set(parent, handle);
+    if (floating) {
+      // Nobody else owns this frame: it follows the player's size buttons, and goes when the player is closed.
+      handle.on('modeChanged', (m) => fitFloating(iframe, m));
+      handle.on('playerClosed', () => iframe.remove());
+    }
     return handle;
+  }
+
+  // The floating frame is the player's window, so it takes the size the player's own card has in
+  // each mode, and never more than the screen has.
+  const FLOAT = { main: [520, 340], mini: [380, 320], pip: [320, 214] };
+  function fitFloating(iframe, mode) {
+    const s = iframe.style, size = FLOAT[mode];
+    if (mode === 'theater') {
+      Object.assign(s, { inset: '0', width: '100vw', height: '100svh', borderRadius: '0' });
+      return;
+    }
+    const [w, h] = size || FLOAT.main;
+    Object.assign(s, {
+      inset: 'auto', bottom: '20px', right: `max(8px, min(20px, calc(100vw - ${w + 8}px)))`,
+      width: `min(${w}px, calc(100vw - 16px))`, height: `min(${h}px, calc(100svh - 28px))`, borderRadius: '16px',
+    });
   }
 
   // ── CONVENIENCE: play a single URL with default settings ──────────────────

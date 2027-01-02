@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>DirRM Player</title>
-  <style>
+  <link rel="stylesheet" id="dirrm-engine-css" href="dirrm-engine/dist/dirrm-engine.css?v=c3bbbb5442" media="not all">
+  <style id="dirrm-shell-css">
     :root {
       --dirrm-gold: #F5A623;
       --dirrm-gold-dim: rgba(245, 166, 35, 0.6);
@@ -323,15 +324,37 @@
       height: 100%;
       background: #000;
       display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
     .dirrm-embed iframe {
       width: 100%;
-      height: 100%;
+      flex: 1 1 0;
+      min-height: 0;
       border: 0;
       display: block;
     }
+
+    /* An embed has its own controls: our shortcuts do not reach into it */
+    .dirrm-media-container:has(.dirrm-embed) .dirrm-kbd-legend { display: none !important; }
+    .dirrm-subtitle:empty { display: none; }
+
+    /* Sits under the frame, in its own row, only while the frame is slow */
+    .dirrm-embed-slow {
+      flex: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--dirrm-text-muted);
+      background: #0d0b08;
+    }
+
+    .dirrm-embed-slow a { color: #f5a623; padding: 6px 0; }
 
     /* 3D model viewer */
     .dirrm-model-wrap {
@@ -1570,8 +1593,14 @@
     /* Narrowest phones: the right cluster now carries 9 controls (8 + the new
        handoff button; viz makes 9 for audio). Compact it uniformly so it can
        NEVER overflow the titlebar at 320px — No-Collision wins over spacing.
-       Worst case (viz visible, 9 btns): 9*30 + 8*4 gaps + 16 padding = 318 < 320. */
+       Worst case (viz visible, 7 btns): 7*30 + 6*4 gaps + 16 padding = 250 < 320.
+       The window already fills a phone, so its bigger/smaller buttons go and the
+       title gets their room. */
+    @media (max-width: 480px) {
+      #btn-size-up, #btn-size-down { display: none; }
+    }
     @media (max-width: 400px) {
+      .dirrm-titlebar-left .dirrm-type-badge { display: none !important; }
       .dirrm-titlebar { padding-left: 8px; padding-right: 8px; }
       .dirrm-titlebar-right { gap: 4px; }
       .dirrm-titlebar-right .dirrm-btn,
@@ -1583,30 +1612,6 @@
       }
     }
 
-    /* Platform badge */
-    #dirrm-platform-badge {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      font-size: 8px;
-      font-family: 'JetBrains Mono', monospace, sans-serif;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(0,0,0,0.6);
-      z-index: 15;
-      pointer-events: none;
-      display: none;
-      line-height: 1.4;
-    }
-    #dirrm-platform-badge[data-platform="youtube"] { color: #ff4444; display: block; }
-    #dirrm-platform-badge[data-platform="tiktok"]  { color: #25f4ee; display: block; }
-    #dirrm-platform-badge[data-platform="twitch"]  { color: #9146ff; display: block; }
-    #dirrm-platform-badge[data-platform="direct"]  { color: #4ecdc4; display: block; }
-    #dirrm-platform-badge[data-platform="audio"]   { color: #f7b731; display: block; }
-    #dirrm-platform-badge[data-platform="embed"]   { color: #aaa;    display: block; }
 
     /* ============================================
        EXTERNAL-PLAYER HANDOFF OVERLAY
@@ -1753,9 +1758,6 @@
         <button class="dirrm-btn" id="btn-size-up" title="Larger (OG size +)">
           <span class="icon">＋</span>
         </button>
-        <button class="dirrm-btn" id="btn-theater" title="Theater Mode">
-          <span class="icon">▣</span>
-        </button>
         <button class="dirrm-btn" id="btn-pip" title="Picture in Picture">
           <span class="icon">⧉</span>
         </button>
@@ -1808,7 +1810,6 @@
         <div class="dirrm-loading-text">Loading media...</div>
       </div>
       <!-- Platform badge — top-right corner of media area -->
-      <div id="dirrm-platform-badge"></div>
       <!-- Media element will be injected here -->
       <div class="dirrm-kbd-legend" id="kbd-legend" aria-hidden="true">
         <span><kbd>Space</kbd>/<kbd>K</kbd> play</span>
@@ -2172,6 +2173,8 @@
         if (!url || /^blob:|^data:|^magnet:/i.test(url)) return '';
         try {
           const u = new URL(url, location.href);
+          // A link may come from any page: javascript: and the like are never media.
+          if (!/^(https?|file|dante|rtsp|rtmps?):$/i.test(u.protocol)) return 'This kind of link cannot be played.';
           if (!/^https?:$/i.test(u.protocol)) return '';
           let decoded;
           try {
@@ -2263,6 +2266,10 @@
       _attachTelemetry(el) {
         if (!el || !this._playSession) return;
         const s = this._playSession;
+        // One element can play several files: the session before this one stops listening.
+        if (this._telemetryOff) this._telemetryOff.abort();
+        const { signal } = this._telemetryOff = new AbortController();
+        s.el = el;
         const tick = () => {
           const now = Date.now();
           if (s.lastTick && !el.paused) {
@@ -2277,17 +2284,25 @@
             if (pct > s.maxProgressPct) s.maxProgressPct = pct;
           }
         };
-        el.addEventListener('play',  () => { s.lastTick = Date.now(); this._postPlayEvent('start', { position: el.currentTime }); });
-        el.addEventListener('timeupdate', tick);
-        el.addEventListener('pause', () => { tick(); /* pause is not an end */ });
-        el.addEventListener('ended', () => { tick(); s.ended = true; this._postPlayEvent('end', { position: el.currentTime, duration: el.duration }); });
+        const begun = () => {
+          const again = s.begunAt && Date.now() - s.begunAt < 8000;   // the converter reloading the same file
+          s.lastTick = s.begunAt = Date.now();
+          if (!again) this._postPlayEvent('start', { position: el.currentTime });
+        };
+        el.addEventListener('play', begun, { signal });
+        if (!el.paused) {   // its 'play' came before we got here
+          if (el.readyState > 2) begun(); else el.addEventListener('playing', begun, { once: true, signal });
+        }
+        el.addEventListener('timeupdate', tick, { signal });
+        el.addEventListener('pause', () => { tick(); /* pause is not an end */ }, { signal });
+        el.addEventListener('ended', () => { tick(); s.ended = true; this._postPlayEvent('end', { position: el.currentTime, duration: el.duration }); }, { signal });
 
         // ── SEEK capture (taste signal): 'seeking' marks the FROM, 'seeked' the TO.
         el.addEventListener('seeking', () => {
           // currentTime has already moved by 'seeking', so use the last known
           // play position as FROM. We snapshot it on each tick via lastPos.
           s.seekFrom = (s._lastPos != null) ? s._lastPos : el.currentTime;
-        });
+        }, { signal });
         el.addEventListener('seeked', () => {
           const to = el.currentTime;
           const from = (s.seekFrom != null) ? s.seekFrom : to;
@@ -2298,9 +2313,9 @@
           // Replay detection: jumped back near start after watching >50%.
           if (to < 3 && s.maxProgressPct > 0.5) s.replayCount++;
           s.seekFrom = null;
-        });
+        }, { signal });
         // Keep a running last-known position for accurate seek FROM.
-        el.addEventListener('timeupdate', () => { if (!el.seeking) s._lastPos = el.currentTime; });
+        el.addEventListener('timeupdate', () => { if (!el.seeking) s._lastPos = el.currentTime; }, { signal });
 
         // Abandoned: tab close / navigation while still watching ≥10s. Record
         // the abandon position so the brain learns WHERE people bail.
@@ -2645,9 +2660,12 @@
       }
 
       async loadMedia(url, title, type) {
+        // The cards below write the address into HTML. Encoded, it is the same address and only that.
+        if (url) url = String(url).replace(/["<>`]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
         const resolvedTitle = title || this.extractTitle(url);
         const blocked = this._suspiciousPublicMediaReason(url, resolvedTitle);
         if (blocked) {
+          this._engineOff();
           this.mediaTitle.textContent = resolvedTitle;
           this.mediaSubtitle.textContent = '';
           this.setBadge(null);
@@ -2723,6 +2741,11 @@
         if (this._embedGuard) { clearTimeout(this._embedGuard); this._embedGuard = null; }
         this.mediaElement = null;
 
+        const engineType = await this._engineType(url, resolvedTitle, type);
+        if (this._lastUrl !== url) return;               // something newer was opened meanwhile
+        if (engineType && await this._engineOpen(url, resolvedTitle, engineType)) return;
+        this._engineOff();
+
         try {
           switch (this.mediaType) {
             case 'live':
@@ -2779,11 +2802,121 @@
           this.showErrorCard(url, err && err.message ? err.message : 'Could not load this media.');
         }
         // Update platform badge
-        this._updatePlatformBadge(url);
+      }
+
+      /* ── DIRHAVEN'S PLAYER (task ZYZC6R6) ─────────────────────────────────────
+         Files are played by the DirRM player from the DirHaven app itself, built from its
+         source into dirrm-engine/dist (see dirrm-engine/build.mjs). This page keeps what that
+         player has no surface for: provider embeds, live calls and channels, DASH and 3D. */
+      async _engine() {
+        if (!this._engineLoad) {
+          this._engineLoad = import('./dirrm-engine/dist/dirrm-engine.js?v=c3bbbb5442').then(() => {
+            const E = window.DirRMEngine;
+            E.on((what, data) => this._onEngine(what, data));
+            return E;
+          }).catch((err) => {
+            console.error('[DirRM] DirHaven player did not load, using the built-in one:', err);
+            this._engineLoad = null;
+            return null;
+          });
+        }
+        return this._engineLoad;
+      }
+
+      /** The kind DirHaven's player should show this as, or null when it belongs to this page. */
+      async _engineType(url, title, type) {
+        const t = this.mediaType;
+        if (['live', 'embed', 'model', 'torrent', 'tiktok-live', 'kick-live', 'ytdlp'].includes(t)) return null;
+        if (!url || /\.mpd(\?|#|$)/i.test(url)) return null;
+        const E = await this._engine();
+        if (!E) return null;
+        const kind = E.kindOf(url, title);
+        if (kind) return kind;
+        if (t && t !== 'unknown') return t === 'stream' ? 'video' : (t === 'pdf' && type !== 'pdf' ? null : t);
+        // No extension to go by: ask what the server calls it.
+        try {
+          const r = await fetch(this._shouldProxyUpfront(url) ? this._proxify(url) : url, { headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(8000) });
+          const mime = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+          try { r.body && r.body.cancel(); } catch (_) {}
+          if (!r.ok) return null;
+          if (/mpegurl/.test(mime)) return null;
+          const major = mime.split('/')[0];
+          if (['video', 'audio', 'image'].includes(major)) return major;
+          if (mime === 'application/pdf') return 'pdf';
+          if (mime === 'application/epub+zip') return 'ebook';
+          if (mime === 'text/plain' || mime === 'application/json') return 'text';
+        } catch (_) {}
+        return null;
+      }
+
+      async _engineOpen(url, title, type) {
+        const E = await this._engine();
+        if (!E) return false;
+        document.getElementById('dirrm-shell-css').media = 'not all';
+        document.getElementById('dirrm-engine-css').media = 'all';
+        this.player.hidden = true;
+        this.player.style.display = 'none';
+        this._engineOn = true;
+        this.mediaType = type;
+        if (this._playSession) this._playSession.type = type;
+        document.title = title + ' · DirRM Player';
+        E.open({ url, title, type, mode: this.mode || 'main' });
+        return true;
+      }
+
+      _engineOff() {
+        if (!this._engineOn) return;
+        this._engineOn = false;
+        this.mediaElement = null;
+        // What was queued there still plays, after whatever this page shows now.
+        this._queue.unshift(...window.DirRMEngine.close().map(({ url, title, type }) => ({ url, title, type })));
+        this._renderQueue();
+        document.getElementById('dirrm-engine-css').media = 'not all';
+        document.getElementById('dirrm-shell-css').media = 'all';
+        this.player.hidden = false;
+        this.player.style.display = '';
+      }
+
+      _onEngine(what, data) {
+        if (!this._engineOn) return;
+        if (what === 'mode') this._announceMode(data);
+        else if (what === 'volume') { this.volume = data.volume; this.isMuted = data.muted; }
+        else if (what === 'next') { if (this._queue.length) this._playNextQueued(); else this.next(); }
+        else if (what === 'prev') this.prev();
+        else if (what === 'ended') {
+          window.parent?.postMessage({ action: 'mediaEnded' }, '*');
+          this._playNextQueued();
+        }
+        else if (what === 'close') this.close();
+        else if (what === 'media') {
+          const item = data.item;
+          if (!item) return;
+          // The player moved on by itself (its queue, a file inside an archive).
+          if (item.url !== this._lastUrl) {
+            this._lastUrl = item.url; this._lastTitle = item.title; this.mediaType = item.type;
+            this._newPlaySession(item.url, item.title, item.type);
+            document.title = item.title + ' · DirRM Player';
+          }
+          if (data.el) {
+            this.mediaElement = data.el;
+            if (this._playSession && this._playSession.el !== data.el) this._attachTelemetry(data.el);
+          } else {
+            this.mediaElement = null;
+            const s = this._playSession;
+            if (s && !s.opened) { s.opened = true; this._postPlayEvent('start'); }
+          }
+        }
       }
 
       enqueueMedia(url, title, type) {
         if (!url && type !== 'live') return;
+        if (this._engineOn && window.DirRMEngine.kindOf(url, title)) {
+          const E = window.DirRMEngine, t = title || this.extractTitle(url);
+          if (this._suspiciousPublicMediaReason(url, t)) return;
+          E.enqueue({ url, title: t, type });
+          window.parent?.postMessage({ action: 'queued', title: t, queueLength: E.store.get().queue.length + this._queue.length }, '*');
+          return;
+        }
         const entry = { url, title: title || this.extractTitle(url), type: type || this.detectMediaType(url) };
         if (this._queue.some(item => item.url === entry.url && item.title === entry.title)) return;
         this._queue.push(entry);
@@ -2820,30 +2953,6 @@
         this.mediaContainer.querySelectorAll('.dirrm-audio-visualizer').forEach(el => el.remove());
       }
 
-      _updatePlatformBadge(url) {
-        const badge = document.getElementById('dirrm-platform-badge');
-        if (!badge) return;
-        badge.removeAttribute('data-platform');
-        badge.textContent = '';
-        if (!url) return;
-        const u = url.toLowerCase();
-        let platform, label;
-        if (/youtube\.com|youtu\.be|music\.youtube\.com/.test(u))           { platform = 'youtube';  label = 'YouTube'; }
-        else if (/tiktok\.com/.test(u))                                      { platform = 'tiktok';   label = 'TikTok'; }
-        else if (/twitch\.tv/.test(u))                                       { platform = 'twitch';   label = 'Twitch'; }
-        else if (/kick\.com/.test(u))                                        { platform = 'embed';    label = 'Kick'; }
-        else if (/vimeo\.com/.test(u))                                       { platform = 'embed';    label = 'Vimeo'; }
-        else if (/soundcloud\.com/.test(u))                                  { platform = 'audio';    label = 'SoundCloud'; }
-        else if (/spotify\.com/.test(u))                                     { platform = 'embed';    label = 'Spotify'; }
-        else if (/\.(mp3|wav|ogg|flac|aac|m4a|opus)(\?|$)/.test(u))        { platform = 'audio';    label = 'Audio'; }
-        else if (/\.(mp4|webm|mkv|mov|m4v|ts)(\?|$)/.test(u))              { platform = 'direct';   label = 'Direct'; }
-        else if (/\.(m3u8|mpd)(\?|$)/.test(u))                              { platform = 'direct';   label = 'HLS/DASH'; }
-        else if (this.mediaType === 'embed')                                 { platform = 'embed';    label = 'Embed'; }
-        else return; // no badge for unknown
-        badge.dataset.platform = platform;
-        badge.textContent = label;
-      }
-
       /**
        * Beautiful error state — shown when fetch/load fails or media element errors out.
        * Provides direct download + copy URL escape hatches.
@@ -2863,9 +2972,9 @@
           <div class="dirrm-error-msg">${this.escapeHtml(message || 'The media could not be loaded in the player.')}</div>
           <div class="dirrm-error-url" title="${this.escapeHtml(truncatedUrl)}">${this.escapeHtml(truncatedUrl)}</div>
           <div class="dirrm-error-actions">
-            <a class="dirrm-error-btn" href="${this.escapeHtml(truncatedUrl)}" target="_blank" rel="noopener" download>
+            ${/^(https?|blob):/i.test(truncatedUrl) ? `<a class="dirrm-error-btn" href="${this.escapeHtml(truncatedUrl)}" target="_blank" rel="noopener" download>
               Try Direct Download
-            </a>
+            </a>` : ''}
             <button class="dirrm-error-btn dirrm-error-btn--ghost" data-action="copy">
               Copy URL
             </button>
@@ -3407,13 +3516,25 @@
           if (!usable) return framingRefused();
           settled = true;
           clearGuard();
+          wrap.querySelector('.dirrm-embed-slow')?.remove();
         });
         iframe.addEventListener('error', framingRefused);
 
-        // Bounded: if the frame never loads at all, stop waiting and be honest.
+        // A slow frame is not a refused one: a blocked frame fires `load` too, so
+        // time alone proves nothing. Show whatever has painted, and if it is still
+        // going later, add a way out under the frame. Never throw the frame away.
         clearGuard();
         this._embedGuard = setTimeout(() => {
-          if (!settled) framingRefused();
+          if (settled) return;
+          this.loading.style.display = 'none';
+          this._embedGuard = setTimeout(() => {
+            if (settled) return;
+            const bar = document.createElement('div');
+            bar.className = 'dirrm-embed-slow';
+            bar.innerHTML = `<span>${this.escapeHtml(embed.kind)} is taking a while to load.</span>
+              <a href="${this.escapeHtml(url)}" target="_blank" rel="noopener">Open on ${this.escapeHtml(embed.kind)}</a>`;
+            wrap.appendChild(bar);
+          }, 10000);
         }, 4500);
 
         wrap.appendChild(iframe);
@@ -5284,6 +5405,7 @@
       // Playback controls
       togglePlay() {
         if (!this.mediaElement) return;
+        if (this._engineOn) { const E = window.DirRMEngine; E.store.get().playback === 'playing' ? E.pause() : E.play(); return; }
         if (this.isPlaying) {
           this.pause();
         } else {
@@ -5305,6 +5427,7 @@
 
       seek(delta) {
         if (!this.mediaElement) return;
+        if (this._engineOn) { const s = window.DirRMEngine.store.get(); window.DirRMEngine.seekTo(Math.min(s.durationSec || Infinity, s.timeSec + delta)); return; }
         this.mediaElement.currentTime = Math.max(0, 
           Math.min(this.mediaElement.duration, this.mediaElement.currentTime + delta)
         );
@@ -5387,6 +5510,7 @@
       toggleMute() {
         if (!this.mediaElement) return;
         this.isMuted = !this.isMuted;
+        if (this._engineOn) { window.DirRMEngine.store.set({ muted: this.isMuted }); return; }
         this.mediaElement.muted = this.isMuted;
         this.volumeIcon.textContent = this.isMuted ? '🔇' : '🔊';
         this.volumeFill.style.width = this.isMuted ? '0%' : `${this.volume * 100}%`;
@@ -5439,6 +5563,7 @@
 
       // Window modes
       setMode(mode) {
+        if (this._engineOn) { window.DirRMEngine.setMode(mode); return; }   // answers through _onEngine('mode')
         this.mode = mode;
         this.player.dataset.mode = mode;
 
@@ -5474,6 +5599,12 @@
         window.parent?.postMessage({ action: 'modeChanged', mode: mode }, '*');
       }
 
+      _announceMode(mode) {
+        this.mode = mode;
+        this.player.dataset.mode = mode;
+        window.parent?.postMessage({ action: 'modeChanged', mode }, '*');
+      }
+
       // OG DirHaven incremental sizing: each click steps the scale by 0.1,
       // clamped 0.5..2.0, persisted per-mode. Theater/pip ignore (fixed).
       nudgeSize(dir) {
@@ -5499,6 +5630,8 @@
       }
 
       toggleFullscreen() {
+        const engineBtn = this._engineOn && document.querySelector('#dirrm-engine [title="Fullscreen"]');
+        if (engineBtn) { engineBtn.click(); return; }
         if (this.mediaElement && this.mediaElement.requestFullscreen) {
           if (document.fullscreenElement) {
             document.exitFullscreen();
@@ -5512,10 +5645,13 @@
         if (this.mediaElement) {
           this.mediaElement.pause();
         }
+        if (this._engineOn) window.DirRMEngine.close();
         this.player.style.display = 'none';
         
         // Notify parent
         window.parent?.postMessage({ action: 'playerClosed' }, '*');
+        // A window of our own has nobody to put it away: close it, or go to the page that opens things.
+        if (!DIRRM_EMBEDDED) { window.close(); setTimeout(() => { location.href = 'dirrm.html'; }, 250); }
       }
 
       // Positioning
@@ -5652,6 +5788,9 @@
           if (ho && !ho.hidden) { e.preventDefault(); this.closeHandoffMenu(); return; }
         }
 
+        // DirHaven's readers turn their own pages and its player handles its own "[" key.
+        if (this._engineOn && !this.mediaElement) return;
+
         // Surface the legend on first key, auto-hide after 4s
         const legendKeys = [' ', 'k', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'm', 'f'];
         if (legendKeys.includes(e.key)) this.showKbdLegend(4000);
@@ -5699,6 +5838,7 @@
       handleVolumeKey(delta) {
         if (!this.mediaElement) return;
         this.volume = Math.max(0, Math.min(1, this.volume + delta));
+        if (this._engineOn) { window.DirRMEngine.store.set({ volume: this.volume, muted: this.volume === 0 }); return; }
         this.mediaElement.volume = this.volume;
         this.volumeFill.style.width = `${this.volume * 100}%`;
         this.isMuted = this.volume === 0;
@@ -5720,6 +5860,7 @@
       close: () => player.close(),
       setVolume: (v) => {
         player.volume = Math.max(0, Math.min(1, v));
+        if (player._engineOn) { window.DirRMEngine.store.set({ volume: player.volume, muted: false }); return; }
         if (player.mediaElement) player.mediaElement.volume = player.volume;
         player.volumeFill.style.width = `${player.volume * 100}%`;
       },
@@ -5747,12 +5888,7 @@
     // Also expose as window.__dirrm for backward compat with info-card retry buttons
     window.__dirrm = window.DirRM;
   </script>
-  <script src="body/dirrm-resume.js?v=v20261225-22j47rt"></script>
-  <!-- Embedded, the player IS the window: the sign-in pill would float over the media. -->
-  <script>
-    if (window.top === window.self) {
-      const g = document.createElement('script'); g.src = 'body/welcome-gate.js'; document.body.appendChild(g);
-    }
-  </script>
+  <script src="body/dirrm-resume.js?v=v20270102-zyzc6r6"></script>
+  <!-- No welcome-gate.js here: the player IS the window, and its sign-in pill floated over the controls. -->
 </body>
 </html>
