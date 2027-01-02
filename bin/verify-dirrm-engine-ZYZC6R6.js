@@ -173,7 +173,7 @@ function pdf(n) {
       const bs = [...document.querySelectorAll('.dirrm-titlebar-right button, #type-badge')].map((e) => [e.id, e.getBoundingClientRect()]).filter(([, r]) => r.width);
       if (t.width < 60) bad.push('title squeezed to ' + Math.round(t.width));
       const all = [['title', t], ...bs];
-      all.forEach(([n, r], i) => { if (r.left < bar.left || r.right > bar.right + 1) bad.push('off:' + n); all.slice(i + 1).forEach(([m, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1) bad.push(n + ' × ' + m); }); });
+      all.forEach(([n, r], i) => { if (r.left < bar.left || r.right > bar.right + 1) bad.push('off:' + n); all.slice(i + 1).forEach(([m, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) bad.push(n + ' × ' + m); }); });
       if (f.top < bar.bottom - 1) bad.push('frame under the bar');
       for (const e of document.querySelectorAll('#media-container *')) { const r = e.getBoundingClientRect(); if (!e.closest('.dirrm-embed') && r.width > 2 && r.height > 2 && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05 && !e.closest('#loading, .dirrm-loading')) bad.push('over the frame: ' + (e.id || e.className)); }
       const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); ids.forEach((x, i) => { if (ids.indexOf(x) !== i) bad.push('twice: #' + x); });
