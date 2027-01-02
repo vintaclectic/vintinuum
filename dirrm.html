@@ -317,6 +317,8 @@ body[data-drag="over"] .drop-icon{transform:translateY(-5px) scale(1.06)}
 }
 body[data-state="playing"] .player-shell{display:grid}
 body[data-state="playing"]{overflow:hidden}   /* page behind must not scroll */
+/* The player owns the window: the page's mic button would sit on its controls. Back brings it back. */
+body[data-state="playing"] #vint-vc-fab{display:none!important}
 /* dirrm-launch.js sets iframe.style.cssText INLINE for embedIn targets, which
    includes `border-radius:14px`. Inline styles beat stylesheet specificity, so
    !important is the correct (and only) way to override it from here without
@@ -539,7 +541,7 @@ body[data-state="playing"] .toast[data-show="1"]{
 
 <!-- The canonical launcher. Sibling-origin, so dirrmLaunch resolves the
      player next to THIS page (see dirrm-launch.js siblingPlayerUrl). -->
-<script src="dirrm-launch.js?v=v20261225-22j47rt"></script>
+<script src="dirrm-launch.js?v=v20270102-zyzc6r6"></script>
 <script>
 (function(){
   'use strict';
