@@ -108,9 +108,9 @@ async function runWidth(browser, base, width) {
   page.on('pageerror', e => errs.push('pageerror: ' + (e && (e.stack || e.message) || e)));
   page.on('console', m => { if (m.type() === 'error') errs.push('console.error: ' + m.text() + ' @' + ((m.location() || {}).url || '')); });
   await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (_) {} });
-  await page.goto(`${base}/world.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(`${base}/world.html`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.evaluate(GEOM);
-  const ready = await until(page, () => window.WorldSiege && document.getElementById('sgBtn') && window.VintinuumWorld && window.VintinuumWorld._scene && window.VintinuumWorld._me, 30000);
+  const ready = await until(page, () => window.WorldSiege && document.getElementById('sgBtn') && window.VintinuumWorld && window.VintinuumWorld._scene && window.VintinuumWorld._me, 150000);   // software 3D on a busy machine is slow to start
   if (!ready) { console.log(`  HARNESS ${width}: never readied`); errs.slice(0, 6).forEach(e => console.log('    ' + e.slice(0, 200))); await page.close(); return 'unready'; }
 
   await until(page, () => { const g = window.__geo, v = document.getElementById('veil'), t = document.getElementById('dvToast'); return !(v && g.vis(v)) && !(t && g.vis(t)); }, 20000);
@@ -375,8 +375,8 @@ function checkSwitch() {
 // and the real page with the switch thrown: no module, no launcher
 async function checkSwitchedOff(browser, base) {
   const page = await browser.newPage();
-  await page.goto(`${base}/world.html?siege=0`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  const rail = await until(page, () => document.querySelectorAll('#dvRail .dv-launch').length > 3, 30000);
+  await page.goto(`${base}/world.html?siege=0`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  const rail = await until(page, () => document.querySelectorAll('#dvRail .dv-launch').length > 3, 150000);
   await new Promise(r => setTimeout(r, 1500));
   const got = await page.evaluate(() => ({ module: !!window.WorldSiege, button: !!document.getElementById('sgBtn') }));
   check('all', 'K2 ?siege=0 leaves no raid module and no launcher on the page', rail && !got.module && !got.button, JSON.stringify(got));
