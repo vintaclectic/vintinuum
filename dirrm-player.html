@@ -1603,9 +1603,9 @@
       .dirrm-skip { padding: 6px 10px; font-size: 11px; }
 
       /* TITLE ABOVE CONTROLS on phones (7YBBNR2, rebased in U8V2NHD). Side by
-         side, the 9-button cluster took the whole bar: the title had 0px of
-         width up to 430px wide, and at 320px the last button left the screen.
-         The bar is a grid, so give each its own row; buttons shrink to keep one row. */
+         side, the buttons leave a long title 34px at 320px wide and under 90px
+         up to 430px. The bar is a grid, so give each its own row; buttons shrink
+         to keep one row. */
       .dirrm-titlebar { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
       .dirrm-titlebar-right { min-width: 0; justify-content: flex-end; }
       .dirrm-titlebar-right .dirrm-btn { flex: 0 1 auto; min-width: 0; }

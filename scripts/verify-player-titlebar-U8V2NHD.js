@@ -10,6 +10,8 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const puppeteer = require(process.env.PUPPETEER || 'puppeteer');
 const REQUIRED = ['viz', 'queue', 'size-down', 'size-up', 'theater', 'pip', 'mini', 'maximize', 'handoff', 'close'].map(id => 'btn-' + id);
+// a phone window already fills the screen, so main hides these two there on purpose (ZYZC6R6)
+const PHONE_OFF = ['btn-size-down', 'btn-size-up'], PHONE_MAX = 480;
 const ROOT = path.resolve(process.env.PLAYER_ROOT || path.join(__dirname, '..'));
 let pass = 0, fail = 0;
 const check = (k, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok ? 'PASS' : 'FAIL'} ${k} ${name}${why ? ': ' + why : ''}`); };
@@ -34,7 +36,8 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok 
     page.on('request', req => req.url().startsWith(base + '/') ? req.continue() : req.abort());
     await page.goto(`${base}/dirrm-player.html`, { waitUntil: 'domcontentloaded' });
     await new Promise(r => setTimeout(r, 900));
-    const g = await page.evaluate(mode => {
+    const off = w <= PHONE_MAX ? PHONE_OFF : [];
+    const g = await page.evaluate((mode, off) => {
       if (mode === 'mini') document.getElementById('btn-mini').click();
       document.getElementById('btn-viz').style.display = '';
       document.getElementById('media-title').textContent = 'A very long media title that keeps going well past the edge of any phone screen';
@@ -47,7 +50,7 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok 
         const ink = getComputedStyle(titleEl).color, alpha = /^rgba/.test(ink) ? parseFloat(ink.split(',')[3]) : 1;
         const titleSeen = titleEl.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && alpha > 0.3 && title.h > 8 &&
           title.t >= bar.t - 0.5 && title.b <= bar.b + 0.5 && title.l >= bar.l - 0.5 && title.r <= bar.r + 0.5;
-        const btn = [...document.querySelectorAll('.dirrm-titlebar-right button')].map(e => ({
+        const btn = [...document.querySelectorAll('.dirrm-titlebar-right button')].filter(e => !off.includes(e.id) || getComputedStyle(e).display !== 'none').map(e => ({
           id: e.id, ...box(e), visible: e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
         }));
         const visible = btn.filter(b => b.visible && b.w > 0 && b.h > 0).map(b => b.id);
@@ -57,10 +60,10 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok 
         if (c && c.h && hit(bar, c)) bad.push('bar x controls');
         done({ titleSeen, visible, mode: document.getElementById('dirrm-player').dataset.mode, tw: Math.round(title.w), n: btn.length, min: Math.round(Math.min(...btn.map(b => b.w))), bh: Math.round(bar.h), bad });
       }, 500));
-    }, mode);
+    }, mode, off);
     const k = `${w} ${mode}`;
     check(k, 'requested mode active', g.mode === mode, `got ${g.mode}`);
-    const missing = REQUIRED.filter(id => !g.visible.includes(id));
+    const missing = REQUIRED.filter(id => !off.includes(id) && !g.visible.includes(id));
     check(k, 'all titlebar controls visible', !missing.length && g.visible.length === g.n,
       `${g.visible.length}/${g.n} visible` + (missing.length ? ', missing ' + missing.join(', ') : ''));
     check(k, 'title is visible with room to read', g.titleSeen && g.tw >= 90, `${g.tw}px, ${g.titleSeen ? 'visible' : 'NOT visible'}`);
