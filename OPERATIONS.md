@@ -176,6 +176,22 @@ Original plan: `~/.claude/council-loop/state/docs/98MRP8C-20261027-1110-vps-cuto
    the master key
 4. localhost — bond by name when on host machine
 
+### Signed-in end-to-end tests (ADQTUU9)
+
+Run `node scripts/verify-e2e-session-U8V2NHD.js` for an offline check with
+mock credentials and responses. It never touches the vault or a real account.
+
+For an authorized live audit, `node scripts/e2e-session.js` uses vintkey to
+refresh the dedicated free test session or sign in if refresh fails. This
+rotates the session. Only the production API origin is accepted. The helper
+checks user 85, the free tier and expiry before saving either token. It
+prints only the user ID, tier and expiry. Never use the owner account.
+
+Call `await seedPage(page, await getSession())` before navigation in an
+isolated test context. Only the top-level page at `https://vintinuum.com`
+gets the session. For the www site, pass its exact HTTPS origin as the third
+argument. Use offline fixtures when testing other origins or tiers.
+
 ### Hot endpoints (and their typical failure modes)
 - `/api/stats/dashboard` — fans out 19 SQLite queries; cached 30s,
   8s deadline, returns `{degraded:true}` on slow DB
