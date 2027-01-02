@@ -26,7 +26,9 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; if (!ok || process.e
     page.setDefaultTimeout(60000);
     await page.setRequestInterception(true);
     page.on('request', req => req.url().startsWith(origin + '/') ? req.continue() : req.abort());
-    await page.setViewport({ width: w, height: 800, isMobile: w < 720, hasTouch: w < 720 });
+    // The wake-word card opens on a timer after a tap. It is answered here so it cannot land mid-measurement.
+    await page.evaluateOnNewDocument(() => localStorage.setItem('vint:wake_consent', 'off'));
+    await page.setViewport({ width: w, height: w === 320 ? 568 : 800, isMobile: w < 720, hasTouch: w < 720 });
     await page.goto(`${origin}/${pg}`, { waitUntil: 'domcontentloaded' });
     const up = await page.waitForSelector('#topMenuPill').then(() => true, () => false);
     if (!up) { check(`${pg} ${w}`, 'top bar mounted', false); await context.close(); continue; }
@@ -92,6 +94,14 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; if (!ok || process.e
       });
       check(k, 'close button releases the menu and overlay', closed);
     }
+    // The wake-word card: whole, readable and clear of the top bar, even on a short phone.
+    const wake = await page.evaluate(async () => {
+      if (!window.__wakeConsent) return null;
+      window.__wakeConsent.show(); await new Promise(r => setTimeout(r, 1800));
+      const r = document.getElementById('vint-wake-consent').getBoundingClientRect(), bar = document.getElementById('topShell').getBoundingClientRect();
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom, bar: bar.bottom, wide: r.width >= Math.min(innerWidth - 29, 430) };
+    });
+    if (wake) check(`${pg} ${w}`, 'the wake-word card stays on screen, below the top bar, at full width', wake.l >= -0.5 && wake.r <= w + 0.5 && wake.t >= wake.bar && wake.b <= (w === 320 ? 568 : 800) && wake.wide, JSON.stringify(wake));
     await context.close();
   }
   await browser.close(); srv.close();

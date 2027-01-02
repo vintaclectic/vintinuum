@@ -97,7 +97,9 @@
       '  bottom:calc(var(--vint-wake-consent-bottom, 390px) + env(safe-area-inset-bottom,0px));',
       '  transform:translate(-50%,12px);',
       '  z-index:99995;',
-      '  max-width:min(440px,calc(100vw - 28px));',
+      '  box-sizing:border-box;overflow-y:auto;',   // height is capped by fit()
+      // left:50% alone caps the card at half the screen, which made it 460px tall on a phone
+      '  width:max-content;max-width:min(440px,calc(100vw - 28px));',
       '  padding:14px 16px 13px;',
       '  background:rgba(18,18,28,.92);',
       '  color:#f3eef9;',
@@ -224,8 +226,21 @@
     return el;
   }
 
+  // A short phone has less room than the card needs: keep it under the top bar
+  // (52-56px) and let it scroll inside. VintDock moves the card, so measure it.
+  function fit() {
+    if (!bannerEl) return;
+    var room = window.innerHeight - (parseFloat(getComputedStyle(bannerEl).bottom) || 0) - 64;
+    bannerEl.style.maxHeight = Math.max(120, Math.round(room)) + 'px';
+  }
+
   function show() {
     var el = build();
+    fit();
+    var fitTimer = setInterval(function () {
+      if (!el.isConnected) { clearInterval(fitTimer); return; }
+      fit();
+    }, 400);
     requestAnimationFrame(function () { el.classList.add('show'); });
     // Auto-fade to 'later' after 22s if untouched
     autoFadeTimer = setTimeout(function () {
