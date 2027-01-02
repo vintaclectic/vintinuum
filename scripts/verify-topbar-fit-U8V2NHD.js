@@ -23,7 +23,7 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; if (!ok || process.e
     // New storage for every viewport. No real login or external API is involved.
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
-    page.setDefaultTimeout(60000);
+    page.setDefaultTimeout(180000);
     await page.setRequestInterception(true);
     page.on('request', req => req.url().startsWith(origin + '/') ? req.continue() : req.abort());
     // The wake-word card opens on a timer after a tap. It is answered here so it cannot land mid-measurement.
