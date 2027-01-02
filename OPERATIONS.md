@@ -298,7 +298,7 @@ vintinuum across all its mediums extensions and all"**
 - `dirrm-player.html` itself still shows what that player has no surface for: provider embeds (YouTube, Twitch…), live calls, Kick and TikTok live, yt-dlp links, DASH, 3D models. It is also the fallback if the build fails to load.
 - **Lanes on the brain** (`vintinuum-api/dirrm-lanes.js`): `/api/proxy-media` (file with CORS and Range, playlists, `fixed=1` video conversion, `convert=audio`), `/api/dirrm/probe`, `/api/dumps/qualities`. Conversion tops out at 720p and answers 429 when the box is busy. Checked by `bin/verify-dirrm-lanes-ZYZC6R6.js` there.
 - Live URL: `https://vintinuum.com/dirrm-player.html` (drop-a-file page: `/dirrm.html`)
-- Modes: `main` (860×520), `mini` (380×320), `pip` (320×214), `theater` (fullscreen); mini and pip fill a frame of that size.
+- Modes: `main` (fills its window or frame, no border), `mini` (380×320), `pip` (320×214), `theater` (fullscreen); mini and pip fill a frame of that size.
 - Torrents and magnets play only in the DirRm desktop app; the extension hands them over.
 
 ### The standing order

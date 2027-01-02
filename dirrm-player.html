@@ -1396,6 +1396,24 @@
       animation: none;
     }
 
+    /* A window or tab of its own: the same law. The browser window is the frame, and it is what
+       gets dragged and resized; mini and pip stay free cards inside it (task ZYZC6R6). */
+    html:not(.dirrm-embedded) .dirrm-player[data-mode="main"] {
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    html:not(.dirrm-embedded) .dirrm-player[data-mode="main"] :is(.dirrm-resize, #btn-size-up, #btn-size-down) { display: none !important; }
+    html:not(.dirrm-embedded) .dirrm-player[data-mode="main"] .dirrm-titlebar { cursor: default; }
+
     /* The media container must be the ONLY element that flexes, and it must be
        allowed to shrink. min-height:0 is load-bearing: without it a flex child
        refuses to shrink below content height and blows the column out of the
@@ -2663,6 +2681,7 @@
         // The cards below write the address into HTML. Encoded, it is the same address and only that.
         if (url) url = String(url).replace(/["<>`]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
         const resolvedTitle = title || this.extractTitle(url);
+        this._dropDash();
         const blocked = this._suspiciousPublicMediaReason(url, resolvedTitle);
         if (blocked) {
           this._engineOff();
@@ -3099,7 +3118,7 @@
         // Proxy cross-origin streams upfront so hls.js/dash.js get CORS-clean manifests.
         // Task JZJ5768: direct IVS URLs (kick.com's actual stream backend) were failing
         // because the token restricts playback to kick.com domains only.
-        const streamUrl = (isM3U8 || isMPD) && this._shouldProxyUpfront(url) ? this._proxify(url) : url;
+        const streamUrl = isM3U8 && this._shouldProxyUpfront(url) ? this._proxify(url) : url;
 
         if (isM3U8) {
           this.setBadge('HLS Stream');
@@ -3128,19 +3147,9 @@
           }
         } else if (isMPD) {
           this.setBadge('DASH Stream');
-          try {
-            await this.loadScript('https://cdn.dashjs.org/latest/dash.all.min.js');
-            if (window.dashjs) {
-              const dash = window.dashjs.MediaPlayer().create();
-              dash.initialize(video, streamUrl, true);
-              this._dash = dash;
-            } else {
-              video.src = streamUrl;
-            }
-          } catch (e) {
-            console.warn('dash.js load failed', e);
-            video.src = streamUrl;
-          }
+          const dash = await this._openDash(video, url);
+          if (this._lastUrl !== url) { try { dash.destroy(); } catch (_) {} return; }   // something else was opened meanwhile
+          this._dash = dash;
         } else {
           // Direct video file. Cross-origin (open-dir / junk cert) → proxy
           // upfront with crossOrigin so it loads AND is CORS-clean. Direct
@@ -3204,6 +3213,43 @@
         // ambient gesture (or immediately if the policy lets us). The user never
         // has to touch anything.
         this._autoplay(video);
+      }
+
+      /** DASH names its segments relative to the manifest, so a manifest read through the brain's proxy
+       *  would look for them on the brain. Play straight from the source when it allows that; otherwise
+       *  pin the manifest to its real address and send each request through the proxy. Throws when unreadable. */
+      async _openDash(video, url) {
+        await this.loadScript('https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/modern/umd/dash.all.min.js');
+        const read = (u) => fetch(u, { signal: AbortSignal.timeout(12000) }).then((r) => {
+          if (!r.ok) throw new Error('The stream answered ' + r.status + '.');
+          return r.text();
+        });
+        const real = new URL(url, location.href).href;
+        let source = real, proxied = false;
+        try { await read(real); }
+        catch (err) {
+          if (!this._shouldProxyUpfront(real)) throw err;
+          const doc = new DOMParser().parseFromString(await read(this._proxify(real)), 'application/xml'), mpd = doc.documentElement;
+          if (mpd.localName !== 'MPD') throw new Error('This address is not a DASH stream.');
+          const bases = [...mpd.children].filter((n) => n.localName === 'BaseURL');
+          if (bases.length) bases.forEach((n) => { n.textContent = new URL(n.textContent.trim(), real).href; });
+          else { const n = doc.createElementNS(mpd.namespaceURI, 'BaseURL'); n.textContent = new URL('.', real).href; mpd.prepend(n); }
+          source = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc)], { type: 'application/dash+xml' }));
+          proxied = true;
+        }
+        const dash = window.dashjs.MediaPlayer().create();
+        if (proxied) dash.addRequestInterceptor((q) => { if (/^https?:/i.test(q.url)) q.url = this._proxify(q.url); return Promise.resolve(q); });
+        dash.on('error', (e) => {
+          console.warn('dash.js', e.error);
+          if (this._dash === dash && !video.currentTime) { this._dropDash(); this.showErrorCard(url, 'This stream could not be played.'); }
+        });
+        dash.initialize(video, source, true);
+        return dash;
+      }
+
+      _dropDash() {
+        const d = this._dash; this._dash = null;
+        if (d) try { d.destroy(); } catch (_) {}
       }
 
       // Gesture-free autoplay. Tries sound-on; on block, falls to muted autoplay
@@ -5645,6 +5691,7 @@
         if (this.mediaElement) {
           this.mediaElement.pause();
         }
+        this._dropDash();
         if (this._engineOn) window.DirRMEngine.close();
         this.player.style.display = 'none';
         

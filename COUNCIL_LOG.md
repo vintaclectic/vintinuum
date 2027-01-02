@@ -76,3 +76,5 @@ World integration slice (report §5 / §8 row 6): idempotent verified-work event
 - Live: `dirrm-player.html` runs DirHaven's own player (build d543d9c1). This pass fixed slow YouTube embeds being called "refused" after 4.5s, and phone title-bar overlaps.
 - Files: `dirrm-player.html`, `bin/verify-dirrm-engine-ZYZC6R6.js`; extension `confluence/dirrm-newest` bbcc4d3.
 - Doubt: hosts that block the brain's server (Cloudflare 403, e.g. filesamples.com, w3.org) cannot go through the lanes.
+- Second pass, same day: DASH streams never started (segments were looked up on the brain's address) and now play, straight or through the proxy; the embed/DASH surface fills its own window, no border or rounded box. Files: `dirrm-player.html`, `bin/verify-dirrm-engine-ZYZC6R6.js`.
+- Extension: `confluence/dirrm-newest` bbcc4d3 (3.17.3) is not on its `main`: it sits on b3288c5, which card U8V2NHD holds for Vinta's merge. The version before it also opens this player on the live site.

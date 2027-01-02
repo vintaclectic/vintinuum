@@ -24,6 +24,7 @@ function make() {
   ff(...V, ...A, '-c:v', 'mpeg4', '-c:a', 'aac', f('odd.mp4'));
   ff(...A, f('song.mp3')); ff(...A, '-c:a', 'wmav2', f('song.wma'));
   ff('-i', f('movie.mp4'), '-c', 'copy', '-hls_time', '4', '-hls_list_size', '0', f('live.m3u8'));
+  fs.mkdirSync(f('dash')); ff('-i', f('movie.mp4'), '-c', 'copy', '-f', 'dash', '-seg_duration', '4', f('dash/live.mpd'));
   ff('-f', 'lavfi', '-i', 'testsrc=size=900x600:d=1', '-frames:v', '1', f('photo.jpg'));
   fs.writeFileSync(f('notes.txt'), Array.from({ length: 400 }, (_, i) => 'line ' + i).join('\n'));
   fs.writeFileSync(f('book.pdf'), pdf(5));
@@ -95,6 +96,15 @@ function pdf(n) {
       ok(`${file} seeks forward and keeps playing`, s2, s2 && s2.t);
     }
   }
+  for (const [name, url] of [['read straight from the source', BASE + 'local/dash/live.mpd'], ['whose host allows nobody else', FILES + 'dash/live.mpd']]) {
+    await open(url);
+    const s = await until(() => page.evaluate(() => { const v = document.querySelector('#media-container video'); return v && v.currentTime > 1 && v.videoWidth > 0 && getComputedStyle(document.getElementById('loading')).display === 'none' && v.currentTime; }), 30000);
+    ok(`a DASH stream ${name} plays`, s, s); await shot('dash');
+  }
+  await page.evaluate((u) => window.DirRM.load(u, 'After DASH'), FILES + 'movie.mp4');
+  ok('a file opened over a DASH stream plays, and the stream is let go', await until(async () => (await st()).t > 1 && page.evaluate(() => !player._dash && !document.querySelector('.dirrm-error-card'))));
+  await open(FILES + 'dash/missing.mpd');
+  ok('a DASH stream that is not there says so', await until(() => page.evaluate(() => !!document.querySelector('.dirrm-error-card'))));
   console.log('\nViewers');
   for (const [file, sel, text] of [['photo.jpg', '#dirrm-engine img'], ['notes.txt', '[data-dirrm-text]', 'line 12'], ['book.pdf', '.dirrm-pdf-reader canvas'], ['book.epub', '.dirrm-ebook-reader iframe'], ['comic.cbz', '.dirrm-doc img'], ['pack.zip', '.dirrm-doc-entry', 'photo.jpg']]) {
     await open(file);
@@ -168,6 +178,8 @@ function pdf(n) {
       for (const e of document.querySelectorAll('#media-container *')) { const r = e.getBoundingClientRect(); if (!e.closest('.dirrm-embed') && r.width > 2 && r.height > 2 && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05 && !e.closest('#loading, .dirrm-loading')) bad.push('over the frame: ' + (e.id || e.className)); }
       const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); ids.forEach((x, i) => { if (ids.indexOf(x) !== i) bad.push('twice: #' + x); });
       return bad; });
+    const box = await page.evaluate(() => { const e = document.getElementById('dirrm-player'), r = e.getBoundingClientRect(), s = getComputedStyle(e); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom, parseFloat(s.borderTopWidth), parseFloat(s.borderTopLeftRadius)].map(Math.round).join(); });
+    ok(`an embed at ${w}×${h} is the window, no box around it`, box === '0,0,0,0,0,0', box);
     ok(`an embed at ${w}×${h}`, !c.length, c.slice(0, 6).join(' | ') || undefined); await shot('embed-' + w);
   }
   for (const size of [[900, 560], [960, 600], [1280, 800], [1920, 1080]]) {
