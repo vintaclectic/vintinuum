@@ -47,7 +47,7 @@ function onAction(a) {
       break;
     }
     case 'DOWNLOAD': { const l = document.createElement('a'); l.href = item.url; l.download = item.title || 'media'; l.target = '_blank'; l.rel = 'noopener'; l.click(); break; }
-    case 'OPEN_EXTERNAL': case 'BROWSE_DIRECTORY': window.open(url, '_blank', 'noopener'); break;
+    case 'OPEN_EXTERNAL': case 'BROWSE_DIRECTORY': if (/^(https?|blob):/i.test(url)) window.open(url, '_blank', 'noopener'); break;
     case 'MINIMIZE': controller.setMode('mini'); break;
     case 'PIP': controller.setMode('pip'); break;
     case 'THEATER': controller.setMode(store.get().mode === 'theater' ? 'main' : 'theater'); break;
@@ -145,7 +145,13 @@ window.DirRMEngine = {
   kindForExt,
   open(o) { opened = Date.now(); return controller.open(toItem(o), { mode: o.mode, startTimeSec: o.startTimeSec }); },
   enqueue(o) { controller.addToQueue(toItem(o)); },
-  close() { controller.dispatch({ type: 'CLOSE' }); },
+  /** Stops, and hands back what was still waiting to play. */
+  close() {
+    const s = store.get(), waiting = s.queue.slice(s.queueIndex + 1);
+    controller.dispatch({ type: 'CLOSE' });
+    store.set({ queue: [], queueIndex: -1 });
+    return waiting;
+  },
   setMode: (m) => controller.setMode(m),
   play: () => store.set({ playback: 'playing' }),
   pause: () => store.set({ playback: 'paused' }),

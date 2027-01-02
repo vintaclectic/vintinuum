@@ -115,6 +115,18 @@ function pdf(n) {
   await shot('youtube');
   await page.evaluate((u) => window.DirRM.load(u + 'movie.mp4'), FILES);
   ok('and back to a file', await until(async () => (await st())?.t > 0.5));
+  console.log('\nLinks and the queue');
+  await open('movie.mp4'); await until(async () => (await st())?.t > 0.3);
+  await page.evaluate((u) => { window.__asked = []; addEventListener('message', (e) => { if (e.data?.action === 'queued') window.__asked.push(e.data.title); });
+    for (const [x, t] of [[u + 'song.mp3', 'Keep me'], ['javascript:window.__pwned=1//a.mp4', 'Bad']]) window.postMessage({ action: 'enqueue', url: x, title: t }, '*'); }, FILES); await sleep(500);
+  ok('a script link is not queued, and nobody is told it was', await page.evaluate(() => window.DirRMEngine.store.get().queue.length === 1 && window.__asked.join() === 'Keep me'), await page.evaluate(() => window.__asked.join()));
+  await page.evaluate(() => window.DirRM.load('https://www.youtube.com/watch?v=aqz-KE-bpKQ', 'YT')); await sleep(600);
+  ok('the queue survives an embed', await page.evaluate(() => player._queue.map((q) => q.title).join() === 'Keep me' && window.DirRMEngine.store.get().queue.length === 0));
+  await page.evaluate((u) => window.DirRM.load(u + 'movie.mp4'), FILES); await until(async () => (await st())?.t > 0.3);
+  await page.evaluate(() => window.DirRM.load('javascript:window.__pwned=1//a.mp4', 'Bad')); await sleep(600);
+  ok('a script link is refused in plain sight, and the file stops', await page.evaluate(() => !window.__pwned && !window.DirRMEngine.store.get().item && !!document.querySelector('.dirrm-error-card')?.getBoundingClientRect().height && ![...document.querySelectorAll('a')].some((x) => /^javascript:/i.test(x.href))));
+  await page.evaluate(() => window.DirRM.load('https://files.test/x.docx?"><img src=x onerror=window.__pwned=1>.glb', 'Bad', 'model')); await sleep(1500);
+  ok('an address cannot carry markup into the page', await page.evaluate(() => !window.__pwned && !document.querySelector('img[onerror]')));
   await open('missing.mp4'); ok('a dead link says so', await until(async () => (await st())?.pb === 'error')); await shot('missing');
 
   console.log('\nNothing touches anything');
@@ -135,6 +147,11 @@ function pdf(n) {
       await until(async () => { const s = await st(); return s && s.resolved !== null && s.type && s.pb !== 'loading'; }, 8000); await sleep(900);
       const c = await clash(); ok(`${file} at ${size.join('×')}`, !c.length, c.slice(0, 4).join(' | ') || undefined); await shot(`fit-${file}-${size[0]}`);
     }
+  for (const size of [[900, 560], [960, 600], [1280, 800], [1920, 1080]]) {
+    await open('movie.mp4', {}, size); await until(async () => (await st())?.t > 0.3);
+    const share = await page.evaluate(() => document.querySelector('#dirrm-engine video').getBoundingClientRect().width / innerWidth);
+    ok(`the picture gets most of a ${size.join('×')} window`, share > 0.6, share.toFixed(2)); await shot('wide-' + size[0]);
+  }
   for (const file of ['movie.mp4', 'song.mp3']) for (const [mode, w, h] of [['mini', 380, 320], ['mini', 304, 320], ['mini', 380, 292], ['pip', 320, 214]]) {
     await open(file, {}, [w, h]); await until(async () => (await st())?.t > 0.3); await page.evaluate((m) => window.DirRM.setMode(m), mode); await sleep(700);
     const c = await clash(), full = await page.evaluate(() => { const r = document.querySelector('.dirrm-mini-player, .dirrm-pip-player').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight; });

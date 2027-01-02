@@ -333,7 +333,10 @@
         if (surface === 'iframe' && iframe && event.source !== iframe.contentWindow) return;
         // Inbound events from player: modeChanged, playerClosed, mediaEnded, ready
         if (data.action === 'modeChanged') emit('modeChanged', data.mode);
-        else if (data.action === 'playerClosed') { emit('playerClosed'); closed = true; }
+        else if (data.action === 'playerClosed') {
+          closed = true; emit('playerClosed');
+          (listeners.get('__cleanup') || []).forEach((fn) => fn());
+        }
         else if (data.action === 'mediaEnded') emit('mediaEnded', data);
         else if (data.action === 'queued') emit('queued', data);
         else if (data.action === 'ready') emit('ready', data);

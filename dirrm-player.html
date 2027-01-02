@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>DirRM Player</title>
-  <link rel="stylesheet" id="dirrm-engine-css" href="dirrm-engine/dist/dirrm-engine.css?v=6e0ce7d48f" media="not all">
+  <link rel="stylesheet" id="dirrm-engine-css" href="dirrm-engine/dist/dirrm-engine.css?v=c3bbbb5442" media="not all">
   <style id="dirrm-shell-css">
     :root {
       --dirrm-gold: #F5A623;
@@ -2173,6 +2173,8 @@
         if (!url || /^blob:|^data:|^magnet:/i.test(url)) return '';
         try {
           const u = new URL(url, location.href);
+          // A link may come from any page: javascript: and the like are never media.
+          if (!/^(https?|file|dante|rtsp|rtmps?):$/i.test(u.protocol)) return 'This kind of link cannot be played.';
           if (!/^https?:$/i.test(u.protocol)) return '';
           let decoded;
           try {
@@ -2658,9 +2660,12 @@
       }
 
       async loadMedia(url, title, type) {
+        // The cards below write the address into HTML. Encoded, it is the same address and only that.
+        if (url) url = String(url).replace(/["<>`]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
         const resolvedTitle = title || this.extractTitle(url);
         const blocked = this._suspiciousPublicMediaReason(url, resolvedTitle);
         if (blocked) {
+          this._engineOff();
           this.mediaTitle.textContent = resolvedTitle;
           this.mediaSubtitle.textContent = '';
           this.setBadge(null);
@@ -2806,7 +2811,7 @@
          player has no surface for: provider embeds, live calls and channels, DASH and 3D. */
       async _engine() {
         if (!this._engineLoad) {
-          this._engineLoad = import('./dirrm-engine/dist/dirrm-engine.js?v=6e0ce7d48f').then(() => {
+          this._engineLoad = import('./dirrm-engine/dist/dirrm-engine.js?v=c3bbbb5442').then(() => {
             const E = window.DirRMEngine;
             E.on((what, data) => this._onEngine(what, data));
             return E;
@@ -2864,7 +2869,9 @@
         if (!this._engineOn) return;
         this._engineOn = false;
         this.mediaElement = null;
-        window.DirRMEngine.close();
+        // What was queued there still plays, after whatever this page shows now.
+        this._queue.unshift(...window.DirRMEngine.close().map(({ url, title, type }) => ({ url, title, type })));
+        this._renderQueue();
         document.getElementById('dirrm-engine-css').media = 'not all';
         document.getElementById('dirrm-shell-css').media = 'all';
         this.player.hidden = false;
@@ -2906,7 +2913,8 @@
         if (!url && type !== 'live') return;
         if (this._engineOn && window.DirRMEngine.kindOf(url, title)) {
           const E = window.DirRMEngine, t = title || this.extractTitle(url);
-          if (!this._suspiciousPublicMediaReason(url, t)) E.enqueue({ url, title: t, type });
+          if (this._suspiciousPublicMediaReason(url, t)) return;
+          E.enqueue({ url, title: t, type });
           window.parent?.postMessage({ action: 'queued', title: t, queueLength: E.store.get().queue.length + this._queue.length }, '*');
           return;
         }
@@ -2989,9 +2997,9 @@
           <div class="dirrm-error-msg">${this.escapeHtml(message || 'The media could not be loaded in the player.')}</div>
           <div class="dirrm-error-url" title="${this.escapeHtml(truncatedUrl)}">${this.escapeHtml(truncatedUrl)}</div>
           <div class="dirrm-error-actions">
-            <a class="dirrm-error-btn" href="${this.escapeHtml(truncatedUrl)}" target="_blank" rel="noopener" download>
+            ${/^(https?|blob):/i.test(truncatedUrl) ? `<a class="dirrm-error-btn" href="${this.escapeHtml(truncatedUrl)}" target="_blank" rel="noopener" download>
               Try Direct Download
-            </a>
+            </a>` : ''}
             <button class="dirrm-error-btn dirrm-error-btn--ghost" data-action="copy">
               Copy URL
             </button>
