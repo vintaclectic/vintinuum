@@ -56,6 +56,7 @@ function pdf(n) {
   // files.test stands in for a stranger's server: Chrome and the lanes both find it on this machine.
   const look = dns.lookup; dns.lookup = (h, o, cb) => (h === 'files.test' ? look('127.0.0.1', o, cb) : look(h, o, cb));
   process.env.DIRRM_LANES_TEST = '1';
+  os.loadavg = () => [0, 0, 0];   // the lanes refuse to convert on a busy box; how busy this one is, is not what is tested
   const listen = (app) => new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s.address().port)); });
   const api = express(), events = [];
   api.use((q, r, n) => { r.set({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }); q.method === 'OPTIONS' ? r.end() : n(); });
@@ -155,6 +156,20 @@ function pdf(n) {
       await until(async () => { const s = await st(); return s && s.resolved !== null && s.type && s.pb !== 'loading'; }, 8000); await sleep(900);
       const c = await clash(); ok(`${file} at ${size.join('×')}`, !c.length, c.slice(0, 4).join(' | ') || undefined); await shot(`fit-${file}-${size[0]}`);
     }
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844], [480, 800], [768, 1024], [1280, 800], [1920, 1080]]) {
+    await page.setViewport({ width: w, height: h }); await page.goto(BASE + 'dirrm-player.html?url=' + encodeURIComponent('https://www.youtube.com/watch?v=aqz-KE-bpKQ') + '&title=' + long, { waitUntil: 'domcontentloaded' });
+    await until(() => page.evaluate(() => !!document.querySelector('.dirrm-embed iframe'))); await sleep(500);
+    const c = await page.evaluate(() => { const bad = [], R = (q) => document.querySelector(q).getBoundingClientRect(), bar = R('#titlebar'), t = R('#media-title'), f = R('.dirrm-embed iframe');
+      const bs = [...document.querySelectorAll('.dirrm-titlebar-right button, #type-badge')].map((e) => [e.id, e.getBoundingClientRect()]).filter(([, r]) => r.width);
+      if (t.width < 60) bad.push('title squeezed to ' + Math.round(t.width));
+      const all = [['title', t], ...bs];
+      all.forEach(([n, r], i) => { if (r.left < bar.left || r.right > bar.right + 1) bad.push('off:' + n); all.slice(i + 1).forEach(([m, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1) bad.push(n + ' × ' + m); }); });
+      if (f.top < bar.bottom - 1) bad.push('frame under the bar');
+      for (const e of document.querySelectorAll('#media-container *')) { const r = e.getBoundingClientRect(); if (!e.closest('.dirrm-embed') && r.width > 2 && r.height > 2 && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05 && !e.closest('#loading, .dirrm-loading')) bad.push('over the frame: ' + (e.id || e.className)); }
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); ids.forEach((x, i) => { if (ids.indexOf(x) !== i) bad.push('twice: #' + x); });
+      return bad; });
+    ok(`an embed at ${w}×${h}`, !c.length, c.slice(0, 6).join(' | ') || undefined); await shot('embed-' + w);
+  }
   for (const size of [[900, 560], [960, 600], [1280, 800], [1920, 1080]]) {
     await open('movie.mp4', {}, size); await until(async () => (await st())?.t > 0.3);
     const share = await page.evaluate(() => document.querySelector('#dirrm-engine video').getBoundingClientRect().width / innerWidth);
