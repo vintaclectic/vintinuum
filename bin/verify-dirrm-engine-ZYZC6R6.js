@@ -64,6 +64,7 @@ function pdf(n) {
   require(process.env.LANES || API_REPO + '/dirrm-lanes.js')(api);
   const files = express(); files.use(express.static(TMP, { setHeaders: (r, p) => { if (/noext$/.test(p)) r.type('video/mp4'); } }));
   const site = express(); site.use(express.static(ROOT)); site.use('/local', express.static(TMP));
+  site.get('/host', (q, r) => r.send('<!doctype html><meta name=viewport content="width=device-width"><body><script>window.__VINTINUUM_API_BASE=' + JSON.stringify(API) + '</script><script src="/dirrm-launch.js"></script>'));
   const S = await listen(site), P = await listen(api), FP = await listen(files);
   const BASE = `http://127.0.0.1:${S}/`, API = `http://127.0.0.1:${P}`, FILES = `http://files.test:${FP}/`;
   const browser = await puppeteer.launch({ headless: 'new', timeout: 120000, args: ['--no-sandbox', '--host-resolver-rules=MAP files.test 127.0.0.1', '--autoplay-policy=no-user-gesture-required'] });
@@ -129,7 +130,7 @@ function pdf(n) {
     return bad; });
   const long = 'A.Very.Long.Release.Title.That.Never.Ends.2026.Directors.Cut.Remastered.Anniversary.Edition.Part.Two';
   for (const file of ['movie.mp4', 'song.mp3', 'photo.jpg', 'book.pdf', 'notes.txt'])
-    for (const size of [[320, 568], [375, 812], [520, 340], [768, 1024], [900, 560], [1280, 800], [1920, 1080]]) {
+    for (const size of [[304, 340], [320, 568], [375, 812], [520, 340], [768, 1024], [900, 560], [1280, 800], [1920, 1080]]) {
       await open(file, { title: long + path.extname(file) }, size);
       await until(async () => { const s = await st(); return s && s.resolved !== null && s.type && s.pb !== 'loading'; }, 8000); await sleep(900);
       const c = await clash(); ok(`${file} at ${size.join('×')}`, !c.length, c.slice(0, 4).join(' | ') || undefined); await shot(`fit-${file}-${size[0]}`);
@@ -138,6 +139,23 @@ function pdf(n) {
     await open(file, {}, [w, h]); await until(async () => (await st())?.t > 0.3); await page.evaluate((m) => window.DirRM.setMode(m), mode); await sleep(700);
     const c = await clash(), full = await page.evaluate(() => { const r = document.querySelector('.dirrm-mini-player, .dirrm-pip-player').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight; });
     ok(`${file}, ${mode} card fills a ${w}×${h} frame`, full && !c.length, c.slice(0, 4).join(' | ') || undefined);
+  }
+  console.log('\nThe floating player other pages open (dirrm-launch.js)');
+  for (const [w, h] of [[320, 568], [375, 667], [768, 1024], [1280, 800], [1920, 1080]]) {
+    await page.setViewport({ width: w, height: h }); await page.goto(BASE + 'host');
+    await page.evaluate((u) => window.dirrmLaunch.open({ url: u, title: 'Movie' }).then((x) => { window.H = x; }), BASE + 'local/movie.mp4');
+    const inner = await until(() => page.frames().find((x) => /dirrm-player/.test(x.url())));
+    const time = () => inner.evaluate(() => window.DirRMEngine?.store.get().timeSec || 0);
+    const box = () => page.evaluate(() => { const b = document.querySelector('iframe').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); });
+    ok(`plays at ${w}×${h}`, await until(async () => (await time()) > 0.5));
+    const bad = [];
+    for (const m of ['mini', 'pip', 'theater', 'main']) {
+      await page.evaluate((x) => window.H.setMode(x), m); await sleep(700);
+      const b = await box(); if (b[0] < 0 || b[1] < 0 || b[2] > w || b[3] > h || (m === 'theater' && b.join() !== [0, 0, w, h].join())) bad.push(m + ':' + b);
+    }
+    ok(`every size stays on the screen at ${w}×${h}`, !bad.length, bad.join(' | ') || undefined);
+    await inner.evaluate(() => window.DirRM.close());
+    ok('closing it leaves nothing behind', await until(() => page.evaluate(() => !document.querySelector('iframe')), 4000));
   }
   ok('no script errors', !errors.length, errors.slice(0, 3).join(' | ') || undefined);
   await browser.close();

@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..'), TMP = fs.mkdtempSync(path.join(os.tmpdi
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (n, c, d) => { c ? pass++ : fail++; console.log(`  ${c ? '✓' : '✗'} ${n}${d !== undefined ? '  [' + d + ']' : ''}`); };
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webm': 'video/webm', '.wav': 'audio/wav', '.txt': 'text/plain', '.pdf': 'application/pdf' };
+const MIME = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.webm': 'video/webm', '.wav': 'audio/wav', '.txt': 'text/plain', '.pdf': 'application/pdf' };
 
 function pdf(n) {
   const o = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'], kids = [];
