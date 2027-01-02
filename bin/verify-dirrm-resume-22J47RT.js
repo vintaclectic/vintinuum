@@ -27,7 +27,7 @@ function pdf(n) {
     + `trailer<</Size ${o.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
 }
 const ff = a => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
-ff(['-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=15', '-f', 'lavfi', '-i', 'sine', '-t', '120', '-c:v', 'libvpx', '-b:v', '150k', '-c:a', 'libvorbis', path.join(TMP, 'v.webm')]);
+ff(['-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=15', '-f', 'lavfi', '-i', 'sine', '-t', '120', '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '150k', '-c:a', 'libvorbis', path.join(TMP, 'v.webm')]);
 ff(['-f', 'lavfi', '-i', 'sine', '-t', '120', path.join(TMP, 'a.wav')]);
 fs.writeFileSync(path.join(TMP, 't.txt'), Array.from({ length: 600 }, (_, i) => 'line ' + i).join('\n'));
 fs.writeFileSync(path.join(TMP, 'b.pdf'), pdf(12));
@@ -40,7 +40,7 @@ const server = http.createServer((q, r) => {
     const h = { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Accept-Ranges': 'bytes' };
     const m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
     if (!m) { r.writeHead(200, { ...h, 'Content-Length': buf.length }); return r.end(buf); }
-    const a = +m[1], b = m[2] ? +m[2] : buf.length - 1;
+    const a = +m[1], b = Math.min(m[2] ? +m[2] : Infinity, buf.length - 1);
     r.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${b}/${buf.length}`, 'Content-Length': b - a + 1 }); r.end(buf.subarray(a, b + 1));
   });
 });
@@ -48,7 +48,7 @@ const server = http.createServer((q, r) => {
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASE = `http://127.0.0.1:${server.address().port}/`;
-  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await puppeteer.launch({ headless: 'new', timeout: 120000, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
   const page = async () => { const p = await browser.newPage(); await p.setViewport({ width: 1280, height: 800 }); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
   const frame = async p => { for (let i = 0; i < 50; i++) { const h = await p.$('#shell iframe'); if (h) return h.contentFrame(); await sleep(200); } return null; };
   const media = f => f.evaluate(() => { const m = player.mediaElement; return m && { t: m.currentTime, paused: m.paused }; });
@@ -72,17 +72,17 @@ const server = http.createServer((q, r) => {
     {
       const p = await page();
       await p.goto(BASE + 'dirrm-player.html?url=' + encodeURIComponent(BASE + 'm/t.txt'));
-      await until(() => p.evaluate(() => { const e = document.querySelector('.dirrm-text-body'); return e && e.scrollHeight > 2000; }));
-      await sleep(500); await p.evaluate(() => { document.querySelector('.dirrm-text-body').scrollTop = 1500; }); await sleep(1500);
+      await until(() => p.evaluate(() => { const e = document.querySelector('[data-dirrm-text]'); return e && e.scrollHeight > 2000; }));
+      await sleep(500); await p.evaluate(() => { document.querySelector('[data-dirrm-text]').scrollTop = 1500; }); await sleep(1500);
       await p.reload();
-      const top = await until(() => p.evaluate(() => { const e = document.querySelector('.dirrm-text-body'); return e && e.scrollTop > 0 && e.scrollTop; }));
+      const top = await until(() => p.evaluate(() => { const e = document.querySelector('[data-dirrm-text]'); return e && e.scrollTop > 0 && e.scrollTop; }));
       ok('text returns to its scroll position', Math.abs(top - 1500) < 40, top);
       await p.goto(BASE + 'dirrm-player.html?url=' + encodeURIComponent(BASE + 'm/b.pdf'));
-      const pdfState = () => p.evaluate(() => { const w = document.querySelector('.dirrm-document-viewer iframe').contentWindow; return w.__dirrmPos && w.__dirrmPos(); });
+      const pdfState = () => p.evaluate(() => { const i = document.querySelector('.dirrm-pdf-reader canvas') && document.querySelector('#dirrm-engine input[aria-label^="Go to page"]'); return i && { page: +i.value }; });
       const ready = await until(pdfState, 30000);
       ok('PDF opens in the page-aware reader', !!ready);
       if (ready) {
-        await p.evaluate(() => { const d = document.querySelector('.dirrm-document-viewer iframe').contentDocument; const i = d.getElementById('pg'); i.value = 7; i.onchange(); });
+await sleep(1000); await p.click('#dirrm-engine input[aria-label^="Go to page"]', { clickCount: 3 }); await p.keyboard.type('7'); await p.keyboard.press('Enter');
         await sleep(1800); await p.reload();
         const s = await until(async () => { const x = await pdfState(); return x && x.page === 7 && x; }, 30000);
         ok('PDF returns to page 7 after refresh', !!s, s && s.page);
