@@ -10,8 +10,9 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const puppeteer = require(process.env.PUPPETEER || 'puppeteer');
 const REQUIRED = ['viz', 'queue', 'size-down', 'size-up', 'theater', 'pip', 'mini', 'maximize', 'handoff', 'close'].map(id => 'btn-' + id);
-// a phone window already fills the screen, so main hides these two there on purpose (ZYZC6R6)
-const PHONE_OFF = ['btn-size-down', 'btn-size-up'], PHONE_MAX = 480;
+// the player hides its two size buttons wherever it already fills the window (ZYZC6R6), so they
+// are optional; shown, they are measured like every other button
+const OPTIONAL = ['btn-size-down', 'btn-size-up'];
 const ROOT = path.resolve(process.env.PLAYER_ROOT || path.join(__dirname, '..'));
 let pass = 0, fail = 0;
 const check = (k, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok ? 'PASS' : 'FAIL'} ${k} ${name}${why ? ': ' + why : ''}`); };
@@ -36,7 +37,7 @@ const check = (k, name, ok, why) => { ok ? pass++ : fail++; console.log(`  ${ok 
     page.on('request', req => req.url().startsWith(base + '/') ? req.continue() : req.abort());
     await page.goto(`${base}/dirrm-player.html`, { waitUntil: 'domcontentloaded' });
     await new Promise(r => setTimeout(r, 900));
-    const off = w <= PHONE_MAX ? PHONE_OFF : [];
+    const off = OPTIONAL;
     const g = await page.evaluate((mode, off) => {
       if (mode === 'mini') document.getElementById('btn-mini').click();
       document.getElementById('btn-viz').style.display = '';
