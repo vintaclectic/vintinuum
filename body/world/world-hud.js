@@ -1381,6 +1381,7 @@
     var c = det.code || 'error';
     // yield to the surface that owns this family of refusals (see RECKONING_OWNS)
     if (_reckoningIsSpeaking(c) || _tracesIsSpeaking(c)) return;
+    if (W.WorldSiege && W.WorldSiege.speaks(det)) return;   // raids: siege.js says it (KWD6VBA)
     var msg = ERRORS[c];
 
     // ── THE COST ERRORS, WITH THE SERVER'S OWN ARITHMETIC ─────────────────

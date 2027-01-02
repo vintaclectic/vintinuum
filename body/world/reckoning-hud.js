@@ -482,6 +482,7 @@
   function onErr(d) {
     var code = d && d.code;
     if (!code) return;
+    if (window.WorldSiege && window.WorldSiege.speaks(d)) return;   // raids: siege.js says it (KWD6VBA)
     // only speak to refusals that belong to THIS surface; the world emits many
     if (!(code in REFUSAL) && !/strike|covenant|policy|warrant|quorum|outlaw|carry|soil/.test(String(code))) return;
     if (ONLY_WHEN_OPEN[code] && !isOpen()) return;   // let the world HUD speak it

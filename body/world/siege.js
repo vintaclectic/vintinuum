@@ -53,6 +53,8 @@
   var _logHtml = '';
   var _sheet = null, _btn = null, _raf = 0, _lastHitAt = 0;
   var _bars = {};       // structId → sprite
+  var _mending = null;  // the piece I last asked to mend
+  var _soilAt = 0;      // when the ground was last asked about
   var _told = {};       // structId → its owner was already told here that it fell
 
   var ERR = {
@@ -202,13 +204,14 @@
   });
   W.addEventListener('vint:world-soil', function (e) { _soil = e.detail || null; if (_soil && _soil.carry) _carry = _soil.carry; paint(); });
   W.addEventListener('vint:world-travel', function () { Object.keys(_bars).forEach(dropBar); HP = {}; _log = []; _soil = null; paint();
-    setTimeout(function () { if (isOpen()) send({ t: 'world:soil' }); }, 900);   // new ground: ask once the new socket is up
+    setTimeout(function () { if (isOpen()) askSoil(); }, 900);   // new ground: ask once the new socket is up
   });
   W.addEventListener('vint:world-siege', function (e) {
     var m = e.detail || {};
     if (m.t === 'world:siege:hit') {
       if (m.wrecked) delete HP[m.id]; else HP[m.id] = [m.hp, m.max];
       if (!m.wrecked) { paintBar(m.id); shudder(m.id); }
+      if (myId() != null && String(m.byUser) === myId()) say('');   // it landed: an old refusal is no longer true
       var mine = myId() != null && String(m.owner) === myId();
       var who = m.court ? (m.by + '’s court') : m.by;
       note(m.wrecked ? (who + ' wrecked ' + (mine ? 'your ' : 'a ') + m.kind) : (who + ' struck ' + (mine ? 'your ' : 'a ') + m.kind + ' −' + m.dmg + ' (' + m.hp + '/' + m.max + ')'), mine ? 'bad' : 'ok');
@@ -219,6 +222,7 @@
     } else if (m.t === 'world:siege:mended') {
       if (m.hp >= m.max) delete HP[m.id]; else HP[m.id] = [m.hp, m.max];
       paintBar(m.id);
+      if (_mending === String(m.id)) { _mending = null; say(''); }
       note(m.by + ' mended a piece (' + m.hp + '/' + m.max + ')', 'ok');
     } else if (m.t === 'world:siege:loot') {
       _carry = m.carry || _carry;
@@ -235,7 +239,8 @@
   W.addEventListener('vint:world-err', function (e) {
     var d = e.detail || {};
     if (d.op !== 'siege' && d.op !== 'mend' && d.op !== 'court') return;
-    say(ERR[d.code] || ('the world refused: ' + d.code), 'bad');
+    var text = d.op === 'mend' && d.code === 'too_far' ? 'too far — mend from within ' + RULES.mendReach + 'm.' : (ERR[d.code] || ('the world refused: ' + d.code));
+    if (isOpen()) say(text, 'bad'); else toast(text);   // a court volley can be refused after the sheet closes
   });
 
   function toast(t) { try { if (hud() && hud().toast) hud().toast(t); } catch (_) {} }
@@ -243,6 +248,8 @@
 
   // ── the hands ───────────────────────────────────────────────────────────
   function send(m) { var w = world(); return !!(w && w.send && w.send(m)); }
+  // ask the server what ground this is, never guess it
+  function askSoil() { _soilAt = Date.now(); send({ t: 'world:soil' }); }
   function strike() {
     var t = nearest(false);
     if (!t) { say(ERR.too_far, 'bad'); return; }
@@ -258,6 +265,7 @@
   function mend() {
     var t = nearest(true);
     if (!t) { say('none of your scarred pieces are within 6m.', 'bad'); return; }
+    _mending = String(t.id);
     if (!send({ t: 'world:mend', id: t.id })) say('no connection to the world.', 'bad');
   }
 
@@ -363,6 +371,8 @@
   function tick() {
     _raf = 0;
     if (!isOpen()) return;
+    // a lost question is asked again, and ground walked onto is read while the sheet is open
+    if (Date.now() - _soilAt > (_soil ? 6000 : 2000)) askSoil();
     paint();
     _raf = setTimeout(function () { _raf = requestAnimationFrame(tick); }, 250);
   }
@@ -375,7 +385,7 @@
   function afterOpen() {
     document.body.classList.add('sg-open');
     try { if (W.VintDock && W.VintDock.avoid) { W.VintDock.avoid(_sheet, { corner: 'br' }); W.VintDock.avoid(_sheet, { corner: 'bl' }); } } catch (_) {}
-    send({ t: 'world:soil' });     // ask the server what ground this is — never guess it
+    askSoil();
     paint();
     if (!_raf) _raf = requestAnimationFrame(tick);
   }
@@ -400,6 +410,8 @@
   else mountLauncher();
 
   W.WorldSiege = {
+    // the other panels stay quiet about these refusals: one refusal, one voice
+    speaks: function (d) { return !!d && (d.op === 'siege' || d.op === 'mend' || d.op === 'court'); },
     open: open, close: close, isOpen: isOpen, strike: strike, court: court, mend: mend,
     // read-only views for verifiers / future organs
     hp: function () { return JSON.parse(JSON.stringify(HP)); },

@@ -637,6 +637,8 @@
     // accept both ?ticket= (frozen) and ?token= (legacy) so any shard works
     // DIRVERSE: &world=<worldId> room-scopes presence/voice/speech/build server-side
     ws = new WebSocket(wsUrl + '?ticket=' + encodeURIComponent(ticket) + '&token=' + encodeURIComponent(_token()) + '&proto=1' + '&world=' + encodeURIComponent(World._worldId));
+    // what was standing when the last socket dropped: the first full state settles it
+    _unsettled = new Set([..._structMeshes.keys()].map(String));
     let _backoff = 250;
     ws.onopen = () => { if (gen !== _wsGen) { try { ws.close(); } catch (_) {} return; } status(''); _backoff = 250; };
     ws.onclose = () => { if (gen !== _wsGen) return; status('the world rests. reconnecting…'); setTimeout(() => { if (gen === _wsGen) _connect(status); }, _backoff); _backoff = Math.min(8000, _backoff * 1.8); };
@@ -782,7 +784,17 @@
       if (m.worldId != null) World._worldId = String(m.worldId);
       World._canBuild = (m.canBuild !== false); // default true if omitted (legacy hub)
       if (m.build !== undefined) World._buildZone = m.build || null;   // THE FABRICATOR's mirror of the gate
-      if (Array.isArray(m.structures)) { m.structures.forEach(_renderStruct); }
+      if (Array.isArray(m.structures)) {
+        m.structures.forEach(_renderStruct);
+        // THE SIEGE: a piece wrecked while we were offline is missing from the
+        // server's list, so take it down. Only pieces from before the drop are
+        // judged, and never against a list cut at the server's 2000-row limit.
+        if (_unsettled && m.structures.length < 2000) {
+          const standing = new Set(m.structures.map(s => String(s.id)));
+          _unsettled.forEach(id => { if (!standing.has(id)) World.removeStruct(id); });
+        }
+        _unsettled = null;
+      }
       // THE LANTERNS — the marks visitors left standing here. Absent on a legacy
       // server, so the loop is guarded rather than assumed.
       World._canTrace = (m.canTrace === true);
@@ -1007,6 +1019,7 @@
   // the whole set is the door leaf INSIDE its own frame, which is what a door is.
   // ══════════════════════════════════════════════════════════════════════════
   const _structMeshes = new Map(); // id → mesh
+  let _unsettled = null;           // ids drawn before a reconnect, until the server confirms them
 
   // the three materials, built once and shared by every piece (one GPU program,
   // fifteen kinds — this is also why the palette is small)

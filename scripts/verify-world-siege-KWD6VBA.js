@@ -133,9 +133,11 @@ async function runWidth(browser, base, width) {
     const W = window.VintinuumWorld, me = W._me;
     W._render = W._render || null;
     W._renderStruct({ id: 90001, owner_id: 999, kind: 'wall', x: me.x + 1.5, y: 0, z: me.z, rot: 0, meta: { piece: 'wall', mat: 'steel' } });
-    W._renderStruct({ id: 90002, owner_id: 5, kind: 'floor', x: me.x - 1.5, y: 0, z: me.z, rot: 0, meta: { piece: 'foundation', mat: 'concrete' } });
+    W._renderStruct({ id: 90002, owner_id: 5, kind: 'floor', x: me.x - 1, y: 0, z: me.z, rot: 0, meta: { piece: 'foundation', mat: 'concrete' } });   // mine is nearer: only ownership can pick the other
     window.__sent = [];
-    W.send = (m) => { window.__sent.push(m); return true; };
+    // covenants-hud.js asks about the ground too, so note which file is asking
+    W.send = (m) => { window.__sent.push(Object.assign({ _siege: /siege\.js/.test(new Error().stack) }, m)); return true; };
+    window.__barDrawn = id => { let n = 0; W._scene.traverse(o => { if (o.userData && o.userData.siegeBar === String(id)) n++; }); return n; };
   });
 
   // ── B1 open via real click ──
@@ -152,7 +154,7 @@ async function runWidth(browser, base, width) {
   await settle(page, '#sgSheet');
   if (await page.$('#vwg-pill')) await settle(page, '#vwg-pill');
   check(width, 'B1 launcher opens the siege sheet', opened);
-  const soilAsk = await page.evaluate(() => window.__sent.some(m => m.t === 'world:soil'));
+  const soilAsk = await page.evaluate(() => window.__sent.some(m => m.t === 'world:soil' && m._siege));
   check(width, 'B1 opening asks the server what ground this is (world:soil)', soilAsk);
 
   // ── B2 guest lane: honest copy, every raid control disabled ──
@@ -168,10 +170,10 @@ async function runWidth(browser, base, width) {
   });
   await new Promise(r => setTimeout(r, 400));
   const armed = await page.evaluate(() => ({ tgt: window.WorldSiege.target(), dis: ['sgHit', 'sgCourt', 'sgMend'].map(id => document.getElementById(id).disabled),
-    tgtText: document.getElementById('sgTgt').textContent, bars: window.WorldSiege.bars() }));
+    drawn: [window.__barDrawn(90002), window.__barDrawn(90001)], bars: window.WorldSiege.bars() }));
   check(width, 'B3 target = nearest FOREIGN piece (never my own)', armed.tgt && armed.tgt.id === 90001, JSON.stringify(armed.tgt));
   check(width, 'B3 strike, court and mend all armed in the march', armed.dis.every(d => !d), JSON.stringify(armed.dis));
-  check(width, 'B4 a scarred piece (mine, 80/200) wears a 3D health bar; the whole one does not', armed.bars.length === 1 && armed.bars[0] === '90002', JSON.stringify(armed.bars));
+  check(width, 'B4 a scarred piece (mine, 80/200) wears a 3D health bar; the whole one does not', armed.bars.length === 1 && armed.bars[0] === '90002' && String(armed.drawn) === '1,0', JSON.stringify([armed.bars, armed.drawn]));
 
   // VintDock lifts the account pill clear on its own beat; give it a bounded wait.
   await until(page, () => { const p = document.getElementById('vwg-pill'), s = document.getElementById('sgSheet'); if (!p || !s) return true; return !window.__geo.inter(p.getBoundingClientRect(), s.getBoundingClientRect()); }, 6000);
@@ -218,6 +220,23 @@ async function runWidth(browser, base, width) {
   const refused = await page.evaluate(() => { window.dispatchEvent(new CustomEvent('vint:world-err', { detail: { t: 'world:err', code: 'piece_on_safe_ground', op: 'siege' } })); return document.getElementById('sgStat').textContent; });
   check(width, 'B6 refusal reason shown (piece_on_safe_ground)', /safe ground/.test(refused), refused);
 
+  // ── B6b one refusal, one voice: no other panel announces a raid refusal ──
+  const voices = await page.evaluate(() => {
+    const H = window.DirverseHUD, real = H.toast, err = d => window.dispatchEvent(new CustomEvent('vint:world-err', { detail: Object.assign({ t: 'world:err' }, d) }));
+    const said = []; let box = document.getElementById('dvToast'); H.toast = t => said.push(t);
+    const shown = () => Array.from(document.querySelectorAll('[id*=oast],[class*=oast]')).map(e => e.textContent).join('|');
+    const was = shown();
+    for (const [op, code] of [['mend', 'cooldown'], ['mend', 'unharmed'], ['siege', 'you_are_on_safe_ground'], ['mend', 'too_far']]) err({ op, code });
+    const quiet = said.length === 0 && shown() === was, mendFar = document.getElementById('sgStat').textContent;
+    window.dispatchEvent(new CustomEvent('vint:world-siege', { detail: { t: 'world:siege:hit', id: 90002, kind: 'floor', owner: 5, hp: 79, max: 200, dmg: 1, by: 'you', byUser: '5' } }));
+    const cleared = document.getElementById('sgStat').textContent === '';
+    window.WorldSiege.close(); err({ op: 'court', code: 'too_far' }); const closed = said.length; window.WorldSiege.open();
+    err({ code: 'cooldown' }); const others = said.length > closed || shown() !== was; H.toast = real;
+    return { quiet, mendFar, cleared, closed, others };
+  });
+  check(width, 'B6 a raid refusal is said once, by the siege alone, and other refusals still speak', voices.quiet && voices.closed === 1 && voices.others, JSON.stringify(voices));
+  check(width, 'B6 mending names its own reach, and a landed blow clears the old refusal', /6m/.test(voices.mendFar) && voices.cleared, JSON.stringify(voices));
+
   // ── B8 travel with the sheet open: the last world's blood ground must not follow you ──
   // A stand-in socket delivers server frames, so B8 and B7 run through world-client's
   // real message handler instead of repeating what it is supposed to do.
@@ -232,14 +251,15 @@ async function runWidth(browser, base, width) {
     put(90003, 999, 4.7);
     const far = S.target();                    // 4.7m: the server refuses anything past 4.5m
     W.removeStruct(90003);
-    put(90001, 999, 1.5); put(90002, 5, -1.5);
+    put(90001, 999, 1.5); put(90002, 5, -1);
     await new Promise(r => setTimeout(r, 400));
     const off = ['sgHit', 'sgCourt'].map(id => document.getElementById(id).disabled), text = document.getElementById('sgSoil').textContent, near = S.target();
-    for (let i = 0; i < 60 && !(window.__ws && window.__sent.some(m => m.t === 'world:soil')); i++) await new Promise(r => setTimeout(r, 100));
-    return { far, near, off, text, asked: window.__sent.some(m => m.t === 'world:soil'), socket: !!(window.__ws && window.__ws.onmessage) };
+    const asks = () => window.__sent.filter(m => m.t === 'world:soil' && m._siege).length;
+    for (let i = 0; i < 90 && !(window.__ws && asks() >= 2); i++) await new Promise(r => setTimeout(r, 100));
+    return { far, near, off, text, asked: asks(), socket: !!(window.__ws && window.__ws.onmessage) };
   });
   check(width, 'B8 after travel, strike and court stay off until the new ground is known', !!trip.near && trip.off.every(Boolean) && !/march/.test(trip.text), JSON.stringify(trip));
-  check(width, 'B8 after travel, the open sheet asks what the new ground is', trip.asked && trip.socket);
+  check(width, 'B8 after travel, the open sheet asks what the new ground is, and asks again with no answer', trip.asked >= 2 && trip.socket, trip.asked + ' asks');
   check(width, 'B8 a piece past the server reach is never a target', trip.far === null, JSON.stringify(trip.far));
   const shake = await page.evaluate(async () => {
     const W = window.VintinuumWorld, say = m => window.__ws.onmessage({ data: JSON.stringify(m) });
@@ -256,7 +276,7 @@ async function runWidth(browser, base, width) {
   const flow = await page.evaluate(async (control) => {
     const S = window.WorldSiege, W = window.VintinuumWorld, say = m => window.__ws.onmessage({ data: JSON.stringify(m) });
     say({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp: 168, max: 180, dmg: 12, by: 'you', byUser: '5' });
-    const afterHit = S.bars().slice().sort();
+    const afterHit = S.bars().slice().sort(), barDrawn = window.__barDrawn(90001);
     let shardsBefore = 0; W._scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry' && o.geometry.parameters && o.geometry.parameters.width === 0.18) shardsBefore++; });
     say({ t: 'world:siege:hit', id: 90001, kind: 'wall', owner: 999, hp: 0, max: 180, dmg: 12, by: 'you', byUser: '5', wrecked: true });
     const piece = W.structList().find(s => String(s.id) === '90001'), mesh = piece && piece.mesh;
@@ -270,11 +290,11 @@ async function runWidth(browser, base, width) {
     const stillDrawn = drawn();
     say({ t: 'world:siege:loot', id: 90001, kind: 'wall', drop: 1, carry: { strand: 1 }, atRisk: true });
     await new Promise(r => setTimeout(r, 350));
-    return { afterHit, bars: S.bars(), before, inScene, stillDrawn, shards: shards - shardsBefore, carry: document.getElementById('sgCarry').textContent, log: document.getElementById('sgLog').textContent };
+    return { afterHit, barDrawn, barLeft: window.__barDrawn(90001), bars: S.bars(), before, inScene, stillDrawn, shards: shards - shardsBefore, carry: document.getElementById('sgCarry').textContent, log: document.getElementById('sgLog').textContent };
   }, CONTROL);
-  check(width, 'B7 a hit raises a health bar over the struck piece', flow.afterHit.indexOf('90001') >= 0, JSON.stringify(flow.afterHit));
+  check(width, 'B7 a hit raises a health bar over the struck piece', flow.afterHit.indexOf('90001') >= 0 && flow.barDrawn === 1, JSON.stringify(flow.afterHit));
   check(width, 'B7 a wrecked piece was standing, then leaves the scene and the structure list', flow.before && !flow.inScene && !flow.stillDrawn, JSON.stringify({ before: flow.before, inScene: flow.inScene, stillDrawn: flow.stillDrawn }));
-  check(width, 'B7 its health bar is freed', flow.bars.indexOf('90001') < 0, JSON.stringify(flow.bars));
+  check(width, 'B7 its health bar is freed', flow.bars.indexOf('90001') < 0 && flow.barLeft === 0, JSON.stringify(flow.bars));
   check(width, 'B7 the wreck bursts into 14 shards', flow.shards === 14, String(flow.shards));
   check(width, 'B7 loot is named AT RISK until banked', /at risk/i.test(flow.carry) && /wrecked a wall/.test(flow.log), flow.carry + ' | ' + flow.log);
 
@@ -313,6 +333,30 @@ async function runWidth(browser, base, width) {
   check(width, 'B9 one wreck, one notice, in the room or away from it', told.here === 1 && told.away === 1, JSON.stringify(told));
   check(width, 'B9 the log is not rebuilt while nothing changes', told.same);
 
+  // ── B10 a name from another player is text, never markup ──
+  const name = await page.evaluate(async () => {
+    window.__ws.onmessage({ data: JSON.stringify({ t: 'world:siege:hit', id: 90002, kind: 'floor', owner: 5, hp: 70, max: 200, dmg: 1, by: '<img src=x id=sgPwn>', byUser: '9' }) });
+    await new Promise(r => setTimeout(r, 400));
+    return { made: !!document.getElementById('sgPwn'), text: document.getElementById('sgLog').textContent };
+  });
+  check(width, 'B10 a hostile player name stays text', !name.made && name.text.includes('<img src=x id=sgPwn>'), JSON.stringify(name));
+
+  // ── B11 the socket drops, a piece falls meanwhile, the socket returns ──
+  const back = await page.evaluate(async () => {
+    const W = window.VintinuumWorld, me = W._me, old = window.__ws, ids = () => W.structList().map(s => +s.id).sort();
+    const row = (id, dx) => ({ id, owner_id: 999, kind: 'wall', x: me.x + dx, y: 0, z: me.z, rot: 0, meta: { piece: 'wall', mat: 'steel' } });
+    W._renderStruct(row(90011, 1)); W._renderStruct(row(90012, 2));
+    old.onclose();
+    for (let i = 0; i < 80 && window.__ws === old; i++) await new Promise(r => setTimeout(r, 100));
+    const say = m => window.__ws.onmessage({ data: JSON.stringify(m) });
+    say({ t: 'world:struct', struct: row(90013, 3) });              // placed after we returned, before the list
+    say({ t: 'world:state', structures: [row(90012, 2)], siege: { hp: {} } });
+    const first = ids(), target = window.WorldSiege.target();
+    say({ t: 'world:state', structures: [], siege: { hp: {} } });   // a later list never clears the room
+    return { returned: window.__ws !== old, first, later: ids(), target: target && target.id };
+  });
+  check(width, 'B11 a piece wrecked while the socket was down is gone after reconnecting', back.returned && String(back.first) === '90012,90013' && back.target === 90012 && String(back.later) === '90012,90013', JSON.stringify(back));
+
   const mine = errs.filter(e => OURS.test(e));
   check(width, 'A3 no page errors from touched files', mine.length === 0, mine.length ? mine.slice(0, 3).join(' | ').slice(0, 500) : `clean (${errs.length} unrelated)`);
   await page.close();
@@ -328,6 +372,17 @@ function checkSwitch() {
   check('all', 'K1 kill switch: on by default, off when thrown or unreadable', String(got) === 'true,false,false,false', String(got));
 }
 
+// and the real page with the switch thrown: no module, no launcher
+async function checkSwitchedOff(browser, base) {
+  const page = await browser.newPage();
+  await page.goto(`${base}/world.html?siege=0`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const rail = await until(page, () => document.querySelectorAll('#dvRail .dv-launch').length > 3, 30000);
+  await new Promise(r => setTimeout(r, 1500));
+  const got = await page.evaluate(() => ({ module: !!window.WorldSiege, button: !!document.getElementById('sgBtn') }));
+  check('all', 'K2 ?siege=0 leaves no raid module and no launcher on the page', rail && !got.module && !got.button, JSON.stringify(got));
+  await page.close();
+}
+
 (async () => {
   checkSwitch();
   const port = await freePort();
@@ -339,6 +394,7 @@ function checkSwitch() {
   const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let unready = 0;
   try {
+    await checkSwitchedOff(browser, base);
     for (const w of WIDTHS) {
       console.log(`── ${w}px ──`);
       const r = await runWidth(browser, base, w);
