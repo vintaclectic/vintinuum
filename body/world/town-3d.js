@@ -124,8 +124,8 @@ function expand(b, p, out) {
 }
 function scaffold(b, out) {
   const top = Math.max(2, ...b.parts.map((p) => p.p[1] + p.d[1])) + 0.6, [ox, oz] = b.lot.map((v) => v * pitch());
-  for (const x of [-5.85, 5.85]) for (const z of [-5.85, 5.85]) out.push(['cylinder', 'solid', ox + x, 0, oz + z, 0.13, top, 0.13, 0, '#b08a55', 1, b.id, -1]);
-  for (let y = 1.9; y < top; y += 2.2) { for (const s of [-5.85, 5.85]) { out.push(['box', 'solid', ox, y, oz + s, 11.8, 0.09, 0.16, 0, '#b08a55', 1, b.id, -1]); out.push(['box', 'solid', ox + s, y, oz, 0.16, 0.09, 11.8, 0, '#b08a55', 1, b.id, -1]); } }
+  for (const x of [-5.85, 5.85]) for (const z of [-5.85, 5.85]) out.push(['cylinder', 'solid', ox + x, 0, oz + z, 0.09, top, 0.09, 0, '#b08a55', 1, b.id, -1]);
+  for (let y = 2.4; y < top; y += 3.4) { for (const s of [-5.85, 5.85]) { out.push(['box', 'solid', ox, y, oz + s, 11.8, 0.06, 0.08, 0, '#b08a55', 1, b.id, -1]); out.push(['box', 'solid', ox + s, y, oz, 0.08, 0.06, 11.8, 0, '#b08a55', 1, b.id, -1]); } }
 }
 function build() {
   things = [];
