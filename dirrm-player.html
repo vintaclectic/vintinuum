@@ -145,6 +145,12 @@
       min-width: max-content;
     }
 
+    /* The mini window is phone-narrow on any screen: title above controls there
+       too (same rule as the phone block below). U8V2NHD */
+    .dirrm-player[data-mode="mini"] .dirrm-titlebar { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+    .dirrm-player[data-mode="mini"] .dirrm-titlebar-right { min-width: 0; justify-content: flex-end; gap: 4px; }
+    .dirrm-player[data-mode="mini"] .dirrm-titlebar-right .dirrm-btn { flex: 0 1 auto; min-width: 0; }
+
     /* ============================================
        WINDOW CONTROL BUTTONS
        ============================================ */
@@ -1554,6 +1560,14 @@
       .dirrm-btn--play { width: 48px; height: 48px; font-size: 20px; }
       .dirrm-volume { display: none; }
       .dirrm-skip { padding: 6px 10px; font-size: 11px; }
+
+      /* TITLE ABOVE CONTROLS on phones (7YBBNR2, rebased in U8V2NHD). Side by
+         side, the 9-button cluster took the whole bar: the title had 0px of
+         width up to 430px wide, and at 320px the last button left the screen.
+         The bar is a grid, so give each its own row; buttons shrink to keep one row. */
+      .dirrm-titlebar { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+      .dirrm-titlebar-right { min-width: 0; justify-content: flex-end; }
+      .dirrm-titlebar-right .dirrm-btn { flex: 0 1 auto; min-width: 0; }
     }
 
     /* Mode buttons — compact icon-only on mobile, still accessible */
